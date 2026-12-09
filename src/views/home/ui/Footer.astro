@@ -1,0 +1,13 @@
+---
+import Glyph from '@/shared/ui/Glyph.astro';
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+const column='flex flex-col items-start gap-2';
+const caption='mb-3 font-mono text-[11px] uppercase text-[#b8c5ce]';
+---
+<footer class="bg-ink pt-14 pb-[22px] text-[15px] text-white max-md:pt-10" id="contacts"><div class="wrap">
+  <div class="grid grid-cols-[28.8%_18%_20.2%_1fr] max-md:grid-cols-2 max-md:gap-6"><div class:list={[column,'max-md:col-span-full']}><a href="#top" class="bg-white px-2.5 py-1"><img src={`${base}/brand/logo.png`} width="207" height="58" alt="Полар Метал — наверх"/></a><p class="text-[#b8c5ce]">Поставка металлопроката</p><button class="mt-3 flex items-center gap-2 text-[#8fcdf2]" data-city><Glyph name="pin" size={16}/><span class="max-w-40 truncate" data-city-label>Выбрать город</span><Glyph name="chevron" size={12}/></button></div>
+  <div class={column}><div class={caption}>Покупателям</div><button data-catalog>Каталог</button><a href="#order">Как заказать</a><a href="#delivery">Доставка и оплата</a><a class="flex items-center gap-2" href="#quote"><Glyph name="cart" size={16}/>Моя заявка</a></div>
+  <div class={column}><div class={caption}>Компания</div><a href="#about">О компании</a><button data-notice="Реквизиты">Реквизиты</button><a href="#contacts">Контакты</a><button class="flex items-center gap-2 text-[#8fcdf2]" data-notice="Сайт компании «Полар»">Сайт «Полар» <Glyph name="external" size={17}/></button></div>
+  <div class:list={[column,'max-md:col-span-full']}><div class={caption}>Связь с менеджером</div><a class="flex items-center gap-2 text-[21px] font-semibold" href="tel:+74953252277"><span class="text-[#8fcdf2]"><Glyph name="phone"/></span>+7 (495) 325-22-77</a><a class="flex items-center gap-2" href="mailto:polar@polar-yamal.ru"><span class="text-[#8fcdf2]"><Glyph name="mail" size={17}/></span>polar@polar-yamal.ru</a><a class="mt-1 text-[#8fcdf2]" href="#contact">Заказать звонок</a></div></div>
+  <div class="mt-[50px] flex justify-between gap-2 border-t border-[#3b505e] pt-5 text-xs text-[#b8c5ce] max-md:flex-col max-md:items-start"><span>© Полар Метал</span><button data-notice="Обработка данных">Политика обработки персональных данных</button></div>
+</div></footer>

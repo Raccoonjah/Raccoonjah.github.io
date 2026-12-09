@@ -1,75 +1,17 @@
 ---
-import black from '../assets/black.png';
-import colour from '../assets/colour.png';
-import inox from '../assets/inox.png';
-import type { categories } from '../model/categories';
-
-type Props = (typeof categories)[number];
-const { material, title, count, items } = Astro.props;
-const photo = { black, colour, inox }[material];
+import black from '../assets/black.webp';
+import colour from '../assets/colour.webp';
+import inox from '../assets/inox.webp';
+import Glyph from '@/shared/ui/Glyph.astro';
+import type {categories} from '../model/categories';
+type Props = typeof categories[number];
+const {title,material,items}=Astro.props;
+const photo={black,colour,inox}[material];
 ---
-<article class="card" data-category={title}>
-  <button type="button" class="card-title tw:relative tw:isolate tw:block tw:w-full tw:overflow-hidden tw:text-left" data-pick={title} aria-haspopup="dialog">
-    <img class:list={['product tw:absolute tw:mix-blend-multiply', material]} src={photo.src} width={photo.width / 2} height={photo.height / 2} alt="" loading="lazy" />
-    <span class="card-copy">
-      <strong>{title.split(' ')[0]}<br />металлопрокат</strong>
-      <span class="jump" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M7 5h12v12" /></svg></span>
-      <small>{count}</small>
-    </span>
+<article class="card min-w-0" data-category={title}>
+  <button class="group block w-full border border-line bg-[#f5f7f9] text-left" data-group={title} aria-haspopup="dialog">
+    <span class:list={['relative block aspect-[390/152]', material === 'inox' ? 'overflow-visible' : 'overflow-hidden']}><img src={photo.src} width={photo.width} height={photo.height} loading="lazy" alt="" class:list={['absolute h-auto', material==='colour'?'left-[-27.4359%] top-[-31.5789%] w-[144.1026%] max-w-none mix-blend-multiply':'left-0 top-0 w-full']} /></span>
+    <span class="flex min-h-20 items-center justify-between gap-1 px-[min(1.3vw,19px)] pt-1 pb-4 max-md:px-4"><strong class="font-display text-[clamp(16px,1.6vw,23px)]/[1.18] font-bold tracking-[-.035em] max-md:text-xl">{title.split(' ')[0]}<br/>металлопрокат</strong><span class="grid size-10 shrink-0 place-items-center bg-[#e5eef5] text-primary group-hover:bg-primary group-hover:text-white"><Glyph name="arrow" size={24}/></span></span>
   </button>
-  <ul>
-    {items.map(({ name, description }) => (
-      <li><button class="item" type="button" data-pick={name}>
-        <span>{name}</span>
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6" /></svg>
-        <small>{description}</small>
-      </button></li>
-    ))}
-  </ul>
+  <ul>{items.map(([name,description])=><li><button class="group grid min-h-[69px] w-full grid-cols-[1fr_auto] items-center gap-x-1 border-b border-line px-1 py-[9px] text-left" data-pick={`${title}: ${name}`} aria-haspopup="dialog"><span><b class="block text-[17px] font-bold group-hover:text-primary">{name}</b><small class="mt-0.5 block text-sm text-muted">{description}</small></span><span class="mr-1 text-primary"><Glyph name="arrow"/></span></button></li>)}</ul>
 </article>
-<style>
-  .card { container-type: inline-size; }
-  .card-title { background: #f6f6f6; aspect-ratio: 390 / 260; }
-  .product { top: 0; left: 0; width: 100%; height: auto; pointer-events: none; }
-  /* Design space: the opaque colour export is wider than its 390 × 260 frame. */
-  .colour { width: calc(100% * 562 / 390); max-width: none; left: calc(-100% * 86 / 390); top: calc(-100% * 34 / 260); }
-  .card-copy {
-    position: absolute;
-    inset: auto 19px 14px;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 4px 6px;
-  }
-  .card-copy strong {
-    width: min(246px, 100%);
-    font: 600 22px/29px var(--display);
-    letter-spacing: -.018em;
-    color: #05131e;
-  }
-  .card-copy small {
-    grid-column: 1;
-    font: 400 14px/20px 'Manrope Variable', sans-serif;
-    color: #666b72;
-  }
-  .jump {
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 5px;
-    background: #e5ecf3;
-    color: #285184;
-  }
-  .card-title:is(:hover, :focus-visible) .jump { color: #fff; background: var(--blue); }
-
-  @container (max-width: 389px) {
-    .card-title { min-height: calc(44cqw + 90px); }
-    .card-copy { inset: auto clamp(10px, 4.8cqw, 19px) 12px; }
-    .card-copy strong { font-size: clamp(16px, 5.65cqw, 22px); line-height: 1.3182; }
-  }
-  @container (max-width: 255px) {
-    .card-copy strong { grid-column: 1 / -1; }
-    .jump { grid-area: 2 / 2; width: 24px; height: 24px; }
-  }
-</style>

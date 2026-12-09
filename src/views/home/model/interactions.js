@@ -1,108 +1,129 @@
-// dist/_astro/Home.astro_astro_type_script_index_0_lang.Dyd_Y0Ez.js
-var e = (e) => document.querySelector(e);
-var t = (e) => Array.from(document.querySelectorAll(e));
-var n = (t) => e(t).scrollIntoView({ block: `start` });
-var r = e(`#navband`);
-var i = e(`.mobile-toggle`);
-function a(e) {
-	r.classList.toggle(`open`, e), i.setAttribute(`aria-expanded`, String(e)), i.setAttribute(`aria-label`, e ? `Закрыть меню` : `Открыть меню`);
+const $ = selector => document.querySelector(selector);
+const all = selector => [...document.querySelectorAll(selector)];
+const panel = $('#panel');
+const cards = all('[data-category]');
+const selected = new Set();
+const menu = $('#navband');
+const toggle = $('.mobile-toggle');
+const spec = $('#spec');
+const contact = $('#contact');
+const file = $('#file');
+const status = $('#form-status');
+let city = '', current = '';
+
+function setMenu(open) {
+  menu.classList.toggle('open', open);
+  toggle.setAttribute('aria-expanded', String(open));
+  toggle.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
 }
-i.onclick = () => a(!r.classList.contains(`open`)), r.querySelectorAll(`a`).forEach((e) => e.onclick = () => a(!1)), document.addEventListener(`keydown`, (e) => {
-	e.key === `Escape` && r.classList.contains(`open`) && !d.open && (a(!1), i.focus());
+toggle.onclick = () => setMenu(!menu.classList.contains('open'));
+menu.querySelectorAll('a').forEach(link => link.onclick = () => setMenu(false));
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !panel.open && menu.classList.contains('open')) { setMenu(false); toggle.focus(); }
 });
-var o = t(`.search input`);
-var s = e(`#results`);
-var c = s.textContent;
-var l = (e) => e.toLowerCase().replaceAll(`ё`, `е`).trim();
-function u(e) {
-	let n = l(e).split(/\s+/).filter(Boolean), r = 0;
-	for (let e of t(`.card`)) {
-		let t = 0;
-		for (let r of e.querySelectorAll(`li`)) {
-			let i = l(`${e.dataset.category} ${r.textContent}`);
-			r.hidden = !n.every((e) => i.includes(e)), r.hidden || t++;
-		}
-		e.hidden = !t, r += t;
-	}
-	o.forEach((t) => {
-		t.value !== e && (t.value = e);
-	}), s.textContent = n.length ? r ? `Найдено подразделов: ${r}` : `Подразделы не найдены. Попробуйте «труб» или добавьте нужную позицию в форму расчёта.` : c;
+
+const normalize = text => text.toLowerCase().replaceAll('ё', 'е').trim();
+const search = $('.search input');
+const desktopHint = search.placeholder;
+const narrow = matchMedia('(max-width: 767px)');
+function searchHint() { search.placeholder = narrow.matches ? 'Поиск по каталогу' : desktopHint; }
+searchHint(); narrow.addEventListener('change', searchHint);
+function filter() {
+  const terms = normalize(search.value).split(/\s+/).filter(Boolean);
+  let count = 0;
+  for (const card of cards) {
+    let matches = 0;
+    for (const row of card.querySelectorAll('li')) {
+      const text = normalize(`${card.dataset.category} ${row.textContent}`);
+      row.hidden = !terms.every(term => text.includes(term));
+      if (!row.hidden) matches++;
+    }
+    card.hidden = !matches; count += matches;
+  }
+  $('[data-prompt]').hidden = !!terms.length;
+  $('#results').textContent = !terms.length ? '' : count ? `Найдено подразделов: ${count}` : 'Подразделы не найдены. Попробуйте «труб» или добавьте нужную позицию в форму расчёта.';
 }
-t(`.search`).forEach((e) => {
-	e.onsubmit = (t) => {
-		t.preventDefault(), u(e.querySelector(`input`).value), n(`#catalog`);
-	};
-}), o.forEach((e) => e.oninput = () => u(e.value)), e(`#reset`).onclick = () => u(``);
-var d = e(`#panel`);
-var f = e(`#city-form`);
-var p = e(`#city`);
-var m = e(`#pick-actions`);
-var h = e(`#add`);
-var g = e(`#spec`);
-var _ = e(`#contact`);
-var v = e(`#file`);
-var y = e(`#form-status`);
-var b = /* @__PURE__ */ new Set();
-var x = ``;
-var S = ``;
-function C(t, n, r) {
-	e(`#dialog-title`).textContent = t, e(`#dialog-text`).textContent = n, f.hidden = r !== `city`, m.hidden = r !== `pick`, d.showModal(), r === `city` && p.focus();
+search.oninput = filter;
+$('.search').onsubmit = event => { event.preventDefault(); filter(); $('#catalog').scrollIntoView(); };
+
+function dialog(title, text, part) {
+  $('#dialog-title').textContent = title;
+  $('#dialog-text').textContent = text;
+  for (const id of ['choices','pick-actions','city-form']) $('#'+id).hidden = part !== id;
+  if (!panel.open) panel.showModal();
 }
-e(`.close`).onclick = () => d.close(), d.onclick = (e) => {
-	if (e.target === d) {
-		let t = d.getBoundingClientRect();
-		(e.clientX < t.left || e.clientX > t.right || e.clientY < t.top || e.clientY > t.bottom) && d.close();
-	}
-}, t(`[data-city]`).forEach((e) => e.onclick = () => {
-	p.value = S, C(`Город поставки`, `Менеджер уточнит возможность и стоимость доставки. Город не обязателен для заявки.`, `city`);
-}), f.onsubmit = (n) => {
-	n.preventDefault(), S = p.value.trim(), t(`[data-city-label]`).forEach((e) => e.textContent = S || `Выбрать город`);
-	let r = e(`.region`);
-	r.hidden = !S, r.textContent = `Город поставки: ${S}`, d.close(), a(!1), w();
-}, t(`[data-notice]`).forEach((e) => e.onclick = () => {
-	let t = e.dataset.notice;
-	C(t, {
-		Реквизиты: `Реквизиты компании появятся после подтверждения перед публикацией.`,
-		"Обработка данных": `Это тестовый сайт. Данные заявки и содержимое выбранного файла не отправляются и не сохраняются на сервере.`
-	}[t] || `Ссылка на ${t} пока не подключена. Вы можете проверить форму расчёта на этой странице.`, `note`);
-});
-function w() {
-	y.textContent = `Тестовая форма. Данные и файл не отправляются.`, y.classList.remove(`done`), g.setCustomValidity(``);
-}
-function T() {
-	let t = e(`.selected`), n = e(`.selected ul`);
-	n.replaceChildren(), t.hidden = !b.size;
-	for (let e of b) {
-		let t = document.createElement(`li`), r = document.createElement(`span`), i = document.createElement(`button`);
-		r.textContent = e, i.type = `button`, i.textContent = `Убрать`, i.setAttribute(`aria-label`, `Убрать: ${e}`), i.onclick = () => {
-			b.delete(e), T(), g.focus();
-		}, t.append(r, i), n.append(t);
-	}
-	let r = e(`.basket-count`);
-	r.hidden = !b.size, r.textContent = String(b.size), w();
-}
-t(`[data-pick]`).forEach((e) => e.onclick = () => {
-	x = e.dataset.pick, h.disabled = b.has(x), h.textContent = h.disabled ? `Уже в заявке` : `Добавить в заявку`, C(x, `Добавьте позицию в список на расчёт. Размеры и количество можно уточнить в форме заявки.`, `pick`);
-}), h.onclick = () => {
-	b.add(x), T(), d.close();
-}, m.querySelector(`a`).onclick = () => d.close();
-var E = e(`#filename`);
-var D = e(`#clearfile`);
-function O() {
-	let e = v.files?.[0], t = ``;
-	e && !/\.(xlsx|docx|pdf)$/i.test(e.name) ? t = `Выберите файл XLSX, DOCX или PDF.` : e && e.size > 0xa00000 && (t = `Файл больше 10 МБ. Выберите файл меньшего размера.`), v.setCustomValidity(t), E.textContent = t || e?.name || `XLSX, DOCX, PDF · до 10 МБ`, D.hidden = !e, w(), t && v.reportValidity();
-}
-v.onchange = O, D.onclick = () => {
-	v.value = ``, O(), v.focus();
+$('.close').onclick = () => panel.close();
+panel.onclick = event => {
+  if (event.target !== panel) return;
+  const {left,right,top,bottom} = panel.getBoundingClientRect();
+  if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) panel.close();
 };
-var k = e(`#request`);
-k.oninput = () => {
-	w(), _.setCustomValidity(``);
-}, k.onsubmit = (e) => {
-	if (e.preventDefault(), !g.value.trim() && !v.files?.length && !b.size) {
-		g.setCustomValidity(`Опишите прокат, добавьте позицию из каталога или выберите файл.`), g.reportValidity();
-		return;
-	}
-	let t = _.value.trim();
-	!(/^[+\d()\s.-]+$/.test(t) && /^\d{7,15}$/.test(t.replace(/\D/g, ``))) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t) ? (_.setCustomValidity(`Введите телефон с кодом города или электронную почту.`), _.reportValidity()) : (y.textContent = `Тест пройден: заявка заполнена. Данные и файл не отправлены.`, y.classList.add(`done`));
-}, e(`#send`).disabled = !1;
+function choices(title, text, sources, key, open) {
+  const list = $('#choices'); list.replaceChildren();
+  for (const source of sources) {
+    const button = document.createElement('button'); button.className = 'btn justify-start text-left';
+    button.textContent = key === 'group' ? source.dataset.group : source.querySelector('b').textContent;
+    button.onclick = () => open(source); list.append(button);
+  }
+  dialog(title, text, 'choices'); list.firstElementChild.focus();
+}
+function pick(source) {
+  current = source.dataset.pick;
+  $('#add').disabled = selected.has(current);
+  $('#add').textContent = selected.has(current) ? 'Уже в заявке' : 'Добавить в заявку';
+  dialog(source.querySelector('b').textContent, `${source.closest('article').dataset.category}. ${source.querySelector('small').textContent}. Размеры и количество можно уточнить в заявке.`, 'pick-actions');
+  $('#pick-actions :not(:disabled)').focus();
+}
+function group(source) { choices(source.dataset.group, 'Выберите подраздел.', source.closest('article').querySelectorAll('[data-pick]'), 'pick', pick); }
+all('[data-catalog]').forEach(button => button.onclick = () => {
+  search.value = ''; filter(); choices('Каталог металлопроката', 'Выберите группу проката.', all('[data-group]'), 'group', group);
+});
+all('[data-group]').forEach(button => button.onclick = () => group(button));
+all('[data-pick]').forEach(button => button.onclick = () => pick(button));
+$('#pick-actions a').onclick = () => panel.close();
+function resetStatus() { spec.setCustomValidity(''); status.textContent = 'Тестовая форма. Данные и файл не отправляются.'; }
+function renderList() {
+  const list = $('.selected ul'); list.replaceChildren(); $('.selected').hidden = !selected.size;
+  for (const name of selected) {
+    const row = document.createElement('li'), remove = document.createElement('button');
+    remove.type = 'button'; remove.textContent = 'Убрать'; remove.setAttribute('aria-label', `Убрать: ${name}`);
+    remove.onclick = () => { selected.delete(name); renderList(); spec.focus(); };
+    row.append(name,remove); list.append(row);
+  }
+  $('.basket-count').hidden = !selected.size; $('.basket-count').textContent = String(selected.size); resetStatus();
+}
+$('#add').onclick = () => { selected.add(current); renderList(); panel.close(); };
+all('[data-city]').forEach(button => button.onclick = () => {
+  $('#city').value = city; dialog('Город поставки', 'Менеджер уточнит возможность и стоимость доставки. Город не обязателен для заявки.', 'city-form'); $('#city').focus();
+});
+$('#city-form').onsubmit = event => {
+  event.preventDefault(); city = $('#city').value.trim();
+  all('[data-city-label]').forEach(label => label.textContent = city || 'Выбрать город');
+  $('.region').hidden = !city; $('.region').textContent = `Город поставки: ${city}`;
+  panel.close(); if (menu.classList.contains('open')) { setMenu(false); toggle.focus(); } resetStatus();
+};
+all('[data-notice]').forEach(button => button.onclick = () => {
+  const name = button.dataset.notice;
+  dialog(name, name === 'Обработка данных' ? 'Это тестовый сайт. Данные заявки и содержимое выбранного файла не отправляются и не сохраняются на сервере.' : name === 'Реквизиты' ? 'Реквизиты компании появятся после подтверждения.' : 'Ссылка пока не подключена. Вы можете связаться с менеджером по телефону.');
+});
+function checkFile() {
+  const attachment = file.files[0];
+  const error = attachment && !/\.(xlsx|docx|pdf)$/i.test(attachment.name) ? 'Выберите файл XLSX, DOCX или PDF.' : attachment?.size > 10 * 1024 * 1024 ? 'Файл больше 10 МБ. Выберите файл меньшего размера.' : '';
+  file.setCustomValidity(error); $('#filename').textContent = error || attachment?.name || 'XLSX, DOCX, PDF · до 10 МБ';
+  $('#clearfile').hidden = !attachment; resetStatus(); if (error) file.reportValidity();
+}
+file.onchange = checkFile;
+$('#clearfile').onclick = () => { file.value = ''; checkFile(); file.focus(); };
+$('#request').oninput = () => { resetStatus(); contact.setCustomValidity(''); };
+$('#request').onsubmit = event => {
+  event.preventDefault();
+  if (!spec.value.trim() && !file.files.length && !selected.size) {
+    spec.setCustomValidity('Опишите прокат, добавьте позицию из каталога или выберите файл.'); spec.reportValidity(); return;
+  }
+  const value = contact.value.trim();
+  if (!(/^[+\d()\s.-]+$/.test(value) && /^\d{7,15}$/.test(value.replace(/\D/g,''))) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+    contact.setCustomValidity('Введите телефон с кодом города или электронную почту.'); contact.reportValidity(); return;
+  }
+  status.textContent = 'Тест пройден: заявка заполнена. Данные и файл не отправлены.';
+};
+$('#send').disabled = false;

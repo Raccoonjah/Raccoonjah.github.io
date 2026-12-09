@@ -1,6 +1,40 @@
-@layer theme, utilities;
-@import 'tailwindcss/theme.css' layer(theme) prefix(tw);
-@import 'tailwindcss/utilities.css' layer(utilities) prefix(tw) source('../../');
+@import 'tailwindcss';
 @import '@fontsource-variable/manrope';
 @import '@fontsource-variable/unbounded';
-@import './base.css';
+@theme {
+  --font-sans: 'Manrope Variable', sans-serif;
+  --font-display: 'Unbounded Variable', sans-serif;
+  --color-ink: #05131e;
+  --color-primary: #15548a;
+  --color-muted: #486479;
+  --color-line: #cad9e4;
+  --color-mist: #e9f2f7;
+}
+@layer base {
+  html { @apply scroll-smooth motion-reduce:scroll-auto; }
+  body { @apply m-0 bg-white font-sans text-ink; }
+  h1,h2,h3 { @apply font-display font-semibold tracking-[-.04em]; }
+  h2 { font-size:clamp(28px,3.34vw,48px); line-height:1.04; font-weight:680; }
+  h3 { @apply text-[21px]/[1.24] font-bold tracking-[-.025em]; }
+  p { @apply text-muted; }
+  button { @apply cursor-pointer; }
+  :focus-visible { @apply outline-3 outline-offset-3 outline-[#167fba]; }
+  ::selection { @apply bg-primary text-white; }
+  [hidden] { display:none !important; }
+}
+@layer components {
+  .wrap { @apply mx-auto w-[min(1216px,90%)] max-md:w-[calc(100%-40px)]; }
+  .tag,.num { @apply flex items-center gap-3 font-mono text-[12px]/4 uppercase text-muted; }
+  .tag::before { content:''; @apply h-px w-[34px] bg-current; }
+  .num { @apply text-primary; }
+  .btn { @apply inline-flex min-h-12 items-center justify-center gap-4 border border-primary/60 bg-white px-5 text-[15px] font-bold text-primary hover:bg-mist; }
+  .primary { @apply border-primary bg-primary text-white hover:bg-[#103e64]; }
+  .text-action { @apply inline-flex items-center gap-3 font-bold text-primary hover:underline; }
+  .field { @apply block min-h-[50px] w-full border border-line bg-white px-[15px] py-3 text-[15px] placeholder:text-muted focus:border-primary; }
+  .caption { @apply mb-2 block text-base font-bold; }
+  .body-copy { @apply text-lg/7 max-md:text-base/6; }
+  .selected li { @apply flex items-center justify-between gap-2 border-b border-line py-2; }
+  .selected li button { @apply px-2 text-sm text-primary hover:underline; }
+  footer a:hover, footer button:hover, nav a:hover { @apply underline underline-offset-4; }
+}
+@media (width < 768px) { #navband:not(.open) { display:none; } }
