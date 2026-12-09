@@ -1,0 +1,272 @@
+---
+import { Hero } from '@/widgets/hero';
+import { Catalog } from '@/widgets/catalog';
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0a4f80">
+<title>Полар Метал — металлопрокат с доставкой на объект</title>
+<meta name="description" content="Чёрный, цветной и нержавеющий металлопрокат для строительства и производства. Подберите прокат и подготовьте список на расчёт.">
+</head>
+<body id="top">
+<a class="skip" href="#main">К содержанию</a>
+<header>
+<div class="wrap topbar tw:flex tw:items-center">
+<a class="brand" href="#top" aria-label="Полар Метал — главная">
+<img src={`${basePath}/brand/logo.png`} width="164" height="44" alt="Полар Метал">
+</a>
+<a class="btn outline head-catalog" href="#catalog">
+<svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z">
+</path>
+</svg>Каталог</a>
+<form class="search head-search" role="search">
+<input aria-label="Поиск по каталогу из шапки" type="search" placeholder="Поиск по каталогу">
+<button aria-label="Найти">
+<svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+<path d="M21 21l-5-5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z">
+</path>
+</svg>
+</button>
+</form>
+<a class="head-phone" href="tel:+74953252277" aria-label="Позвонить +7 (495) 325-22-77">
+<svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+<path d="M6 3h3l2 5-2.5 1.8a15 15 0 0 0 5.7 5.7L16 13l5 2v3a3 3 0 0 1-3.3 3A18 18 0 0 1 3 6.3 3 3 0 0 1 6 3Z">
+</path>
+</svg>
+<span>+7 (495) 325-22-77</span>
+</a>
+<a class="basket" href="#quote">
+<svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+<path d="M2 3h3l3 13h11l2-10H6M10 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM20 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z">
+</path>
+</svg>
+<span>Моя заявка</span>
+<b class="basket-count" hidden>0</b>
+</a>
+<a class="btn primary head-quote" href="#quote">Запросить расчёт <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4 12h15m-6-6 6 6-6 6">
+</path>
+</svg>
+</a>
+<button class="mobile-toggle" aria-label="Открыть меню" aria-controls="navband" aria-expanded="false">
+<svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 6h18M3 12h18M3 18h18">
+</path>
+</svg>
+</button>
+</div>
+<div class="navband" id="navband">
+<nav class="wrap nav" aria-label="Основная навигация">
+<button data-city>
+<svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0ZM14.5 10a2.5 2.5 0 1 0-5 0 2.5 2.5 0 0 0 5 0Z">
+</path>
+</svg>
+<span data-city-label>Выбрать город</span>
+<svg aria-hidden="true" focusable="false" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+<path d="m6 9 6 6 6-6">
+</path>
+</svg>
+</button>
+<a href="#about">О компании</a>
+<a href="#order">Как заказать</a>
+<a href="#delivery">Доставка и оплата</a>
+<a href="#contacts">Контакты</a>
+<a class="mail" href="#quote">
+<svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 5h18v14H3ZM3 6l9 7 9-7">
+</path>
+</svg>Написать менеджеру</a>
+</nav>
+</div>
+</header>
+<main id="main">
+<Hero />
+<Catalog />
+<section class="about" id="about">
+<div class="wrap">
+<div class="tag">02 / Преимущества</div>
+<div class="about-head">
+<h2>Почему выбирают<br>«Полар Метал»</h2>
+<p>Поставляем металлопрокат для строительства и производства. Сверяем каждую позицию с вашей ведомостью материалов.</p>
+</div>
+<div class="benefits">
+<div>
+<span class="num">01</span>
+<h3>Разные виды проката в одной заявке</h3>
+<p>Подберём трубы, лист и арматуру по вашей спецификации. Возможные замены согласуем с вами.</p>
+</div>
+<div>
+<span class="num">02</span>
+<h3>Цена по каждой позиции</h3>
+<p>В расчёте покажем наличие, цену каждой позиции и итоговую стоимость партии.</p>
+</div>
+<div>
+<span class="num">03</span>
+<h3>Доставка до объекта</h3>
+<p>Учтём вес партии, длину проката и место выгрузки. В расчёте укажем стоимость доставки и срок.</p>
+</div>
+</div>
+</div>
+</section>
+<section class="wrap order" id="order">
+<div>
+<div class="tag">04 / Порядок заказа</div>
+<h2>Как <br>заказать</h2>
+</div>
+<ol>
+<li>
+<span class="num">01</span>
+<h3>Свяжитесь с нами</h3>
+<p>Позвоните менеджеру или отправьте список позиций. Укажите размеры и количество.</p>
+</li>
+<li>
+<span class="num">02</span>
+<h3>Получите расчёт</h3>
+<p>Менеджер уточнит наличие проката, стоимость партии и срок поставки в ваш город.</p>
+</li>
+<li id="delivery">
+<span class="num">03</span>
+<h3>Согласуйте поставку</h3>
+<p>Обсудите способ получения и условия оплаты с менеджером до подтверждения заказа.</p>
+</li>
+</ol>
+</section>
+<section class="quote" id="quote">
+<div class="wrap quote-layout">
+<div class="quote-copy">
+<div class="tag">05 / Заявка</div>
+<h2>Запросить<br>расчёт</h2>
+<p>Уточним наличие и рассчитаем стоимость металла и доставки до вашего объекта.</p>
+<div class="direct">
+<span class="tag plain">Связаться с менеджером</span>
+<a href="tel:+74953252277">+7 (495) 325-22-77</a>
+<div class="social">
+<button data-notice="Telegram" aria-label="Telegram">
+<img src={`${basePath}/brand/telegram.png`} alt="" width="38" height="38">
+</button>
+<button data-notice="MAX" aria-label="MAX">
+<img src={`${basePath}/brand/max.png`} alt="" width="38" height="38">
+</button>
+</div>
+</div>
+</div>
+<form id="request" class="request">
+<p class="region" hidden>
+</p>
+<div class="selected" hidden>
+<strong>Позиции в заявке</strong>
+<ul>
+</ul>
+</div>
+<label for="spec">Что нужно рассчитать?</label>
+<small id="spec-help">Укажите вид проката, размеры и количество или прикрепите список.</small>
+<textarea id="spec" aria-describedby="spec-help" rows="3" placeholder="Например, профильная труба 40×20×2 мм — 60 м">
+</textarea>
+<div class="attachment">
+<label class="file-btn">Прикрепить файл<input id="file" type="file" accept=".xlsx,.docx,.pdf">
+</label>
+<small id="filename">XLSX, DOCX, PDF · до 10 МБ</small>
+<button type="button" id="clearfile" hidden aria-label="Убрать файл">
+<svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M19 5 5 19">
+</path>
+</svg>
+</button>
+</div>
+<label for="contact">Телефон или электронная почта (обязательно)</label>
+<input id="contact" type="text" required placeholder="Как с вами связаться?">
+<label class="agree">
+<input type="checkbox" required>Даю согласие на обработку персональных данных</label>
+<button class="btn primary" type="submit" id="send" disabled>Отправить на расчёт</button>
+<small class="demo" id="form-status" role="status">Тестовая форма. Данные и файл не отправляются.</small>
+<noscript>Для проверки формы включите JavaScript.</noscript>
+</form>
+</div>
+</section>
+</main>
+<footer id="contacts">
+<div class="wrap">
+<div class="foot-grid">
+<div class="foot-brand">
+<a href="#top">
+<img src={`${basePath}/brand/logo.png`} width="227" height="60" alt="Полар Метал — наверх">
+</a>
+<p>Поставка металлопроката</p>
+<button data-city>
+<svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0ZM14.5 10a2.5 2.5 0 1 0-5 0 2.5 2.5 0 0 0 5 0Z">
+</path>
+</svg>
+<span data-city-label>Выбрать город</span>
+</button>
+</div>
+<div>
+<div class="tag plain">Покупателям</div>
+<a href="#catalog">Каталог</a>
+<a href="#order">Как заказать</a>
+<a href="#delivery">Доставка и оплата</a>
+<a href="#quote">
+<svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+<path d="M2 3h3l3 13h11l2-10H6M10 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM20 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z">
+</path>
+</svg>Моя заявка</a>
+</div>
+<div>
+<div class="tag plain">Компания</div>
+<a href="#about">О компании</a>
+<button data-notice="Реквизиты">Реквизиты</button>
+<a href="#contacts">Контакты</a>
+</div>
+<div class="foot-contact">
+<div class="tag plain">Связь с менеджером</div>
+<a href="tel:+74953252277">
+<svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+<path d="M6 3h3l2 5-2.5 1.8a15 15 0 0 0 5.7 5.7L16 13l5 2v3a3 3 0 0 1-3.3 3A18 18 0 0 1 3 6.3 3 3 0 0 1 6 3Z">
+</path>
+</svg>+7 (495) 325-22-77</a>
+<a href="#quote">
+<svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 5h18v14H3ZM3 6l9 7 9-7">
+</path>
+</svg>Написать менеджеру</a>
+<a href="#quote">Заказать звонок</a>
+</div>
+</div>
+<div class="foot-bottom">
+<span>© Полар Метал</span>
+<button data-notice="Обработка данных">Политика обработки персональных данных</button>
+</div>
+</div>
+</footer>
+<dialog id="panel" aria-labelledby="dialog-title">
+<button class="close" aria-label="Закрыть окно">
+<svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+<path d="m5 5 14 14M19 5 5 19">
+</path>
+</svg>
+</button>
+<h3 id="dialog-title">
+</h3>
+<p id="dialog-text">
+</p>
+<form id="city-form" hidden>
+<label for="city">Город поставки</label>
+<input id="city" type="text" maxlength="80" placeholder="Например, Тюмень">
+<button class="btn primary">Сохранить</button>
+</form>
+<div id="pick-actions" hidden>
+<button id="add" class="btn primary">Добавить в заявку</button>
+<a class="btn outline" href="#quote">Перейти к заявке</a>
+</div>
+</dialog>
+<script>import '../model/interactions.js';</script>
+</body>
+</html>

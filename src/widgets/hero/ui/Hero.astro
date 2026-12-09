@@ -1,0 +1,43 @@
+---
+import studio from '../assets/studio.png';
+import pipes from '../assets/pipes.png';
+---
+<section class="hero">
+<img class="studio" src={studio.src} width="1440" height="816" alt="">
+<img class="pipes" src={pipes.src} width="596" height="675" alt="" fetchpriority="high">
+<div class="wrap hero-inner">
+<div class="tag">Для строительства и производства</div>
+<h1>Металлопрокат<br>
+<span>с доставкой на объект</span>
+</h1>
+<p>Чёрный, цветной и нержавеющий металлопрокат. Пришлите список позиций — рассчитаем стоимость партии и доставки.</p>
+<div class="actions tw:flex tw:flex-wrap">
+<a class="btn primary" href="tel:+74953252277">
+<svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+<path d="M6 3h3l2 5-2.5 1.8a15 15 0 0 0 5.7 5.7L16 13l5 2v3a3 3 0 0 1-3.3 3A18 18 0 0 1 3 6.3 3 3 0 0 1 6 3Z">
+</path>
+</svg>Позвонить менеджеру</a>
+<a class="btn light" href="#quote">Отправить список на расчёт <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4 12h15m-6-6 6 6-6 6">
+</path>
+</svg>
+</a>
+</div>
+</div>
+</section>
+<style>
+  .hero { position: relative; isolation: isolate; overflow: hidden; min-height: clamp(590px, 56.66667vw, 816px); }
+  .studio, .pipes { position: absolute; pointer-events: none; }
+  .studio { inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+  .pipes { top: clamp(20px, calc(100vw / 45), 32px); right: 0; z-index: -1; width: min(41.38889%, 596px); height: auto; }
+  .hero-inner { padding-block: clamp(92px, 12.8vw, 185px) 118px; }
+  @media (min-width: 1051px) {
+    h1 { font-size: clamp(40px, 3.82vw, 60px); line-height: 1.09; }
+  }
+  @media (max-width: 900px) { .pipes { width: 36%; } }
+  @media (max-width: 700px) {
+    .hero { --pipe-width: clamp(180px, 52vw, 320px); min-height: 0; }
+    .hero-inner { padding-block: 44px calc(var(--pipe-width) * 675 / 596 + 30px); }
+    .pipes { width: var(--pipe-width); top: auto; bottom: 10px; }
+  }
+</style>
