@@ -1,0 +1,15 @@
+---
+import Layout from '@/app/Layout.astro';
+import { SectionPage } from '@/views/catalog';
+import { sections } from '@/entities/catalog';
+export const getStaticPaths = () =>
+  sections.map((section) => ({
+    params: { direction: section.parentId, section: section.slug },
+    props: { section },
+  }));
+const { section } = Astro.props;
+---
+
+<Layout title={section.title}>
+  <SectionPage section={section} />
+</Layout>

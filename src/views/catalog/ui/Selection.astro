@@ -1,0 +1,171 @@
+---
+import { products, isProfile, photo, productPath, dimension, cross, decimal } from '@/entities/catalog';
+import { url } from '@/shared/lib/routes';
+import Glyph from '@/shared/ui/Glyph.astro';
+import Quantity from '@/shared/ui/Quantity.astro';
+const { profile = false } = Astro.props;
+const data = profile ? products.filter(isProfile) : products;
+const options = (values: string[]) => [...new Set(values)].map((v) => [v, v]);
+const filters = [
+  [
+    'size',
+    profile ? 'Сечение, мм' : 'Размер, мм',
+    'Любое',
+    [...new Set(data.map(cross))].map((s) => [s, s.includes('x') ? s.replace('x', ' × ') : 'Ø' + s]),
+  ],
+  [
+    'wall',
+    'Стенка, мм',
+    'Любая',
+    [...new Set(data.map((p) => p.wallMm))].map((v) => [String(v), decimal(v)]),
+  ],
+  profile
+    ? [
+        'coating',
+        'Покрытие',
+        'Любое',
+        [
+          ['steel', 'Без покрытия'],
+          ['zinc', 'Оцинкованные'],
+        ],
+      ]
+    : [
+        'type',
+        'Вид трубы',
+        'Все виды',
+        [
+          ['black-pipes-07', 'Стальные профильные'],
+          ['black-pipes-08', 'Оцинкованные профильные'],
+          ['black-pipes-04', 'Электросварные'],
+        ],
+      ],
+  ['grade', 'Марка стали', 'Все марки', options(data.map((p) => p.grade))],
+  ['standard', 'ГОСТ', 'Все стандарты', options(data.map((p) => p.standard))],
+] as [string, string, string, string[][]][];
+const grid =
+  'grid grid-cols-[354fr_140fr_104fr_120fr_130fr_211fr_157fr] items-center compact:grid-cols-[26%_12%_9%_10%_11%_17%_15%]';
+---
+
+<section data-selection={profile ? 'profile' : 'all'} aria-label="Выбор исполнения">
+  <div
+    id="filters"
+    class="group/filters grid grid-cols-5 gap-4 tablet:grid-cols-3 mobile:grid-cols-2"
+    data-open="false"
+  >
+    {filters.map(([name, label, placeholder, items], i) => (
+      <label class:list={['min-w-0', i > 1 && 'mobile:group-data-[open=false]/filters:hidden']}>
+        <span class="caption mobile:text-sm">{label}</span>
+        <span class="relative block">
+          <select
+            data-filter={name}
+            class="field h-[46px] appearance-none truncate pr-9 text-muted data-[active=true]:border-primary data-[active=true]:bg-[#f5faff] data-[active=true]:text-ink mobile:h-11"
+          >
+            <option value="">{placeholder}</option>
+            {items.map(([v, t]) => (
+              <option value={v}>{t}</option>
+            ))}
+          </select>
+          <span class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-primary">
+            <Glyph name="chevron" />
+          </span>
+        </span>
+      </label>
+    ))}
+  </div>
+  <div class="hidden min-h-[56px] items-center justify-between mobile:flex">
+    <button class="text-action" id="more-filters" aria-controls="filters" aria-expanded="false">
+      Все фильтры
+    </button>
+    <button class="text-action" data-reset>
+      Сбросить
+    </button>
+  </div>
+  <div class="mt-9 flex min-h-11 items-start justify-between gap-2 mobile:mt-2.5 mobile:items-center mobile:bg-surface mobile:px-3">
+    <div
+      class="flex flex-wrap items-center gap-x-5 gap-y-1 mobile:w-full mobile:justify-between"
+      role="status"
+    >
+      <h2
+        id="size-heading"
+        class="tracking-[-.025em] mobile:font-sans mobile:text-[15px] mobile:font-bold mobile:tracking-normal"
+      >
+        <span class="mobile:hidden" id="size-prefix">
+          Трубы{' '}
+        </span>
+        <span id="measure">Все исполнения</span>
+      </h2>
+      <span class="text-sm text-muted" id="variants"></span>
+    </div>
+    <button class="text-action mt-1 mobile:hidden" data-reset>
+      Сбросить фильтры
+    </button>
+  </div>
+  <div class:list={[grid, 'min-h-12 bg-surface text-sm text-muted tablet:hidden']} aria-hidden="true">
+    {['Наименование', 'Размер, мм', 'Марка', 'ГОСТ', 'Цена', 'Количество'].map((label) => (
+      <span class="pl-4 compact:pl-1">{label}</span>
+    ))}
+  </div>
+  {data.map((p) => (
+    <article
+      id={p.id}
+      data-row={p.id}
+      class:list={[
+        grid,
+        'min-h-20 scroll-mt-5 border-b border-line target:bg-mist tablet:!grid-cols-[minmax(0,1fr)_minmax(0,1fr)] tablet:gap-x-[18px] tablet:min-h-[182px] tablet:gap-y-4 tablet:py-[17px]',
+      ]}
+    >
+      <a
+        class="flex min-w-0 items-center gap-4 pl-4 font-bold text-link hover:underline compact:gap-2 compact:pl-1 tablet:col-span-2 tablet:gap-3 tablet:pl-0"
+        href={productPath(p)}
+      >
+        <img class="w-14 shrink-0 tablet:w-16" src={photo(p)} width="56" height="34" alt="" />
+        <span>
+          {p.title}
+          <span class="mt-1 hidden text-sm/5 font-medium text-muted tablet:block">
+            {p.grade}　·　{p.standard}
+          </span>
+        </span>
+      </a>
+      <span class="pl-4 compact:pl-1 tablet:col-start-2 tablet:row-start-2 tablet:text-right tablet:text-base tablet:font-bold">
+        {dimension(p)}
+        <span class="hidden tablet:inline"> мм</span>
+      </span>
+      <span class="pl-4 compact:pl-1 tablet:hidden">{p.grade}</span>
+      <span class="pl-4 compact:pl-1 tablet:hidden">{p.standard.replace('ГОСТ ', '')}</span>
+      <span class="pl-4 text-muted compact:pl-1 tablet:col-start-1 tablet:row-start-2 tablet:pl-0">
+        По запросу
+      </span>
+      <div class="mx-4 max-w-[148px] compact:mx-1 tablet:mx-0 tablet:max-w-none mobile:mr-[min(6vw,22px)]">
+        <Quantity title={`${p.title} ${dimension(p)} ${p.grade}`} />
+      </div>
+      <button
+        data-add={p.id}
+        class="btn primary mx-4 min-h-[42px] gap-2 px-2 text-sm data-[added=true]:border-mist data-[added=true]:bg-mist data-[added=true]:text-primary compact:mx-1 tablet:mx-0 tablet:min-h-11 mobile:-ml-[min(6vw,22px)]"
+      >
+        <img class="brightness-0 invert" alt="" src={url('icons/cart.svg')} width="21" height="21" />
+        <span>В заявку</span>
+      </button>
+    </article>
+  ))}
+  <p class="py-6" id="no-results" hidden>
+    Точных совпадений нет. Измените фильтры или оставьте запрос на подбор.
+  </p>
+  <aside class="mt-8 flex min-h-32 flex-wrap items-center justify-between gap-5 bg-mist px-8 py-6 mobile:mt-6 mobile:min-h-[184px] mobile:p-4">
+    <div>
+      <h2 class="mobile:font-sans mobile:text-base mobile:font-bold">
+        <span class="mobile:hidden">Не знаете, какую марку выбрать?</span>
+        <span class="hidden mobile:block">Не знаете марку стали?</span>
+      </h2>
+      <p class="mt-2">
+        <span id="fit-help" class="mobile:hidden"></span>
+        <span class="hidden mobile:inline" id="fit-mobile">
+          Добавьте только размер.{' '}
+        </span>
+        Менеджер поможет выбрать марку и покрытие.
+      </p>
+    </div>
+    <button id="fit" data-add class="btn w-[260px] px-3 mobile:w-full">
+      Добавить размер в заявку
+    </button>
+  </aside>
+</section>

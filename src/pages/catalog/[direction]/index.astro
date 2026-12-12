@@ -1,0 +1,12 @@
+---
+import Layout from '@/app/Layout.astro';
+import { Overview } from '@/views/catalog';
+import { directions } from '@/entities/catalog';
+export const getStaticPaths = () =>
+  directions.map((direction) => ({ params: { direction: direction.id }, props: { direction } }));
+const { direction } = Astro.props;
+---
+
+<Layout title={direction.title}>
+  <Overview direction={direction} />
+</Layout>

@@ -1,0 +1,33 @@
+---
+import { url } from '@/shared/lib/routes';
+---
+
+<div id="attachment" class="scroll-mt-6">
+  <div id="upload-box" class="flex flex-wrap items-center gap-3">
+    <label class="relative inline-flex min-h-11 cursor-pointer items-center gap-3 overflow-hidden border border-line bg-mist px-4 font-bold text-primary hover:border-primary focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus">
+      <img width="18" height="19" alt="" src={url('icons/attachment.svg')} />
+      <span id="attach-label">Прикрепить файл</span>
+      <input
+        type="file"
+        class="absolute inset-0 w-full cursor-pointer opacity-0"
+        accept=".pdf,.xlsx,.docx"
+        aria-describedby="format file-error"
+        id="file"
+      />
+    </label>
+    <small id="format" class="text-sm text-muted">
+      XLSX, DOCX, PDF · до 10 МБ
+    </small>
+    <div id="attached" class="order-first flex min-w-0 flex-1 items-center gap-3 mobile:basis-full" hidden>
+      <img width="18" height="19" src={url('icons/attachment.svg')} alt="" />
+      <div class="min-w-0">
+        <b class="block wrap-anywhere" id="filename"></b>
+        <small class="text-sm text-muted" id="filesize"></small>
+      </div>
+    </div>
+    <button class="text-action" id="remove-file" type="button" hidden>
+      Удалить файл
+    </button>
+  </div>
+  <p class="error" role="alert" id="file-error"></p>
+</div>

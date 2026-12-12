@@ -3,15 +3,73 @@ import black from '../assets/black.webp';
 import colour from '../assets/colour.webp';
 import inox from '../assets/inox.webp';
 import Glyph from '@/shared/ui/Glyph.astro';
-import type {categories} from '../model/categories';
-type Props = typeof categories[number];
-const {title,material,items}=Astro.props;
-const photo={black,colour,inox}[material];
+import type { categories } from '../model/categories';
+import { directionId, directionPath, sectionPath, sections } from '@/entities/catalog';
+type Props = (typeof categories)[number];
+const { title, material, items } = Astro.props;
+const photo = { black, colour, inox }[material];
+const slugs = {
+  black: ['pipes', 'sheets', 'sections', 'tool-steel', 'hardware', 'mesh', 'fittings'],
+  colour: ['copper', 'bronze', 'brass', 'aluminium', 'titanium'],
+  inox: ['pipes', 'sheets', 'sections', 'mesh', 'fittings'],
+}[material];
+const links = slugs.map((slug) =>
+  sectionPath(sections.find((s) => s.parentId === directionId(material) && s.slug === slug)!),
+);
 ---
+
 <article class="card min-w-0" data-category={title}>
-  <button class="group block w-full border border-line bg-[#f5f7f9] text-left" data-group={title} aria-haspopup="dialog">
-    <span class:list={['relative block aspect-[390/152]', material === 'inox' ? 'overflow-visible' : 'overflow-hidden']}><img src={photo.src} width={photo.width} height={photo.height} loading="lazy" alt="" class:list={['absolute h-auto', material==='colour'?'left-[-27.4359%] top-[-31.5789%] w-[144.1026%] max-w-none mix-blend-multiply':'left-0 top-0 w-full']} /></span>
-    <span class="flex min-h-20 items-center justify-between gap-1 px-[min(1.3vw,19px)] pt-1 pb-4 max-md:px-4"><strong class="font-display text-[clamp(16px,1.6vw,23px)]/[1.18] font-bold tracking-[-.035em] max-md:text-xl">{title.split(' ')[0]}<br/>металлопрокат</strong><span class="grid size-10 shrink-0 place-items-center bg-[#e5eef5] text-primary group-hover:bg-primary group-hover:text-white"><Glyph name="arrow" size={24}/></span></span>
-  </button>
-  <ul>{items.map(([name,description])=><li><button class="group grid min-h-[69px] w-full grid-cols-[1fr_auto] items-center gap-x-1 border-b border-line px-1 py-[9px] text-left" data-pick={`${title}: ${name}`} aria-haspopup="dialog"><span><b class="block text-[17px] font-bold group-hover:text-primary">{name}</b><small class="mt-0.5 block text-sm text-muted">{description}</small></span><span class="mr-1 text-primary"><Glyph name="arrow"/></span></button></li>)}</ul>
+  <a
+    class="group @container block w-full border border-line bg-[#f5f7f9] text-left"
+    href={directionPath(material)}
+  >
+    <span
+      class:list={[
+        'relative block aspect-[390/152]',
+        material === 'inox' ? 'overflow-visible' : 'overflow-hidden',
+      ]}
+    >
+      <img
+        src={photo.src}
+        width={photo.width}
+        height={photo.height}
+        loading="lazy"
+        alt=""
+        class:list={[
+          'absolute h-auto',
+          material === 'colour'
+            ? 'left-[-27.4359%] top-[-31.5789%] w-[144.1026%] max-w-none mix-blend-multiply'
+            : 'left-0 top-0 w-full',
+        ]}
+      />
+    </span>
+    <span class="flex min-h-20 items-center justify-between gap-1 px-[min(1.3vw,19px)] pt-1 pb-4 max-md:px-4">
+      <strong class="font-display text-[clamp(16px,1.6vw,23px)]/[1.18] font-bold tracking-[-.035em] max-md:text-[min(20px,7cqw)] card-narrow:text-[min(16px,7cqw)]">
+        {title.split(' ')[0]}
+        <br />
+        металлопрокат
+      </strong>
+      <span class="grid size-10 shrink-0 place-items-center card-narrow:size-8 bg-[#e5eef5] text-primary group-hover:bg-primary group-hover:text-white">
+        <Glyph name="arrow" size={24} />
+      </span>
+    </span>
+  </a>
+  <ul>
+    {items.map(([name, description], i) => (
+      <li>
+        <a
+          class="group grid min-h-[69px] w-full grid-cols-[1fr_auto] items-center gap-x-1 border-b border-line px-1 py-[9px] text-left"
+          href={links[i]}
+        >
+          <span>
+            <b class="block text-[17px] font-bold group-hover:text-primary">{name}</b>
+            <small class="mt-0.5 block text-sm text-muted">{description}</small>
+          </span>
+          <span class="mr-1 text-primary">
+            <Glyph name="arrow" />
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
 </article>

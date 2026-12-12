@@ -1,0 +1,23 @@
+---
+import { Editor } from '@/widgets/request';
+import { catalog } from '@/shared/lib/routes';
+import Glyph from '@/shared/ui/Glyph.astro';
+import Crumbs from '@/shared/ui/Crumbs.astro';
+---
+
+<div class="wrap pb-[72px] mobile:pb-8">
+  <Crumbs title="Моя заявка" />
+  <section id="intro" class="min-h-[128px] mobile:min-h-0 mobile:pb-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h1 id="request-title">Заявка на расчёт</h1>
+      <a href={catalog} id="continue" class="text-action">
+        <span>Продолжить подбор</span>
+        <Glyph name="arrow" />
+      </a>
+    </div>
+    <p class="mt-3 text-[17px]/[26px] mobile:text-base">
+      Менеджер проверит наличие, уточнит стоимость и сроки поставки.
+    </p>
+  </section>
+  <Editor />
+</div>

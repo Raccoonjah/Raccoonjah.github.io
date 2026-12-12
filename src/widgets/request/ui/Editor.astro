@@ -1,0 +1,203 @@
+---
+import Glyph from '@/shared/ui/Glyph.astro';
+import RequestContacts from './RequestContacts.astro';
+import Quantity from '@/shared/ui/Quantity.astro';
+import Attachment from './Attachment.astro';
+import { request, catalog } from '@/shared/lib/routes';
+const { compact = false } = Astro.props;
+const PreviewHeading = compact ? 'h2' : 'h1';
+---
+
+<form
+  id="draft"
+  method="dialog"
+  autocomplete="off"
+  novalidate
+  data-compact={String(compact)}
+  class:list={[
+    compact
+      ? 'min-w-0 border border-line bg-white p-8 mobile:p-5'
+      : 'grid grid-cols-[minmax(0,1.98fr)_minmax(340px,1fr)] items-start gap-6 tablet:grid-cols-1',
+  ]}
+>
+  <div class="min-w-0">
+    {compact ? (
+      <a href={request} id="open-list" class="text-action mb-4" hidden></a>
+    ) : (
+      <>
+        <section id="chosen" hidden>
+          <div class="flex min-h-[52px] flex-wrap items-start justify-between gap-2 mobile:mb-3">
+            <h2>Выбранные товары</h2>
+            <button class="text-action mt-1" data-copy type="button">
+              Скопировать список
+            </button>
+          </div>
+          <div class="grid h-10 grid-cols-[1fr_148px_114px] items-center bg-surface px-4 text-sm text-muted mobile:hidden">
+            <span>Наименование и характеристики</span>
+            <span>Количество</span>
+          </div>
+          <div id="lines"></div>
+          <template id="line-template">
+            <article class="grid min-h-[88px] scroll-mt-8 grid-cols-[minmax(0,1fr)_148px_106px] compact:grid-cols-[minmax(0,1fr)_132px_86px] items-center gap-2 border-b border-line px-4 py-2 target:bg-mist compact:px-1 mobile:grid-cols-[1fr_auto] mobile:gap-4 mobile:py-4">
+              <div
+                class="flex min-w-0 items-center gap-5 wrap-anywhere compact:gap-3 mobile:col-span-2"
+                data-product
+              >
+                <div>
+                  <b class="block text-base text-link" data-title></b>
+                  <small class="mt-1 block text-sm text-muted" data-description></small>
+                </div>
+              </div>
+              <div>
+                <Quantity />
+                <small class="text-xs text-muted" data-unspecified>
+                  Количество уточнить
+                </small>
+              </div>
+              <button
+                type="button"
+                class="justify-self-end p-2 text-sm text-link hover:underline"
+                data-remove
+              >
+                Удалить
+              </button>
+            </article>
+          </template>
+        </section>
+        <section id="free" class="mb-7">
+          <h2 id="free-title">Что нужно рассчитать?</h2>
+          <p id="free-help" class="mt-2">
+            Прикрепите готовую спецификацию или напишите, какой прокат и в каком количестве вам нужен.
+          </p>
+        </section>
+      </>
+    )}
+    <div id="extras" class="flex flex-col gap-4">
+      <div>
+        <label class="caption" for="spec" id="spec-label">
+          Что нужно рассчитать?
+        </label>
+        {compact && <p class="mb-2 text-sm">Укажите вид проката, размеры и количество или приложите файл.</p>}
+        <textarea
+          class="field h-[82px] resize-y py-3"
+          id="spec"
+          aria-describedby="spec-error"
+          rows="3"
+          placeholder="Например, профильная труба 40×20×2 мм — 60 м"
+        ></textarea>
+        <p id="spec-error" class="error" role="alert"></p>
+      </div>
+      <Attachment />
+    </div>
+    {!compact && (
+      <div id="free-note" class="mt-10 border-t border-line pt-6">
+        <b id="note-title"></b>
+        <p id="note-help" class="mt-2"></p>
+      </div>
+    )}
+  </div>
+  <section class:list={[compact ? 'mt-7' : 'min-h-[560px] min-w-0 bg-mist p-6 tablet:min-h-0 mobile:p-4']}>
+    {!compact && <h2 class="mb-5">Получить расчёт</h2>}
+    <div class:list={['grid gap-[18px]', compact && 'grid-cols-2 max-sm:grid-cols-1']}>
+      <div>
+        <label class="caption" for="contact">
+          Телефон или почта *
+        </label>
+        <input
+          id="contact"
+          class="field"
+          placeholder="Как с вами связаться?"
+          required
+          aria-describedby="contact-error warning"
+        />
+        <p id="contact-error" class="error" role="alert"></p>
+      </div>
+      <div>
+        <label class="caption" for="destination">
+          Место доставки
+        </label>
+        <input class="field" id="destination" placeholder="Город или адрес объекта" />
+      </div>
+    </div>
+    <div class="mt-4 flex items-start gap-2.5 text-[13px]/5 text-link">
+      <input
+        type="checkbox"
+        required
+        id="consent"
+        aria-describedby="consent-error"
+        class="mt-0.5 size-[17px] shrink-0 accent-primary"
+      />
+      <span>
+        <label for="consent">Даю согласие на </label>
+        <button type="button" class="underline" data-notice="Обработка данных">
+          обработку персональных данных
+        </button>
+      </span>
+    </div>
+    <p class="error" id="consent-error" role="alert"></p>
+    <p id="warning" class="mt-2 text-[13px]/[18px] text-link">
+      Тест без отправки. Не вводите реальные данные.
+    </p>
+    <button type="submit" disabled class="btn primary mt-3 min-h-[52px] w-full gap-6" id="check">
+      Проверить заявку <Glyph name="arrow" />
+    </button>
+    {!compact && <RequestContacts />}
+    <noscript>Для проверки формы включите JavaScript.</noscript>
+  </section>
+</form>
+<section id="preview" class:list={['min-w-0', compact && 'bg-white p-6']} hidden>
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <PreviewHeading tabindex="-1" id="preview-title" class="min-w-0 tracking-[-.03em]">Тестовый режим. Заявка не отправлена</PreviewHeading>
+    {!compact && (
+      <a class="text-action" href={catalog}>
+        Вернуться в каталог <Glyph name="arrow" />
+      </a>
+    )}
+  </div>
+  <p class="mt-3 text-[17px]/[26px] mobile:text-base">
+    Менеджер не получит эту заявку. Проверьте состав и при необходимости исправьте его.
+  </p>
+  <div
+    class:list={[
+      'mt-[38px] grid gap-6 mobile:mt-6',
+      !compact && 'grid-cols-[minmax(0,1.98fr)_minmax(340px,1fr)] tablet:grid-cols-1',
+    ]}
+  >
+    <div class="min-w-0">
+      <div class="flex min-h-[52px] flex-wrap items-start justify-between gap-3 mobile:mb-3">
+        <h2>Состав заявки</h2>
+        <button class="text-action" data-copy>
+          Скопировать список
+        </button>
+      </div>
+      {!compact && (
+        <div
+          id="preview-labels"
+          class="flex h-10 items-center justify-between bg-surface px-4 text-sm text-muted mobile:hidden"
+        >
+          <span>Наименование и характеристики</span>
+          <span>Количество</span>
+        </div>
+      )}
+      <ul id="preview-lines" class="divide-y divide-line border-b border-line"></ul>
+      <p id="preview-comment" class="mt-4 wrap-anywhere whitespace-pre-line empty:hidden"></p>
+      <p id="preview-file" class="mt-4 font-bold wrap-anywhere empty:hidden"></p>
+    </div>
+    <aside class="min-w-0 bg-mist p-6 mobile:p-4">
+      <h2>Уточнить детали</h2>
+      <p class="mt-3">Можно изменить позиции, комментарий или вложение. Контакты в пилоте тестовые.</p>
+      <button id="edit" class="btn primary mt-3 w-full px-3">
+        Вернуться к редактированию
+      </button>
+      {!compact && <RequestContacts />}
+    </aside>
+  </div>
+</section>
+<p id="copy-status" role="status" class="mt-3 empty:hidden"></p>
+<textarea
+  class="field mt-2 h-36 py-3"
+  id="manual-copy"
+  aria-label="Список для копирования"
+  readonly
+  hidden
+></textarea>

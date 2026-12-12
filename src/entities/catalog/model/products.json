@@ -1,0 +1,56 @@
+[
+  {
+    "id": "b01",
+    "typeId": "black-pipes-07",
+    "title": "Труба профильная стальная",
+    "widthMm": 40,
+    "heightMm": 20,
+    "wallMm": 2,
+    "grade": "Ст3сп",
+    "standard": "ГОСТ 8645-68",
+    "image": "profile-steel.png"
+  },
+  {
+    "id": "b02",
+    "typeId": "black-pipes-07",
+    "title": "Труба профильная стальная",
+    "widthMm": 40,
+    "heightMm": 20,
+    "wallMm": 2,
+    "grade": "09Г2С",
+    "standard": "ГОСТ 8645-68",
+    "image": "profile-steel.png"
+  },
+  {
+    "id": "b03",
+    "typeId": "black-pipes-08",
+    "title": "Труба профильная оцинкованная",
+    "widthMm": 40,
+    "heightMm": 20,
+    "wallMm": 2,
+    "grade": "Ст3сп",
+    "standard": "ГОСТ 8645-68",
+    "image": "profile-zinc.png"
+  },
+  {
+    "id": "b04",
+    "typeId": "black-pipes-07",
+    "title": "Труба профильная стальная",
+    "widthMm": 40,
+    "heightMm": 40,
+    "wallMm": 2,
+    "grade": "Ст3сп",
+    "standard": "ГОСТ 8639-82",
+    "image": "profile-steel.png"
+  },
+  {
+    "id": "b05",
+    "typeId": "black-pipes-04",
+    "title": "Труба электросварная",
+    "diameterMm": 57,
+    "wallMm": 3.5,
+    "grade": "Ст3сп",
+    "standard": "ГОСТ 10704-91",
+    "image": "pipe-round.png"
+  }
+]

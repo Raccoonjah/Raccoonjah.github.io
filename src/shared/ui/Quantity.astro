@@ -1,0 +1,34 @@
+---
+import Glyph from './Glyph.astro';
+const { title = 'позиции' } = Astro.props;
+---
+
+<div
+  data-quantity
+  class="relative flex h-11 min-w-0 items-center border border-line bg-white focus-within:border-primary"
+>
+  <input
+    class="h-full w-0 flex-1 text-center text-base font-semibold tabular-nums placeholder:text-sm placeholder:font-normal"
+    type="text"
+    inputmode="decimal"
+    maxlength="12"
+    autocomplete="off"
+    data-volume
+    placeholder="Объём"
+    aria-label={`Количество для ${title}`}
+  />
+  <div class="relative h-full w-[44%] min-w-[49px] border-l border-line">
+    <select
+      class="h-full w-full appearance-none bg-white pl-3 pr-5"
+      data-unit
+      aria-label={`Единица для ${title}`}
+    >
+      {['м', 'т', 'кг', 'шт'].map((u) => (
+        <option value={u}>{u}</option>
+      ))}
+    </select>
+    <span class="pointer-events-none absolute top-1/2 right-1.5 -translate-y-1/2 text-primary">
+      <Glyph name="chevron" size={16} />
+    </span>
+  </div>
+</div>

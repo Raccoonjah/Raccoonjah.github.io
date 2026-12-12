@@ -1,0 +1,96 @@
+---
+import Glyph from '@/shared/ui/Glyph.astro';
+import Messengers from '@/shared/ui/Messengers.astro';
+import { url, request } from '@/shared/lib/routes';
+import Menu from './Menu.astro';
+import Search from './Search.astro';
+---
+
+<header class="relative z-30 border-b border-line bg-white" id="header">
+  <div
+    id="navband"
+    class="border-b border-line bg-surface mobile:absolute mobile:top-full mobile:z-10 mobile:w-full mobile:data-[open=false]:hidden"
+    data-open="false"
+  >
+    <nav
+      class="wrap flex min-h-[39px] flex-wrap items-center gap-x-[25px] text-sm compact:gap-x-4 tablet:gap-x-3 mobile:grid mobile:grid-cols-2 mobile:gap-4 mobile:py-5"
+      aria-label="Основная навигация"
+    >
+      <button class="mr-9 flex items-center gap-1.5 text-primary compact:mr-2" data-city>
+        <Glyph name="pin" size={16} />
+        <span class="max-w-36 truncate" data-city-label>
+          Выбрать город
+        </span>
+        <Glyph name="chevron" size={12} />
+      </button>
+      <a href={url('#about')}>О компании</a>
+      <a href={url('#order')}>Как заказать</a>
+      <a href={url('#delivery')}>Доставка и оплата</a>
+      <a href="#contacts">Контакты</a>
+      <button
+        class="ml-auto flex items-center gap-2 text-link tablet:hidden mobile:col-span-full mobile:ml-0 mobile:flex"
+        data-notice="Почта"
+      >
+        <Glyph name="mail" size={16} />
+        Тестовые контакты
+      </button>
+    </nav>
+  </div>
+  <div class="wrap grid min-h-[83px] grid-cols-[164px_132px_minmax(0,1fr)_auto_210px] items-center gap-x-5 compact:grid-cols-[132px_116px_minmax(0,1fr)_auto_175px] compact:gap-x-3 tablet:grid-cols-[124px_120px_minmax(0,1fr)_auto] tablet:gap-y-3 tablet:py-3 mobile:min-h-[183px] mobile:grid-cols-[34%_1fr_41%] mobile:gap-x-1 mobile:py-[14px] mobile:pb-[18px]">
+    <a class="mobile:col-start-1" href={url()} aria-label="Полар Метал — главная">
+      <img class="mobile:w-[112px]" width="164" height="52" alt="Полар Метал" src={url('brand/header.png')} />
+    </a>
+    <button
+      class="btn relative gap-2 px-2 aria-expanded:after:absolute aria-expanded:after:-bottom-[18px] aria-expanded:after:h-[3px] aria-expanded:after:w-full aria-expanded:after:bg-primary tablet:after:hidden mobile:col-start-1 mobile:row-start-2 mobile:min-h-11 mobile:text-sm"
+      id="catalog-toggle"
+      aria-controls="catalog-menu"
+      aria-expanded="false"
+    >
+      <Glyph name="grid" size={22} />
+      Каталог
+    </button>
+    <button
+      class="hidden min-h-11 items-center justify-center gap-1 font-bold text-primary mobile:col-start-2 mobile:row-start-2 mobile:flex"
+      id="nav-toggle"
+      aria-controls="navband"
+      aria-expanded="false"
+    >
+      Меню <Glyph name="chevron" size={15} />
+    </button>
+    <Search />
+    <div class="flex items-center justify-end gap-2 whitespace-nowrap tablet:col-start-3 tablet:row-start-1 mobile:col-span-2 mobile:col-start-2 mobile:gap-4 max-[370px]:gap-1">
+      <Messengers />
+      <button
+        class="text-[17px] font-bold hover:underline compact:text-[15px] max-[370px]:text-[13px]"
+        data-notice="Телефон"
+        title="Тестовый телефон"
+      >
+        +7 (495) 325-22-77
+      </button>
+    </div>
+    <a
+      class="group/request btn primary gap-2 whitespace-nowrap px-2 compact:text-sm tablet:col-start-4 tablet:row-start-1 tablet:px-3 mobile:col-start-3 mobile:row-start-2 mobile:min-h-11 mobile:px-1 mobile:text-[15px] max-[370px]:gap-1 max-[370px]:text-sm"
+      href={request}
+      data-request
+    >
+      <img
+        class="brightness-0 invert max-[410px]:group-data-[file=true]/request:hidden compact:group-data-[file=true]/request:hidden"
+        src={url('icons/cart.svg')}
+        alt=""
+        width="22"
+        height="22"
+      />
+      <span class="mobile:hidden" data-label>
+        Заявка на расчёт
+      </span>
+      <span class="hidden mobile:inline">Заявка</span>
+      <b
+        data-count
+        hidden
+        class="min-w-[22px] rounded-full bg-white px-1 text-sm leading-[22px] text-primary"
+      ></b>
+    </a>
+  </div>
+  <Menu />
+</header>
+<div class="fixed inset-0 z-20 bg-ink/30" id="shade" hidden></div>

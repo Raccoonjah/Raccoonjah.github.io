@@ -1,0 +1,137 @@
+---
+import { directions, sectionPath, typePath, countTypes, plural, sectionIcon } from '@/entities/catalog';
+import { catalog, profile } from '@/shared/lib/routes';
+import Glyph from '@/shared/ui/Glyph.astro';
+// Menu order differs from the home cards: mesh precedes hardware.
+const menuOrder = ['pipes', 'sheets', 'sections', 'tool-steel', 'mesh', 'hardware', 'fittings'];
+const shortPipes = [
+  'Горячекатаные',
+  'Горячекатаные толстостенные',
+  'Холоднодеформированные',
+  'Электросварные',
+  'Оцинкованные',
+  'Чугунные',
+  'Стальные профильные',
+  'Оцинкованные профильные',
+  'Водогазопроводные (ВГП)',
+  'Котельные',
+  'Насосно-компрессорные (НКТ)',
+  'Газлифтные',
+  'Хладостойкие и коррозионностойкие',
+];
+---
+
+<nav
+  id="catalog-menu"
+  class="group/menu absolute top-full left-0 max-h-[calc(100dvh-124px)] w-full overflow-y-auto overscroll-contain bg-white wrap-anywhere pb-[34px] tablet:max-h-[calc(100dvh-160px)] mobile:max-h-[calc(100dvh-184px)]"
+  aria-label="Каталог продукции"
+  data-level="directions"
+  hidden
+>
+  <div class="wrap">
+    <div class="flex min-h-20 items-center gap-5 border-b border-line tablet:min-h-14 mobile:justify-between">
+      <button
+        id="menu-back"
+        class="text-action hidden mobile:inline-flex mobile:group-data-[level=directions]/menu:hidden"
+      >
+        <span class="rotate-180">
+          <Glyph name="arrow" />
+        </span>
+        Назад
+      </button>
+      <div class="flex gap-12 text-[17px] compact:gap-5 compact:text-base tablet:gap-3 tablet:text-sm mobile:hidden">
+        {directions.map((d) => (
+          <button
+            class="min-h-20 border-b-[3px] border-transparent px-1 text-muted hover:text-primary aria-pressed:border-primary aria-pressed:font-bold aria-pressed:text-primary"
+            data-direction={d.id}
+          >
+            {d.title}
+          </button>
+        ))}
+      </div>
+      <a class="text-action ml-auto shrink-0" href={catalog}>
+        Весь каталог <Glyph name="arrow" />
+      </a>
+    </div>
+    <div class="hidden mobile:group-data-[level=directions]/menu:block">
+      {directions.map((d) => (
+        <button
+          class="flex min-h-14 w-full items-center justify-between border-b border-line text-left font-bold"
+          data-direction={d.id}
+        >
+          {d.title}
+          <Glyph name="arrow" />
+        </button>
+      ))}
+    </div>
+    {directions.map((d) => (
+      <div
+        class="mt-7 grid grid-cols-[28.3%_1fr] items-start gap-9 compact:gap-6 mobile:mt-0 mobile:block mobile:group-data-[level=directions]/menu:hidden"
+        data-submenu={d.id}
+      >
+        <div class="mobile:group-data-[level=types]/menu:hidden">
+          {(d.id === 'black'
+            ? d.sections.toSorted((a, b) => menuOrder.indexOf(a.slug) - menuOrder.indexOf(b.slug))
+            : d.sections
+          ).map((s) => (
+            <button
+              class="flex min-h-[54px] w-full items-center gap-3 border-b border-line px-3 py-1 text-left font-semibold hover:bg-surface aria-pressed:bg-mist aria-pressed:text-primary compact:px-1"
+              data-section={s.id}
+            >
+              <img class="size-[34px] object-contain" src={sectionIcon(s)} alt="" />
+              {s.id === 'black-fittings' ? 'Трубопроводная арматура' : s.title}
+              <span class="ml-auto -rotate-90 text-muted">
+                <Glyph name="chevron" size={16} />
+              </span>
+            </button>
+          ))}
+        </div>
+        {d.sections.map((s) => (
+          <div class="mobile:group-data-[level=sections]/menu:hidden" data-groups={s.id}>
+            <div class="flex min-h-[54px] flex-wrap items-center justify-between gap-3 border-b border-line py-2">
+              <a class="font-display text-[22px]/7 font-semibold tablet:text-lg" href={sectionPath(s)}>
+                {s.title}
+              </a>
+              <a href={sectionPath(s)} class="text-action">
+                {s.id === 'black-pipes' ? `Все ${plural(countTypes(s))} труб` : 'Все товары'}{' '}
+                <Glyph name="arrow" />
+              </a>
+            </div>
+            <div
+              class:list={[
+                'mt-6 grid gap-6',
+                s.groups.length > 1 ? 'grid-cols-3 compact:grid-cols-2 mobile:grid-cols-1' : 'grid-cols-1',
+                s.id === 'black-pipes' && 'min-[1151px]:grid-cols-[249fr_232fr_291fr] min-[1151px]:gap-8',
+              ]}
+            >
+              {s.groups.map((g) => (
+                <div>
+                  {g.title && (
+                    <strong class="mb-2.5 block pt-1 text-[17px]/6">
+                      {s.id === 'black-pipes' && g.title === 'Профильные трубы' ? (
+                        <a class="text-action" href={profile}>
+                          {g.title} <Glyph name="arrow" />
+                        </a>
+                      ) : (
+                        g.title
+                      )}
+                    </strong>
+                  )}
+                  {g.types.map((t) => (
+                    <a
+                      class="block py-1.5 text-[16px]/6 font-normal text-link mobile:py-2.5"
+                      href={typePath(s, t.id)}
+                      title={t.title}
+                    >
+                      {s.id === 'black-pipes' ? shortPipes[Number(t.id.slice(-2)) - 1] : t.title}
+                    </a>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    ))}
+  </div>
+</nav>

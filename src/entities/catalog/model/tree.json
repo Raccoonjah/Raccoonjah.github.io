@@ -1,0 +1,1015 @@
+[
+  {
+    "id": "black",
+    "title": "Чёрный металлопрокат",
+    "sections": [
+      {
+        "id": "black-pipes",
+        "slug": "pipes",
+        "parentId": "black",
+        "title": "Трубный прокат",
+        "groups": [
+          {
+            "title": "Круглые трубы",
+            "types": [
+              {
+                "id": "black-pipes-01",
+                "title": "Горячекатаные стальные трубы"
+              },
+              {
+                "id": "black-pipes-02",
+                "title": "Горячекатаные толстостенные трубы"
+              },
+              {
+                "id": "black-pipes-03",
+                "title": "Холоднодеформированные трубы"
+              },
+              {
+                "id": "black-pipes-04",
+                "title": "Электросварные трубы"
+              },
+              {
+                "id": "black-pipes-05",
+                "title": "Оцинкованные трубы"
+              },
+              {
+                "id": "black-pipes-06",
+                "title": "Чугунные трубы"
+              }
+            ]
+          },
+          {
+            "title": "Профильные трубы",
+            "types": [
+              {
+                "id": "black-pipes-07",
+                "title": "Стальные профильные трубы"
+              },
+              {
+                "id": "black-pipes-08",
+                "title": "Оцинкованные профильные трубы"
+              }
+            ]
+          },
+          {
+            "title": "По назначению",
+            "types": [
+              {
+                "id": "black-pipes-09",
+                "title": "Водогазопроводные трубы (ВГП)"
+              },
+              {
+                "id": "black-pipes-10",
+                "title": "Котельные трубы"
+              },
+              {
+                "id": "black-pipes-11",
+                "title": "Насосно-компрессорные трубы (НКТ)"
+              },
+              {
+                "id": "black-pipes-12",
+                "title": "Газлифтные трубы"
+              },
+              {
+                "id": "black-pipes-13",
+                "title": "Хладостойкие и коррозионностойкие трубы"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "black-sheets",
+        "slug": "sheets",
+        "parentId": "black",
+        "title": "Листовой прокат",
+        "groups": [
+          {
+            "title": "Стальные листы",
+            "types": [
+              {
+                "id": "black-sheets-01",
+                "title": "Горячекатаные листы"
+              },
+              {
+                "id": "black-sheets-02",
+                "title": "Холоднокатаные листы"
+              },
+              {
+                "id": "black-sheets-03",
+                "title": "Рифлёные листы"
+              },
+              {
+                "id": "black-sheets-04",
+                "title": "Просечно-вытяжные листы"
+              }
+            ]
+          },
+          {
+            "title": "Листы с покрытием",
+            "types": [
+              {
+                "id": "black-sheets-05",
+                "title": "Плоские оцинкованные листы"
+              },
+              {
+                "id": "black-sheets-06",
+                "title": "Листы с полимерным покрытием"
+              }
+            ]
+          },
+          {
+            "title": "Профнастил",
+            "types": [
+              {
+                "id": "black-sheets-07",
+                "title": "Оцинкованный профнастил"
+              },
+              {
+                "id": "black-sheets-08",
+                "title": "Окрашенный профнастил"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "black-sections",
+        "slug": "sections",
+        "parentId": "black",
+        "title": "Сортовой и фасонный прокат",
+        "groups": [
+          {
+            "title": "Арматура и профили",
+            "types": [
+              {
+                "id": "black-sections-01",
+                "title": "Стальная арматура"
+              },
+              {
+                "id": "black-sections-02",
+                "title": "Двутавровые балки"
+              },
+              {
+                "id": "black-sections-03",
+                "title": "Горячекатаные уголки"
+              },
+              {
+                "id": "black-sections-04",
+                "title": "Оцинкованные уголки"
+              },
+              {
+                "id": "black-sections-05",
+                "title": "Горячекатаные швеллеры"
+              },
+              {
+                "id": "black-sections-06",
+                "title": "Гнутые швеллеры"
+              }
+            ]
+          },
+          {
+            "title": "Круг, квадрат и заготовки",
+            "types": [
+              {
+                "id": "black-sections-07",
+                "title": "Стальной квадрат"
+              },
+              {
+                "id": "black-sections-08",
+                "title": "Калиброванный круг"
+              },
+              {
+                "id": "black-sections-09",
+                "title": "Оцинкованный круг"
+              },
+              {
+                "id": "black-sections-10",
+                "title": "Жаропрочный круг"
+              },
+              {
+                "id": "black-sections-11",
+                "title": "Круглый стальной пруток"
+              },
+              {
+                "id": "black-sections-12",
+                "title": "Круглая поковка"
+              },
+              {
+                "id": "black-sections-13",
+                "title": "Шестигранник"
+              },
+              {
+                "id": "black-sections-14",
+                "title": "Калиброванный шестигранник"
+              }
+            ]
+          },
+          {
+            "title": "Полоса и проволока",
+            "types": [
+              {
+                "id": "black-sections-15",
+                "title": "Стальная полоса"
+              },
+              {
+                "id": "black-sections-16",
+                "title": "Оцинкованная полоса"
+              },
+              {
+                "id": "black-sections-17",
+                "title": "Стальная проволока"
+              }
+            ]
+          },
+          {
+            "title": "Чугунные изделия",
+            "types": [
+              {
+                "id": "black-sections-18",
+                "title": "Чугунный круг"
+              },
+              {
+                "id": "black-sections-19",
+                "title": "Чугунный квадрат"
+              },
+              {
+                "id": "black-sections-20",
+                "title": "Чугунные люки"
+              }
+            ]
+          },
+          {
+            "title": "Ограждения",
+            "types": [
+              {
+                "id": "black-sections-21",
+                "title": "Спиральные барьеры безопасности (СББ)"
+              },
+              {
+                "id": "black-sections-22",
+                "title": "Кронштейны для СББ"
+              },
+              {
+                "id": "black-sections-23",
+                "title": "Колючая проволока"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "black-tool-steel",
+        "slug": "tool-steel",
+        "parentId": "black",
+        "title": "Инструментальная сталь",
+        "groups": [
+          {
+            "title": null,
+            "types": [
+              {
+                "id": "black-tool-steel-01",
+                "title": "Инструментальный круг"
+              },
+              {
+                "id": "black-tool-steel-02",
+                "title": "Инструментальная полоса"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "black-hardware",
+        "slug": "hardware",
+        "parentId": "black",
+        "title": "Метизы",
+        "groups": [
+          {
+            "title": null,
+            "types": [
+              {
+                "id": "black-hardware-01",
+                "title": "Болты"
+              },
+              {
+                "id": "black-hardware-02",
+                "title": "Оцинкованные болты"
+              },
+              {
+                "id": "black-hardware-03",
+                "title": "Оцинкованные гайки"
+              },
+              {
+                "id": "black-hardware-04",
+                "title": "Резьбовые оцинкованные шпильки"
+              },
+              {
+                "id": "black-hardware-05",
+                "title": "Оцинкованные шайбы"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "black-mesh",
+        "slug": "mesh",
+        "parentId": "black",
+        "title": "Металлическая сетка",
+        "groups": [
+          {
+            "title": null,
+            "types": [
+              {
+                "id": "black-mesh-01",
+                "title": "Сетка рабица"
+              },
+              {
+                "id": "black-mesh-02",
+                "title": "Рабица с полимерным покрытием"
+              },
+              {
+                "id": "black-mesh-03",
+                "title": "Кладочная сетка"
+              },
+              {
+                "id": "black-mesh-04",
+                "title": "Тканая сетка"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "black-fittings",
+        "slug": "fittings",
+        "parentId": "black",
+        "title": "Трубопроводная арматура и детали",
+        "groups": [
+          {
+            "title": "Детали трубопровода",
+            "types": [
+              {
+                "id": "black-fittings-01",
+                "title": "Стальные отводы"
+              },
+              {
+                "id": "black-fittings-02",
+                "title": "Концентрические переходы"
+              },
+              {
+                "id": "black-fittings-03",
+                "title": "Эксцентрические переходы"
+              },
+              {
+                "id": "black-fittings-04",
+                "title": "Точёные переходы"
+              },
+              {
+                "id": "black-fittings-05",
+                "title": "Стальные днища"
+              },
+              {
+                "id": "black-fittings-06",
+                "title": "Стальные тройники"
+              },
+              {
+                "id": "black-fittings-07",
+                "title": "Стальные заглушки"
+              },
+              {
+                "id": "black-fittings-08",
+                "title": "Трубопроводные компенсаторы"
+              }
+            ]
+          },
+          {
+            "title": "Фланцы и заготовки",
+            "types": [
+              {
+                "id": "black-fittings-09",
+                "title": "Стальные фланцы"
+              },
+              {
+                "id": "black-fittings-10",
+                "title": "Плоские фланцы"
+              },
+              {
+                "id": "black-fittings-11",
+                "title": "Воротниковые фланцы"
+              },
+              {
+                "id": "black-fittings-12",
+                "title": "Ответные фланцы для вентилей"
+              },
+              {
+                "id": "black-fittings-13",
+                "title": "Воротниковые поковки для фланцев"
+              }
+            ]
+          },
+          {
+            "title": "Резьбовые соединения",
+            "types": [
+              {
+                "id": "black-fittings-14",
+                "title": "Стальные муфты"
+              },
+              {
+                "id": "black-fittings-15",
+                "title": "Чугунные муфты"
+              },
+              {
+                "id": "black-fittings-16",
+                "title": "Чугунные угольники"
+              },
+              {
+                "id": "black-fittings-17",
+                "title": "Стальные бочата"
+              },
+              {
+                "id": "black-fittings-18",
+                "title": "Стальные контргайки"
+              },
+              {
+                "id": "black-fittings-19",
+                "title": "Чугунные крестовины"
+              },
+              {
+                "id": "black-fittings-20",
+                "title": "Стальные трубные резьбы"
+              },
+              {
+                "id": "black-fittings-21",
+                "title": "Стальные сгоны"
+              },
+              {
+                "id": "black-fittings-22",
+                "title": "Чугунные резьбовые тройники"
+              }
+            ]
+          },
+          {
+            "title": "Краны, задвижки и клапаны",
+            "types": [
+              {
+                "id": "black-fittings-23",
+                "title": "Шаровые краны"
+              },
+              {
+                "id": "black-fittings-24",
+                "title": "Запорные вентили"
+              },
+              {
+                "id": "black-fittings-25",
+                "title": "Задвижки"
+              },
+              {
+                "id": "black-fittings-26",
+                "title": "Поворотные затворы"
+              },
+              {
+                "id": "black-fittings-27",
+                "title": "Запорные устройства"
+              },
+              {
+                "id": "black-fittings-28",
+                "title": "Обратные клапаны"
+              },
+              {
+                "id": "black-fittings-29",
+                "title": "Энергетические клапаны"
+              },
+              {
+                "id": "black-fittings-30",
+                "title": "Регулирующие клапаны"
+              },
+              {
+                "id": "black-fittings-31",
+                "title": "Предохранительные клапаны"
+              },
+              {
+                "id": "black-fittings-32",
+                "title": "Электромагнитные клапаны"
+              }
+            ]
+          },
+          {
+            "title": "Оборудование и приборы",
+            "types": [
+              {
+                "id": "black-fittings-33",
+                "title": "Фильтры и грязевики"
+              },
+              {
+                "id": "black-fittings-34",
+                "title": "Конденсатоотводчики"
+              },
+              {
+                "id": "black-fittings-35",
+                "title": "Приборы трубопроводов"
+              },
+              {
+                "id": "black-fittings-36",
+                "title": "Оборудование трубопроводов"
+              },
+              {
+                "id": "black-fittings-37",
+                "title": "Счётчики воды"
+              },
+              {
+                "id": "black-fittings-38",
+                "title": "Редукторы арматуры"
+              }
+            ]
+          },
+          {
+            "title": "Уплотнения и комплектующие",
+            "types": [
+              {
+                "id": "black-fittings-39",
+                "title": "Сальники для вентилей"
+              },
+              {
+                "id": "black-fittings-40",
+                "title": "Стёкла Клингера"
+              },
+              {
+                "id": "black-fittings-41",
+                "title": "Смазочные и уплотнительные материалы"
+              },
+              {
+                "id": "black-fittings-42",
+                "title": "Кольца Армко"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nonferrous",
+    "title": "Цветной металлопрокат",
+    "sections": [
+      {
+        "id": "nonferrous-copper",
+        "slug": "copper",
+        "parentId": "nonferrous",
+        "title": "Медный прокат",
+        "groups": [
+          {
+            "title": "Шины, листы и ленты",
+            "types": [
+              {
+                "id": "nonferrous-copper-01",
+                "title": "Шина медная электротехническая"
+              },
+              {
+                "id": "nonferrous-copper-02",
+                "title": "Лист медный"
+              },
+              {
+                "id": "nonferrous-copper-03",
+                "title": "Лента медная"
+              }
+            ]
+          },
+          {
+            "title": "Трубы",
+            "types": [
+              {
+                "id": "nonferrous-copper-04",
+                "title": "Труба медная"
+              }
+            ]
+          },
+          {
+            "title": "Прутки и проволока",
+            "types": [
+              {
+                "id": "nonferrous-copper-05",
+                "title": "Пруток медный"
+              },
+              {
+                "id": "nonferrous-copper-06",
+                "title": "Проволока медная"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nonferrous-bronze",
+        "slug": "bronze",
+        "parentId": "nonferrous",
+        "title": "Бронзовый прокат",
+        "groups": [
+          {
+            "title": "Трубы и прутки",
+            "types": [
+              {
+                "id": "nonferrous-bronze-01",
+                "title": "Труба бронзовая"
+              },
+              {
+                "id": "nonferrous-bronze-02",
+                "title": "Пруток бронзовый"
+              }
+            ]
+          },
+          {
+            "title": "Ленты и полосы",
+            "types": [
+              {
+                "id": "nonferrous-bronze-03",
+                "title": "Лента бронзовая"
+              },
+              {
+                "id": "nonferrous-bronze-04",
+                "title": "Полоса бронзовая"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nonferrous-brass",
+        "slug": "brass",
+        "parentId": "nonferrous",
+        "title": "Латунный прокат",
+        "groups": [
+          {
+            "title": "Листы и ленты",
+            "types": [
+              {
+                "id": "nonferrous-brass-01",
+                "title": "Лента латунная"
+              },
+              {
+                "id": "nonferrous-brass-02",
+                "title": "Лист латунный"
+              }
+            ]
+          },
+          {
+            "title": "Прутки",
+            "types": [
+              {
+                "id": "nonferrous-brass-03",
+                "title": "Пруток латунный круглый"
+              },
+              {
+                "id": "nonferrous-brass-04",
+                "title": "Пруток латунный квадратный"
+              },
+              {
+                "id": "nonferrous-brass-05",
+                "title": "Пруток латунный шестигранный"
+              }
+            ]
+          },
+          {
+            "title": "Трубы и проволока",
+            "types": [
+              {
+                "id": "nonferrous-brass-06",
+                "title": "Труба латунная"
+              },
+              {
+                "id": "nonferrous-brass-07",
+                "title": "Проволока латунная"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nonferrous-aluminium",
+        "slug": "aluminium",
+        "parentId": "nonferrous",
+        "title": "Алюминиевый прокат",
+        "groups": [
+          {
+            "title": "Листы, плиты и шины",
+            "types": [
+              {
+                "id": "nonferrous-aluminium-01",
+                "title": "Лист алюминиевый рифленый"
+              },
+              {
+                "id": "nonferrous-aluminium-02",
+                "title": "Лист алюминиевый гладкий"
+              },
+              {
+                "id": "nonferrous-aluminium-03",
+                "title": "Плита алюминиевая"
+              },
+              {
+                "id": "nonferrous-aluminium-04",
+                "title": "Шина алюминиевая"
+              }
+            ]
+          },
+          {
+            "title": "Трубы и профили",
+            "types": [
+              {
+                "id": "nonferrous-aluminium-05",
+                "title": "Труба алюминиевая"
+              },
+              {
+                "id": "nonferrous-aluminium-06",
+                "title": "Труба алюминиевая профильная"
+              },
+              {
+                "id": "nonferrous-aluminium-07",
+                "title": "Уголок алюминиевый"
+              },
+              {
+                "id": "nonferrous-aluminium-08",
+                "title": "Тавр алюминиевый"
+              },
+              {
+                "id": "nonferrous-aluminium-09",
+                "title": "Швеллер алюминиевый"
+              }
+            ]
+          },
+          {
+            "title": "Прутки и проволока",
+            "types": [
+              {
+                "id": "nonferrous-aluminium-10",
+                "title": "Пруток алюминиевый"
+              },
+              {
+                "id": "nonferrous-aluminium-11",
+                "title": "Шестигранник алюминиевый"
+              },
+              {
+                "id": "nonferrous-aluminium-12",
+                "title": "Проволока алюминиевая"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nonferrous-titanium",
+        "slug": "titanium",
+        "parentId": "nonferrous",
+        "title": "Титановый прокат",
+        "groups": [
+          {
+            "title": "Трубы и листы",
+            "types": [
+              {
+                "id": "nonferrous-titanium-01",
+                "title": "Труба титановая"
+              },
+              {
+                "id": "nonferrous-titanium-02",
+                "title": "Лист титановый"
+              }
+            ]
+          },
+          {
+            "title": "Круги и проволока",
+            "types": [
+              {
+                "id": "nonferrous-titanium-03",
+                "title": "Круг титановый"
+              },
+              {
+                "id": "nonferrous-titanium-04",
+                "title": "Проволока титановая"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "stainless",
+    "title": "Нержавеющий металлопрокат",
+    "sections": [
+      {
+        "id": "stainless-pipes",
+        "slug": "pipes",
+        "parentId": "stainless",
+        "title": "Трубный нержавеющий прокат",
+        "groups": [
+          {
+            "title": null,
+            "types": [
+              {
+                "id": "stainless-pipes-01",
+                "title": "Труба нержавеющая"
+              },
+              {
+                "id": "stainless-pipes-02",
+                "title": "Труба нержавеющая профильная"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "stainless-sheets",
+        "slug": "sheets",
+        "parentId": "stainless",
+        "title": "Листовой нержавеющий прокат",
+        "groups": [
+          {
+            "title": "Листы",
+            "types": [
+              {
+                "id": "stainless-sheets-01",
+                "title": "Лист нержавеющий"
+              },
+              {
+                "id": "stainless-sheets-02",
+                "title": "Лист нержавеющий рифленый"
+              },
+              {
+                "id": "stainless-sheets-03",
+                "title": "Лист нержавеющий декоративный"
+              }
+            ]
+          },
+          {
+            "title": "Ленты и рулоны",
+            "types": [
+              {
+                "id": "stainless-sheets-04",
+                "title": "Лента нержавеющая"
+              },
+              {
+                "id": "stainless-sheets-05",
+                "title": "Рулон нержавеющий"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "stainless-sections",
+        "slug": "sections",
+        "parentId": "stainless",
+        "title": "Сортовой нержавеющий прокат",
+        "groups": [
+          {
+            "title": "Круг и шестигранник",
+            "types": [
+              {
+                "id": "stainless-sections-01",
+                "title": "Круг нержавеющий"
+              },
+              {
+                "id": "stainless-sections-02",
+                "title": "Шестигранник нержавеющий"
+              }
+            ]
+          },
+          {
+            "title": "Уголки, швеллеры и тавры",
+            "types": [
+              {
+                "id": "stainless-sections-03",
+                "title": "Уголок нержавеющий"
+              },
+              {
+                "id": "stainless-sections-04",
+                "title": "Швеллер гнутый нержавеющий"
+              },
+              {
+                "id": "stainless-sections-05",
+                "title": "Швеллер нержавеющий горячекатаный"
+              },
+              {
+                "id": "stainless-sections-06",
+                "title": "Тавр нержавеющий горячекатаный"
+              }
+            ]
+          },
+          {
+            "title": "Полоса и проволока",
+            "types": [
+              {
+                "id": "stainless-sections-07",
+                "title": "Полоса нержавеющая"
+              },
+              {
+                "id": "stainless-sections-08",
+                "title": "Проволока нержавеющая"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "stainless-mesh",
+        "slug": "mesh",
+        "parentId": "stainless",
+        "title": "Сетка нержавеющая",
+        "groups": [
+          {
+            "title": null,
+            "types": [
+              {
+                "id": "stainless-mesh-01",
+                "title": "Сетка тканая нержавеющая"
+              },
+              {
+                "id": "stainless-mesh-02",
+                "title": "Сетка фильтровая нержавеющая"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "stainless-fittings",
+        "slug": "fittings",
+        "parentId": "stainless",
+        "title": "Нержавеющие элементы трубопровода",
+        "groups": [
+          {
+            "title": "Отводы, переходы и разветвления",
+            "types": [
+              {
+                "id": "stainless-fittings-01",
+                "title": "Отводы нержавеющие"
+              },
+              {
+                "id": "stainless-fittings-02",
+                "title": "Переходы нержавеющие"
+              },
+              {
+                "id": "stainless-fittings-03",
+                "title": "Тройник нержавеющий"
+              },
+              {
+                "id": "stainless-fittings-04",
+                "title": "Крестовина нержавеющая"
+              }
+            ]
+          },
+          {
+            "title": "Фланцы и заглушки",
+            "types": [
+              {
+                "id": "stainless-fittings-05",
+                "title": "Фланцы нержавеющие"
+              },
+              {
+                "id": "stainless-fittings-06",
+                "title": "Фланцы нержавеющие плоские"
+              },
+              {
+                "id": "stainless-fittings-07",
+                "title": "Фланцы нержавеющие воротниковые"
+              },
+              {
+                "id": "stainless-fittings-08",
+                "title": "Заглушка нержавеющая"
+              }
+            ]
+          },
+          {
+            "title": "Резьбовые соединения",
+            "types": [
+              {
+                "id": "stainless-fittings-09",
+                "title": "Американка нержавеющая"
+              },
+              {
+                "id": "stainless-fittings-10",
+                "title": "Муфта нержавеющая"
+              },
+              {
+                "id": "stainless-fittings-11",
+                "title": "Ниппель нержавеющий"
+              },
+              {
+                "id": "stainless-fittings-12",
+                "title": "Сгон нержавеющий"
+              },
+              {
+                "id": "stainless-fittings-13",
+                "title": "Полусгон нержавеющий"
+              },
+              {
+                "id": "stainless-fittings-14",
+                "title": "Бочонок нержавеющий"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

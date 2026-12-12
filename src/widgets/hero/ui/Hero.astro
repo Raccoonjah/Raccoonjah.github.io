@@ -2,14 +2,15 @@
 import studio from '../assets/studio.webp';
 import bundle from '../assets/bundle.webp';
 import Glyph from '@/shared/ui/Glyph.astro';
+import {request} from '@/shared/lib/routes';
 ---
 <section class="relative isolate overflow-hidden bg-mist md:min-h-[584px]">
   <img src={studio.src} alt="" class="absolute inset-0 -z-20 size-full object-cover" />
   <img src={bundle.src} width="537" height="602" alt="" fetchpriority="high" class="absolute right-0 -z-10 h-auto w-[min(37.3vw,537px)] md:-top-[14px] max-md:bottom-0 max-md:w-52" />
   <div class="wrap pt-[72px] pb-36 max-md:pt-10 max-md:pb-56">
     <div class="tag tracking-[.16em]">Для строительства и производства</div>
-    <h1 class="mt-8 mb-5 text-[clamp(34px,3.78vw,54.5px)]/[1.06] font-bold max-md:text-[clamp(29px,6.8vw,43px)]">Металлопрокат<br/><span class="text-primary">с доставкой на объект</span></h1>
+    <h1 class="mt-8 mb-5 text-[clamp(34px,3.78vw,54.5px)]/[1.06] font-bold tracking-[-.04em] max-md:text-[clamp(23px,6.8vw,43px)]">Металлопрокат<br/><span class="text-primary">с доставкой на объект</span></h1>
     <p class="body-copy max-w-[630px] md:max-w-[min(630px,56vw)]">Подберём чёрный, цветной и нержавеющий прокат. В расчёте покажем цену каждой позиции и стоимость доставки.</p>
-    <div class="mt-8 flex flex-wrap gap-[14px] max-md:gap-2"><a class="btn primary min-h-14 gap-4 px-7" href="tel:+74953252277"><Glyph name="phone"/>Позвонить менеджеру</a><a class="btn min-h-14 gap-6 px-7" href="#quote">Запросить расчёт <Glyph name="down"/></a></div>
+    <div class="mt-8 flex flex-wrap gap-[14px] max-md:gap-2"><button class="btn primary min-h-14 gap-4 px-7" data-notice="Телефон"><Glyph name="phone"/>Позвонить менеджеру</button><a class="btn min-h-14 gap-6 px-7" href={request}>Запросить расчёт <Glyph name="arrow"/></a></div>
   </div>
 </section>

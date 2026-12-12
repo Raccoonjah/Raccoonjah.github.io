@@ -1,0 +1,142 @@
+---
+import { catalog, profile, request, url } from '@/shared/lib/routes';
+import {
+  directions,
+  directionPath,
+  sectionIcon,
+  typePath,
+  plural,
+  countTypes,
+  type Section,
+} from '@/entities/catalog';
+import Crumbs from '@/shared/ui/Crumbs.astro';
+import Glyph from '@/shared/ui/Glyph.astro';
+import Selection from './Selection.astro';
+interface Props {
+  section: Section;
+}
+const { section: s } = Astro.props;
+const d = directions.find((d) => d.id === s.parentId)!;
+const pipes = s.id === 'black-pipes';
+---
+
+<div class="wrap pb-[72px] mobile:pb-8" data-catalog-page data-current-section={s.id}>
+  <Crumbs
+    title={s.title}
+    links={[
+      ['Каталог', catalog],
+      [d.title, directionPath(d.id)],
+    ]}
+  />
+  <div class="mb-8 flex flex-wrap items-center gap-5">
+    <h1>{s.title}</h1>
+    <span class="text-muted">{plural(countTypes(s))}</span>
+    {pipes && (
+      <a class="text-action ml-auto" href="#table">
+        К таблице труб <Glyph name="down" />
+      </a>
+    )}
+  </div>
+  <section id="need" class="mb-8 scroll-mt-4 bg-mist p-6" hidden>
+    <h2 data-need-title></h2>
+    <p class="mt-2">Укажите размеры и количество в заявке. Менеджер поможет уточнить исполнение и наличие.</p>
+    <div class="mt-5 flex flex-wrap gap-3">
+      <button class="btn primary" data-add>
+        Добавить в заявку
+      </button>
+      <a class="btn" href={request}>
+        Перейти к заявке
+      </a>
+      <a href="#contacts" class="text-action">
+        Связь с менеджером
+      </a>
+    </div>
+  </section>
+  <div class:list={[pipes && 'grid grid-cols-[26.3%_1fr] items-start gap-8 tablet:grid-cols-1']}>
+    {pipes && (
+      <aside class="border border-line wrap-anywhere tablet:hidden">
+        <h2 class="flex items-center gap-3 bg-surface p-4 font-sans font-bold">
+          <img class="w-[34px]" alt="" src={sectionIcon(s)} />
+          Виды труб
+        </h2>
+        {s.groups.map((g) => (
+          <div class="border-t border-line p-4">
+            <strong class="mb-2 block text-[17px]">
+              {g.title === 'Профильные трубы' ? (
+                <a class="text-action" href={profile}>
+                  {g.title}
+                </a>
+              ) : (
+                g.title
+              )}
+            </strong>
+            {g.types.map((t) => (
+              <a class="block py-1.5 text-link hover:underline" href={typePath(s, t.id)}>
+                {t.title}
+              </a>
+            ))}
+          </div>
+        ))}
+      </aside>
+    )}
+    <div class="grid gap-8">
+      {s.groups.map((g) => (
+        <section>
+          {g.title && (
+            <h2 class="mb-3 font-sans text-[24px] font-bold">
+              {pipes && g.title === 'Профильные трубы' ? (
+                <a class="text-action" href={profile}>
+                  {g.title}
+                  <Glyph name="arrow" />
+                </a>
+              ) : (
+                g.title
+              )}
+            </h2>
+          )}
+          <div
+            class:list={[
+              'grid gap-4 mobile:grid-cols-1',
+              pipes ? 'grid-cols-2' : 'grid-cols-3 tablet:grid-cols-2',
+            ]}
+          >
+            {g.types.map((t) => (
+              <a
+                href={typePath(s, t.id)}
+                class="group relative isolate flex min-w-0 flex-col justify-end gap-3 border border-line px-5 py-4 shadow-sm hover:border-primary hover:text-primary"
+              >
+                {pipes && (
+                  <img
+                    class="-mt-4 -mr-5 h-[100px] max-w-[80%] self-end object-contain object-right-top"
+                    src={url(`catalog/${t.id}.png`)}
+                    loading="lazy"
+                    alt=""
+                  />
+                )}
+                <span class="flex items-end justify-between gap-3 text-lg leading-6 font-bold wrap-anywhere compact:text-base">
+                  {t.title}
+                  <Glyph name="arrow" />
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+  {pipes && (
+    <div id="table" class="mt-16 scroll-mt-4">
+      <h2 class="mb-6 text-[32px] mobile:text-xl">Таблица труб</h2>
+      <Selection />
+    </div>
+  )}
+  {!pipes && (
+    <p class="mt-8">
+      Демонстрационный каталог. Чтобы уточнить исполнение, выберите вид продукции или{' '}
+      <a class="text-action" href={request}>
+        приложите спецификацию
+      </a>
+      .
+    </p>
+  )}
+</div>

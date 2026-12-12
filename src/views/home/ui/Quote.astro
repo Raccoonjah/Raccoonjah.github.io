@@ -1,17 +1,34 @@
 ---
-import Glyph from '@/shared/ui/Glyph.astro';
-const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+import { Editor } from '@/widgets/request';
+import Messengers from '@/shared/ui/Messengers.astro';
 ---
-<section class="bg-mist py-[72px] max-md:py-12" id="quote"><div class="wrap grid grid-cols-[1fr_51.65%] gap-12 max-md:grid-cols-1 max-md:gap-7">
-  <div class="pt-3"><div class="tag">05 / Заявка</div><h2 class="mt-5">Запросить<br/>расчёт</h2><p class="body-copy mt-5 max-w-[445px]">Напишите, какой прокат вам нужен, или приложите спецификацию. Уточним наличие и рассчитаем стоимость партии с доставкой.</p>
-    <div class="mt-[52px] flex max-w-[428px] flex-col items-start border-t border-line pt-6 max-md:mt-6"><span class="font-mono text-[11px] text-muted uppercase">Связаться с менеджером</span><a class="mt-4 text-[26px] font-bold" href="tel:+74953252277">+7 (495) 325-22-77</a><a class="mt-1 text-[17px] font-bold text-primary hover:underline" href="mailto:polar@polar-yamal.ru">polar@polar-yamal.ru</a><div class="mt-5 flex gap-3">{['Telegram','MAX'].map(service=><button class="flex min-h-11 items-center gap-2 border border-line bg-white px-3 font-bold hover:bg-[#f5f8fa]" data-notice={service}><img src={`${base}/brand/${service.toLowerCase()}.png`} width="26" height="26" alt=""/>{service}</button>)}</div></div>
+
+<section class="bg-mist py-[72px] max-md:py-12" id="quote">
+  <div class="wrap grid grid-cols-[1fr_51.65%] gap-12 max-md:grid-cols-1 max-md:gap-7">
+    <div class="pt-3">
+      <div class="tag">05 / Заявка</div>
+      <h2 class="home-title mt-5">
+        Запросить
+        <br />
+        расчёт
+      </h2>
+      <p class="body-copy mt-5 max-w-[445px]">
+        Напишите, какой прокат вам нужен, или приложите спецификацию. Уточним наличие и рассчитаем стоимость
+        партии с доставкой.
+      </p>
+      <div class="mt-[52px] flex max-w-[428px] flex-col items-start border-t border-line pt-6 max-md:mt-6">
+        <span class="font-mono text-[11px] text-link uppercase">Связаться с менеджером</span>
+        <button class="mt-4 text-[26px]/8 font-bold" data-notice="Телефон">
+          +7 (495) 325-22-77
+        </button>
+        <button class="mt-1 mb-5 text-[17px] font-bold text-primary hover:underline" data-notice="Почта">
+          polar@polar-yamal.ru
+        </button>
+        <Messengers variant="contact" />
+      </div>
+    </div>
+    <div class="min-w-0">
+      <Editor compact />
+    </div>
   </div>
-  <form id="request" class="min-w-0 border border-line bg-white px-8 pt-8 pb-[22px] max-md:p-5">
-    <p class="region mb-4" hidden></p><div class="selected mb-4" hidden><strong>Позиции в заявке</strong><ul></ul></div>
-    <label class="caption" for="spec">Что нужно рассчитать?</label><small class="block text-sm text-muted" id="spec-help">Укажите вид проката, размеры и количество или приложите файл.</small><textarea id="spec" class="field mt-2 min-h-[88px] resize-y" rows="2" aria-describedby="spec-help" placeholder="Например, профильная труба 40×20×2 мм — 60 м"></textarea>
-    <div class="mt-3 flex flex-wrap items-center gap-3"><label class="relative flex min-h-10 cursor-pointer items-center gap-2 overflow-hidden border border-line bg-mist px-3 text-sm font-bold text-primary focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-primary"><Glyph name="clip"/>Прикрепить файл<input class="absolute inset-0 w-full cursor-pointer opacity-0" type="file" id="file" accept=".xlsx,.docx,.pdf" aria-describedby="filename"/></label><small id="filename" class="text-xs wrap-anywhere text-muted" role="status">XLSX, DOCX, PDF · до 10 МБ</small><button type="button" class="p-2" id="clearfile" hidden aria-label="Убрать файл"><Glyph name="close" size={16}/></button></div>
-    <div class="mt-7 grid grid-cols-[1.09fr_1fr] gap-4 max-sm:grid-cols-1"><div><label class="caption" for="contact">Телефон или почта *</label><input class="field" id="contact" required placeholder="Как с вами связаться?"/></div><div><label class="caption" for="destination">Место доставки</label><input class="field" id="destination" placeholder="Город или адрес объекта"/></div></div>
-    <div class="my-5 flex items-center gap-2.5 text-[13px] text-muted"><input class="size-[17px] shrink-0 accent-primary" id="consent" aria-label="Даю согласие на обработку персональных данных" type="checkbox" required/><span><label for="consent">Даю согласие на </label><button type="button" class="underline" data-notice="Обработка данных" id="policy">обработку персональных данных</button></span></div>
-    <button class="btn primary min-h-[52px] w-full gap-6" type="submit" id="send" disabled>Отправить на расчёт <Glyph name="arrow"/></button><small class="mt-2 block text-xs text-muted" role="status" id="form-status">Тестовая форма. Данные и файл не отправляются.</small><noscript>Для проверки формы включите JavaScript.</noscript>
-  </form>
-</div></section>
+</section>

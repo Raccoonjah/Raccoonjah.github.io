@@ -1,0 +1,83 @@
+---
+import Glyph from '@/shared/ui/Glyph.astro';
+import { url } from '@/shared/lib/routes';
+import { products, details, photo, productPath } from '@/entities/catalog';
+---
+
+<div class="relative -ml-2 min-w-0 compact:ml-0 tablet:col-span-full tablet:row-start-2 mobile:row-start-3">
+  <form
+    id="search"
+    class="flex h-12 border border-primary/55 bg-white focus-within:border-primary focus-within:ring-1 focus-within:ring-primary mobile:h-[46px] mobile:border-line"
+    role="search"
+    autocomplete="off"
+  >
+    <input
+      id="query"
+      class="min-w-0 flex-1 pl-4 text-sm font-normal focus-visible:outline-none mobile:pl-3 mobile:text-[15px]"
+      aria-label="Поиск по каталогу"
+      type="search"
+      role="combobox"
+      aria-haspopup="dialog"
+      aria-autocomplete="list"
+      aria-controls="suggestions"
+      aria-expanded="false"
+      placeholder="Поиск по каталогу. Например, труба 40×20×2 мм"
+    />
+    <button class="grid w-[54px] place-items-center text-primary mobile:w-11" aria-label="Найти">
+      <img alt="" src={url('icons/search.svg')} width="21" height="21" />
+    </button>
+  </form>
+  <div
+    class="absolute top-[calc(100%+6px)] left-0 z-10 max-h-[calc(100dvh-118px)] w-[600px] overflow-y-auto overscroll-contain border border-line bg-white compact:w-[min(56vw,600px)] tablet:max-h-[calc(100dvh-195px)] tablet:w-full"
+    id="suggestions"
+    role="dialog"
+    aria-label="Результаты поиска по каталогу"
+    hidden
+  >
+    <a
+      id="match"
+      class="flex min-h-[86px] items-center justify-between gap-3 bg-mist px-6 py-3 hover:underline mobile:px-3"
+    >
+      <span>
+        <b class="block text-[17px]" data-match></b>
+        <small class="mt-1 block text-sm text-muted mobile:text-xs">
+          Чёрный металлопрокат / Трубный прокат
+        </small>
+      </span>
+      <Glyph name="arrow" />
+    </a>
+    <div class="flex min-h-[52px] items-center justify-between gap-1 px-6 mobile:px-3">
+      <span role="status" class="font-mono text-[11px] text-muted uppercase" id="match-count"></span>
+      <a id="compare" class="text-action text-sm">
+        Сравнить в таблице
+      </a>
+    </div>
+    {products.map((p) => (
+      <div
+        class="flex min-h-[74px] items-center gap-3 border-b border-line px-6 py-3 mobile:flex-wrap mobile:px-3"
+        data-suggestion={p.id}
+      >
+        <a
+          class="flex min-w-0 flex-1 items-center gap-4 hover:underline mobile:basis-full"
+          href={productPath(p)}
+        >
+          <img class="w-14" src={photo(p)} alt="" />
+          <span>
+            <b class="text-link">{p.title}</b>
+            <small class="mt-1 block text-sm text-muted">{details(p)}</small>
+          </span>
+        </a>
+        <button class="btn min-h-[42px] min-w-[112px] text-sm mobile:ml-auto" data-add={p.id}>
+          В заявку
+        </button>
+      </div>
+    ))}
+    <div id="found-types" class="grid gap-1 px-6 mobile:px-3"></div>
+    <div class="flex min-h-[82px] flex-wrap items-center justify-between gap-2 bg-surface px-6 py-4 mobile:px-3">
+      <span>Не нашли нужную позицию?</span>
+      <button class="text-action" id="free-query">
+        Добавить запрос в заявку <Glyph name="arrow" />
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,21 +1,11 @@
 ---
 import { Hero } from '@/widgets/hero';
 import { Catalog } from '@/widgets/catalog';
-import Glyph from '@/shared/ui/Glyph.astro';
-import Header from './Header.astro';
 import Supply from './Supply.astro';
 import Quote from './Quote.astro';
-import Footer from './Footer.astro';
 ---
-<!DOCTYPE html>
-<html lang="ru"><head>
-  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex,nofollow"/><meta name="theme-color" content="#15548a"/>
-  <title>Полар Метал — металлопрокат с доставкой на объект</title><meta name="description" content="Чёрный, цветной и нержавеющий металлопрокат для строительства и производства. Подберите прокат и подготовьте список на расчёт."/>
-</head><body id="top">
-  <a class="absolute -top-20 z-50 bg-white p-3 focus:top-1" href="#main">К содержанию</a><Header/>
-  <main id="main"><Hero/><Catalog/><Supply/><Quote/></main><Footer/>
-  <dialog id="panel" aria-labelledby="dialog-title" class="m-auto max-h-[85dvh] w-[min(460px,calc(100%-32px))] border border-line bg-white p-7 text-ink shadow-xl backdrop:bg-ink/60"><button class="close absolute top-2 right-2 grid size-10 place-items-center text-primary" aria-label="Закрыть окно"><Glyph name="close"/></button><h2 class="mt-2 mr-7 text-2xl" id="dialog-title"></h2><p class="my-4" id="dialog-text"></p>
-    <form id="city-form" hidden><label class="caption" for="city">Город поставки</label><input id="city" class="field" maxlength="80" placeholder="Например, Тюмень"/><button class="btn primary mt-4">Сохранить</button></form>
-    <div id="choices" class="grid gap-2" hidden></div><div class="flex flex-wrap gap-2" id="pick-actions" hidden><button class="btn primary disabled:opacity-60" id="add">Добавить в заявку</button><a class="btn" href="#quote">Перейти к заявке</a></div>
-  </dialog><script>import '../model/interactions.js';</script>
-</body></html>
+
+<Hero />
+<Catalog />
+<Supply />
+<Quote />

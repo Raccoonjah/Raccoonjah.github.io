@@ -1,40 +1,59 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source('../../');
 @import '@fontsource-variable/manrope';
 @import '@fontsource-variable/unbounded';
+@import '@fontsource/ibm-plex-mono/cyrillic-400.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
 @theme {
   --font-sans: 'Manrope Variable', sans-serif;
   --font-display: 'Unbounded Variable', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
   --color-ink: #05131e;
   --color-primary: #15548a;
-  --color-muted: #486479;
-  --color-line: #cad9e4;
-  --color-mist: #e9f2f7;
+  --color-muted: #536e80;
+  --color-line: #cbd8e1;
+  --color-mist: #e8f2f7;
+  --color-link: #2e507e;
+  --color-surface: #f4f8fa;
+  --color-inverse: #77bef0;
+  --color-hover: #10426e;
+  --color-focus: #0c65a9;
+  --color-disabled: #dfe9ef;
 }
+@custom-variant compact (@media (width <= 1150px));
+@custom-variant tablet (@media (width <= 900px));
+@custom-variant mobile (@media (width <= 700px));
+@custom-variant wide (@media (width >= 1051px));
+@custom-variant card-small (@container (width <= 389px));
+@custom-variant card-narrow (@container (width <= 255px));
 @layer base {
-  html { @apply scroll-smooth motion-reduce:scroll-auto; }
-  body { @apply m-0 bg-white font-sans text-ink; }
-  h1,h2,h3 { @apply font-display font-semibold tracking-[-.04em]; }
-  h2 { font-size:clamp(28px,3.34vw,48px); line-height:1.04; font-weight:680; }
-  h3 { @apply text-[21px]/[1.24] font-bold tracking-[-.025em]; }
+  html { @apply scroll-smooth motion-reduce:scroll-auto [scrollbar-color:var(--color-muted)_var(--color-surface)]; }
+  body { @apply m-0 bg-white font-sans text-[15px]/[22px] font-medium text-ink; }
+  h1,h2,h3 { @apply font-display; }
+  h1 { @apply text-[clamp(28px,3.8vw,40px)]/[1.3] font-bold mobile:text-[21px]/[30px] wrap-anywhere; }
+  h2 { @apply text-[21px]/[30px] font-semibold tracking-[-.02em] wrap-anywhere mobile:text-lg/6; }
+  h3 { @apply text-[19px]/6 font-semibold tracking-[-.025em]; }
   p { @apply text-muted; }
-  button { @apply cursor-pointer; }
-  :focus-visible { @apply outline-3 outline-offset-3 outline-[#167fba]; }
+  a,button,select { @apply cursor-pointer touch-manipulation underline-offset-4; }
+  input,textarea,select { @apply min-w-0 rounded-none caret-primary mobile:text-base!; }
+  input::placeholder, textarea::placeholder { @apply text-muted; }
+  button:disabled { @apply cursor-not-allowed bg-disabled text-link; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-focus; }
   ::selection { @apply bg-primary text-white; }
-  [hidden] { display:none !important; }
+  [hidden] { @apply hidden!; }
+  *,::before,::after { @apply motion-reduce:transition-none! motion-reduce:animate-none!; }
 }
 @layer components {
-  .wrap { @apply mx-auto w-[min(1216px,90%)] max-md:w-[calc(100%-40px)]; }
-  .tag,.num { @apply flex items-center gap-3 font-mono text-[12px]/4 uppercase text-muted; }
+  .wrap { @apply mx-auto w-[min(1216px,90%)] mobile:w-[calc(100%-32px)]; }
+  .home-title { @apply text-[clamp(28px,3.34vw,48px)]/[1.04] font-[680] tracking-[-.04em]; }
+  .tag,.num { @apply flex items-center gap-3 font-mono text-[11px]/4 font-normal uppercase text-muted; }
   .tag::before { content:''; @apply h-px w-[34px] bg-current; }
   .num { @apply text-primary; }
-  .btn { @apply inline-flex min-h-12 items-center justify-center gap-4 border border-primary/60 bg-white px-5 text-[15px] font-bold text-primary hover:bg-mist; }
-  .primary { @apply border-primary bg-primary text-white hover:bg-[#103e64]; }
+  .btn { @apply inline-flex min-h-12 items-center justify-center gap-3 border border-primary bg-white px-5 text-center text-[15px]/[22px] font-bold text-primary transition-colors duration-150 ease-out hover:bg-mist; }
+  .primary { @apply border-primary bg-primary text-white hover:bg-hover; }
   .text-action { @apply inline-flex items-center gap-3 font-bold text-primary hover:underline; }
-  .field { @apply block min-h-[50px] w-full border border-line bg-white px-[15px] py-3 text-[15px] placeholder:text-muted focus:border-primary; }
-  .caption { @apply mb-2 block text-base font-bold; }
+  .field { @apply block h-12 w-full border border-line bg-white px-[15px] text-[15px] font-medium focus:border-primary aria-invalid:border-red-700; }
+  .caption { @apply mb-2 block font-bold; }
   .body-copy { @apply text-lg/7 max-md:text-base/6; }
-  .selected li { @apply flex items-center justify-between gap-2 border-b border-line py-2; }
-  .selected li button { @apply px-2 text-sm text-primary hover:underline; }
-  footer a:hover, footer button:hover, nav a:hover { @apply underline underline-offset-4; }
+  .error { @apply mt-1 text-sm text-red-800 empty:hidden; }
+  footer a:hover, footer button:hover, nav a:hover { @apply underline; }
 }
-@media (width < 768px) { #navband:not(.open) { display:none; } }

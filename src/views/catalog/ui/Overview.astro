@@ -1,0 +1,107 @@
+---
+import { catalog, profile } from '@/shared/lib/routes';
+import Crumbs from '@/shared/ui/Crumbs.astro';
+import Glyph from '@/shared/ui/Glyph.astro';
+import {
+  directions,
+  sectionPath,
+  sectionIcon,
+  typePath,
+  countTypes,
+  plural,
+  type Direction,
+} from '@/entities/catalog';
+import { DirectionCards } from '@/widgets/catalog';
+interface Props {
+  direction?: Direction;
+}
+const { direction } = Astro.props;
+const title = direction?.title || 'Каталог металлопроката';
+---
+
+<div class="wrap">
+  <Crumbs title={title} links={direction ? [['Весь каталог', catalog]] : []} />
+  <h1>{title}</h1>
+  <p class="mt-3">Демонстрационный каталог. Количество видов не означает наличие на складе.</p>
+  <DirectionCards active={direction?.id} />
+</div>
+{(direction ? [direction] : directions).map((d) => (
+  <section class="mx-auto my-11 w-[min(94%,1296px)] border border-line bg-white p-[clamp(16px,2.71vw,39px)] shadow-[0_8px_24px_#05131e0a] mobile:my-6 mobile:w-full mobile:border-x-0">
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-[clamp(21px,2.2vw,32px)]/tight wrap-anywhere">{d.title}</h2>
+      <span class="text-muted">
+        {plural(d.sections.length, 'раздел', 'раздела', 'разделов')} ·{' '}
+        {plural(d.sections.reduce((n, s) => n + countTypes(s), 0))} продукции
+      </span>
+    </div>
+    <div class="grid grid-cols-3 gap-x-6 tablet:grid-cols-2 mobile:grid-cols-1">
+      {d.sections.map((s) => (
+        <a
+          href={sectionPath(s)}
+          class="group flex min-h-[54px] items-center gap-3 border-b border-line py-2 text-base font-semibold text-link hover:text-primary hover:underline"
+        >
+          <img alt="" class="size-[34px] object-contain" src={sectionIcon(s)} />
+          {s.title}
+          <span class="ml-auto">
+            <Glyph name="arrow" />
+          </span>
+        </a>
+      ))}
+    </div>
+    {direction &&
+      d.sections.map((s) => (
+        <section class="mt-8">
+          <a
+            class="flex min-h-[60px] flex-wrap items-center gap-3 border border-line bg-surface px-6 py-3 hover:bg-mist mobile:px-3"
+            href={sectionPath(s)}
+          >
+            <img alt="" class="size-[34px] object-contain" src={sectionIcon(s)} />
+            <h3 class="font-sans text-[clamp(20px,2vw,28px)]/tight font-bold tracking-normal">{s.title}</h3>
+            <span class="text-muted">{plural(countTypes(s))}</span>
+            <span class="text-action ml-auto">
+              Все товары <Glyph name="arrow" />
+            </span>
+          </a>
+          <div
+            class:list={[
+              'mt-4 px-6 mobile:px-1',
+              s.groups.length > 1 && 'grid grid-cols-3 gap-6 tablet:grid-cols-2 mobile:grid-cols-1',
+            ]}
+          >
+            {s.groups.map((g) => (
+              <div>
+                {g.title && (
+                  <strong class="mb-2 block text-[17px]">
+                    {s.id === 'black-pipes' && g.title === 'Профильные трубы' ? (
+                      <a class="text-action" href={profile}>
+                        {g.title}
+                      </a>
+                    ) : (
+                      g.title
+                    )}
+                  </strong>
+                )}
+                <ul
+                  class:list={[
+                    'grid gap-x-6 gap-y-1.5',
+                    !g.title && 'grid-cols-3 tablet:grid-cols-2 mobile:grid-cols-1',
+                  ]}
+                >
+                  {g.types.map((t) => (
+                    <li>
+                      <a
+                        class="block text-base text-link hover:underline mobile:py-1"
+                        href={typePath(s, t.id)}
+                      >
+                        {t.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+  </section>
+))}

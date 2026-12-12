@@ -1,0 +1,24 @@
+---
+import Crumbs from '@/shared/ui/Crumbs.astro';
+import { catalog, pipes, request, url } from '@/shared/lib/routes';
+import Selection from './Selection.astro';
+---
+
+<div class="wrap pb-[72px] mobile:pb-8" data-catalog-page>
+  <Crumbs
+    title="Профильные трубы"
+    links={[
+      ['Каталог', catalog],
+      ['Чёрный металлопрокат', catalog + 'black/'],
+      ['Трубный прокат', pipes],
+    ]}
+  />
+  <div class="mb-8 flex items-center justify-between gap-2 mobile:mb-5">
+    <h1>Профильные трубы</h1>
+    <a class="text-action mobile:hidden" href={`${request}#attachment`}>
+      <img src={url('icons/attachment.svg')} width="18" height="19" alt="" />
+      Прикрепить спецификацию
+    </a>
+  </div>
+  <Selection profile />
+</div>

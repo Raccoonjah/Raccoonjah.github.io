@@ -1,0 +1,31 @@
+---
+import Glyph from './Glyph.astro';
+import { url } from '@/shared/lib/routes';
+interface Props {
+  links?: string[][];
+  title: string;
+}
+const { links = [], title } = Astro.props;
+const trail = [['На главную', url()], ...links];
+---
+
+<nav
+  aria-label="Хлебные крошки"
+  class="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-1 py-3 text-sm/5 mobile:min-h-[66px] mobile:gap-x-3"
+>
+  {trail.map(([text, href], i) => (
+    <span
+      class:list={['inline-flex items-center gap-4 mobile:gap-3', i < trail.length - 1 && 'mobile:hidden']}
+    >
+      <a class="text-link mobile:font-bold" href={href}>
+        {text}
+      </a>
+      <span class="-rotate-90 text-muted">
+        <Glyph name="chevron" size={15} />
+      </span>
+    </span>
+  ))}
+  <span aria-current="page" class="text-muted">
+    {title}
+  </span>
+</nav>

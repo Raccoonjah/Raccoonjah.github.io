@@ -1,0 +1,27 @@
+---
+import Glyph from '@/shared/ui/Glyph.astro';
+---
+
+<dialog
+  id="panel"
+  aria-labelledby="dialog-title"
+  class="m-auto max-h-[85dvh] w-[min(460px,calc(100%-32px))] border border-line bg-white p-7 text-ink shadow-xl backdrop:bg-ink/60"
+>
+  <button
+    id="close"
+    class="absolute top-2 right-2 grid size-10 place-items-center text-primary"
+    aria-label="Закрыть окно"
+  >
+    <Glyph name="close" />
+  </button>
+  <h2 class="mt-2 mr-7" id="dialog-title"></h2>
+  <p class="my-4" id="dialog-text"></p>
+  <form id="city-form" autocomplete="off" hidden>
+    <label class="caption" for="city">
+      Город поставки
+    </label>
+    <input id="city" class="field" maxlength="80" placeholder="Например, Тюмень" />
+    <button class="btn primary mt-4">Сохранить</button>
+  </form>
+</dialog>
+<div class="sr-only" role="status" id="feedback"></div>

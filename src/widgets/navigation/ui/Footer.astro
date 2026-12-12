@@ -1,0 +1,91 @@
+---
+import Glyph from '@/shared/ui/Glyph.astro';
+import Messengers from '@/shared/ui/Messengers.astro';
+import { url, request, catalog } from '@/shared/lib/routes';
+const column = 'flex flex-col items-start gap-[10px] mobile:gap-[15px]';
+const caption = 'mb-2 font-mono text-[11px]/4 font-normal uppercase text-line mobile:hidden';
+---
+
+<footer class="bg-ink pt-[52px] pb-[27px] font-normal text-white mobile:pt-5 mobile:pb-[14px]" id="contacts">
+  <div class="wrap">
+    <div class="grid grid-cols-[28.8%_18%_20.2%_1fr] tablet:grid-cols-2 tablet:gap-8 mobile:gap-x-9 mobile:gap-y-6">
+      <div
+        class:list={[
+          column,
+          'mobile:col-span-full mobile:flex-row mobile:items-center mobile:justify-between',
+        ]}
+      >
+        <a href={url()}>
+          <img
+            class="mobile:w-[157px]"
+            src={url('brand/footer.png')}
+            width="229"
+            height="66"
+            alt="Полар Метал — главная"
+          />
+        </a>
+        <p class="text-line mobile:hidden">Поставка металлопроката</p>
+        <button class="mt-2 flex items-center gap-2 text-inverse mobile:mt-0" data-city>
+          <span class="mobile:hidden">
+            <Glyph name="pin" size={16} />
+          </span>
+          <span class="max-w-36 truncate max-[375px]:max-w-24" data-city-label>
+            Выбрать город
+          </span>
+          <Glyph name="chevron" size={12} />
+        </button>
+      </div>
+      <div class:list={[column, 'mobile:border-t mobile:border-muted mobile:pt-4']}>
+        <div class={caption}>Покупателям</div>
+        <a href={catalog}>Каталог</a>
+        <a href={url('#order')}>Как заказать</a>
+        <a href={url('#delivery')}>Доставка и оплата</a>
+        <a class="flex items-center gap-2" href={request}>
+          <span class="mobile:hidden">
+            <Glyph name="cart" size={16} />
+          </span>
+          Моя заявка
+        </a>
+      </div>
+      <div class:list={[column, 'mobile:border-t mobile:border-muted mobile:pt-4']}>
+        <div class={caption}>Компания</div>
+        <a href={url('#about')}>О компании</a>
+        <button class="mobile:order-1" data-notice="Реквизиты">
+          Реквизиты
+        </button>
+        <a href="#contacts">Контакты</a>
+        <button
+          class="flex items-center gap-2 text-inverse mobile:order-2"
+          data-notice="Сайт компании «Полар»"
+        >
+          Сайт «Полар» <Glyph name="external" size={17} />
+        </button>
+      </div>
+      <div class="flex flex-col items-start gap-3 mobile:col-span-full mobile:row-start-2 mobile:grid mobile:grid-cols-[1fr_auto] mobile:items-center">
+        <div class={caption}>Связь с менеджером</div>
+        <button
+          class="flex items-center gap-2 text-[24px]/8 font-bold whitespace-nowrap hover:text-inverse compact:text-xl mobile:text-[24px] max-[355px]:text-lg"
+          data-notice="Телефон"
+        >
+          <span class="text-inverse mobile:hidden">
+            <Glyph name="phone" />
+          </span>
+          +7 (495) 325-22-77
+        </button>
+        <button class="flex items-center gap-2 mobile:col-span-full mobile:row-start-2" data-notice="Почта">
+          <span class="text-inverse mobile:hidden">
+            <Glyph name="mail" size={17} />
+          </span>
+          polar@polar-yamal.ru
+        </button>
+        <Messengers variant="footer" />
+      </div>
+    </div>
+    <div class="mt-11 flex justify-between gap-2 border-t border-muted pt-5 text-xs/5 text-line mobile:mt-4 mobile:flex-col-reverse mobile:items-start mobile:pt-3 mobile:text-sm">
+      <span>© Полар Метал · Тестовые контакты</span>
+      <button data-notice="Обработка данных" class="text-left">
+        Политика обработки персональных данных
+      </button>
+    </div>
+  </div>
+</footer>
