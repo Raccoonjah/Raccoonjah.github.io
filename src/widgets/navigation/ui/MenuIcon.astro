@@ -1,6 +1,12 @@
 ---
 import type { Section } from '@/entities/catalog';
-import { url } from '@/shared/lib/routes';
+import type { SvgComponent } from 'astro/types';
+
+// Render the existing outlines at build time, before the first menu interaction.
+const outlines = import.meta.glob<SvgComponent>(
+  '/public/icons/{sheets,sections,hardware,mesh,fittings}.svg',
+  { import: 'default', eager: true },
+);
 
 interface Props { section: Section }
 const { section } = Astro.props;
@@ -21,6 +27,7 @@ const aliases: Record<string, string> = {
 };
 const key = aliases[section.id] ?? section.slug;
 const icon = paths[key];
+const Outline = outlines[`/public/icons/${key}.svg`];
 ---
 
 {icon ? (
@@ -28,5 +35,5 @@ const icon = paths[key];
     <path d={icon} transform={['pipes', 'bronze', 'copper'].includes(key) ? 'translate(0 1.5)' : undefined} />
   </svg>
 ) : (
-  <span aria-hidden="true" class="size-[30px] shrink-0 bg-primary mask-contain mask-center mask-no-repeat" style={{ maskImage: `url('${url(`icons/${key}.svg`)}')` }}></span>
+  <Outline class="shrink-0 [&_path]:stroke-primary" aria-hidden="true" width="30" height="30" />
 )}
