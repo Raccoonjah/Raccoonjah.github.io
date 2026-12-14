@@ -74,7 +74,7 @@ function render() {
   $('#spec').placeholder = populated
     ? 'Укажите, например, длину отрезков или добавьте недостающие позиции'
     : 'Например, профильная труба 40×20×2 мм — 60 м. Нужна помощь с выбором марки стали.';
-  $('#attachment').className = populated ? 'scroll-mt-6' : 'order-first scroll-mt-6';
+  $('#attachment').classList.toggle('order-first', !populated);
   $('#upload-box').className =
     'flex flex-wrap items-center gap-3 ' +
     (populated

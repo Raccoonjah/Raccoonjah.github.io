@@ -20,15 +20,28 @@
   --color-hover: #10426e;
   --color-focus: #0c65a9;
   --color-disabled: #dfe9ef;
+  --spacing-site-header: 124px;
+  --spacing-table-header: 3rem;
+  --spacing-table-offset: calc(var(--spacing-site-header) + var(--spacing-table-header) + --spacing(5));
 }
+@custom-variant desktop (@media (width > 900px));
 @custom-variant compact (@media (width <= 1150px));
 @custom-variant tablet (@media (width <= 900px));
 @custom-variant mobile (@media (width <= 700px));
 @custom-variant wide (@media (width >= 1051px));
 @custom-variant card-small (@container (width <= 389px));
 @custom-variant card-narrow (@container (width <= 255px));
+@utility anchor-gap-* {
+  scroll-margin-top: --spacing(--value(integer));
+  @variant desktop {
+    scroll-margin-top: calc(var(--spacing-site-header) + --spacing(--value(integer)));
+  }
+}
 @layer base {
-  html { @apply scroll-smooth motion-reduce:scroll-auto [scrollbar-color:var(--color-muted)_var(--color-surface)]; }
+  html { @apply scroll-smooth motion-reduce:scroll-auto [scrollbar-color:var(--color-muted)_var(--color-surface)] desktop:[scrollbar-gutter:stable]; }
+  /* Root scroll-padding would also scroll the page when focus moves inside the sticky header. */
+  :where(main, main [id], footer) { @apply desktop:scroll-mt-site-header; }
+  :where(main :focus, footer :focus) { @apply desktop:anchor-gap-2; }
   body { @apply m-0 bg-white font-sans text-[15px]/[22px] font-medium text-ink; }
   html:has(dialog[open]) { @apply overflow-hidden; }
   html:has(#header[data-search=true]) { @apply mobile:overflow-hidden; }

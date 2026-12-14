@@ -100,7 +100,10 @@ const grid =
       Сбросить фильтры
     </button>
   </div>
-  <div class:list={[grid, 'min-h-12 bg-surface text-sm text-muted tablet:hidden']} aria-hidden="true">
+  <div
+    class:list={[grid, 'min-h-table-header bg-surface text-sm text-muted desktop:sticky desktop:top-site-header desktop:z-10 tablet:hidden']}
+    aria-hidden="true"
+  >
     {['Наименование', 'Размер, мм', 'Марка', 'ГОСТ', 'Цена', 'Количество'].map((label) => (
       <span class="pl-4 compact:pl-1">{label}</span>
     ))}
@@ -111,7 +114,8 @@ const grid =
       data-row={p.id}
       class:list={[
         grid,
-        'min-h-20 scroll-mt-5 border-b border-line target:bg-mist tablet:!grid-cols-[minmax(0,1fr)_minmax(0,1fr)] tablet:gap-x-[18px] tablet:min-h-[182px] tablet:gap-y-4 tablet:py-[17px]',
+        'desktop:scroll-mt-table-offset desktop:[&_:focus]:scroll-mt-table-offset tablet:scroll-mt-5',
+        'min-h-20 border-b border-line target:bg-mist tablet:!grid-cols-[minmax(0,1fr)_minmax(0,1fr)] tablet:gap-x-[18px] tablet:min-h-[182px] tablet:gap-y-4 tablet:py-[17px]',
       ]}
     >
       <a
@@ -150,22 +154,22 @@ const grid =
   <p class="py-6" id="no-results" hidden>
     Точных совпадений нет. Измените фильтры или оставьте запрос на подбор.
   </p>
-  <aside class="mt-8 flex min-h-32 flex-wrap items-center justify-between gap-5 bg-mist px-8 py-6 mobile:mt-6 mobile:min-h-[184px] mobile:p-4">
-    <div>
-      <h2 class="mobile:font-sans mobile:text-base mobile:font-bold">
-        <span class="mobile:hidden">Не знаете, какую марку выбрать?</span>
-        <span class="hidden mobile:block">Не знаете марку стали?</span>
-      </h2>
-      <p class="mt-2">
-        <span id="fit-help" class="mobile:hidden"></span>
-        <span class="hidden mobile:inline" id="fit-mobile">
-          Добавьте только размер.{' '}
-        </span>
-        Менеджер поможет выбрать марку и покрытие.
-      </p>
-    </div>
-    <button id="fit" data-add class="btn w-[260px] px-3 mobile:w-full">
-      Добавить размер в заявку
-    </button>
-  </aside>
 </section>
+<aside class="mt-8 flex min-h-32 flex-wrap items-center justify-between gap-5 bg-mist px-8 py-6 mobile:mt-6 mobile:min-h-[184px] mobile:p-4">
+  <div>
+    <h2 class="mobile:font-sans mobile:text-base mobile:font-bold">
+      <span class="mobile:hidden">Не знаете, какую марку выбрать?</span>
+      <span class="hidden mobile:block">Не знаете марку стали?</span>
+    </h2>
+    <p class="mt-2">
+      <span id="fit-help" class="mobile:hidden"></span>
+      <span class="hidden mobile:inline" id="fit-mobile">
+        Добавьте только размер.{' '}
+      </span>
+      Менеджер поможет выбрать марку и покрытие.
+    </p>
+  </div>
+  <button id="fit" data-add class="btn w-[260px] px-3 mobile:w-full">
+    Добавить размер в заявку
+  </button>
+</aside>
