@@ -1,9 +1,11 @@
 ---
-import { catalog, profile } from '@/shared/lib/routes';
+import { catalog, url } from '@/shared/lib/routes';
 import Crumbs from '@/shared/ui/Crumbs.astro';
 import Glyph from '@/shared/ui/Glyph.astro';
 import {
-  directions,
+  sections,
+  types,
+  directionCount,
   sectionPath,
   sectionIcon,
   typePath,
@@ -15,23 +17,39 @@ import { DirectionCards } from '@/widgets/catalog';
 interface Props {
   direction?: Direction;
 }
-const { direction } = Astro.props;
-const title = direction?.title || 'Каталог металлопроката';
+const { direction: d } = Astro.props;
 ---
 
-<div class="wrap">
-  <Crumbs title={title} links={direction ? [['Весь каталог', catalog]] : []} />
-  <h1>{title}</h1>
-  <p class="mt-3">Демонстрационный каталог. Количество видов не означает наличие на складе.</p>
-  <DirectionCards active={direction?.id} />
-</div>
-{(direction ? [direction] : directions).map((d) => (
+{!d ? (
+  <div class="wrap pt-[34px] pb-[94px] mobile:py-6">
+    <nav aria-label="Хлебные крошки" class="flex items-center gap-[15px] text-sm font-normal text-muted">
+      <a class="font-semibold text-primary" href={url()}>Главная</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Весь каталог</span>
+    </nav>
+    <div class="mt-5 mb-[30px] flex flex-wrap items-center justify-between gap-x-6 gap-y-2 mobile:mb-5">
+      <h1 class="home-title mobile:text-[min(28px,8vw)]">Каталог металлопроката</h1>
+      <p class="pt-0.5">
+        {plural(sections.length, 'раздел', 'раздела', 'разделов')} · {plural(types.length)} продукции
+      </p>
+    </div>
+    <DirectionCards />
+  </div>
+) : (
+  <div class="wrap">
+    <Crumbs title={d.title} links={[['Весь каталог', catalog]]} />
+    <h1>{d.title}</h1>
+    <p class="mt-3">Демонстрационный каталог. Количество видов не означает наличие на складе.</p>
+    <DirectionCards active={d.id} />
+  </div>
+)}
+{d && (
   <section class="mx-auto my-11 w-[min(94%,1296px)] border border-line bg-white p-[clamp(16px,2.71vw,39px)] shadow-[0_8px_24px_#05131e0a] mobile:my-6 mobile:w-full mobile:border-x-0">
     <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
       <h2 class="text-[clamp(21px,2.2vw,32px)]/tight wrap-anywhere">{d.title}</h2>
       <span class="text-muted">
         {plural(d.sections.length, 'раздел', 'раздела', 'разделов')} ·{' '}
-        {plural(d.sections.reduce((n, s) => n + countTypes(s), 0))} продукции
+        {plural(directionCount(d))} продукции
       </span>
     </div>
     <div class="grid grid-cols-3 gap-x-6 tablet:grid-cols-2 mobile:grid-cols-1">
@@ -48,8 +66,7 @@ const title = direction?.title || 'Каталог металлопроката';
         </a>
       ))}
     </div>
-    {direction &&
-      d.sections.map((s) => (
+    {d.sections.map((s) => (
         <section class="mt-8">
           <a
             class="flex min-h-[60px] flex-wrap items-center gap-3 border border-line bg-surface px-6 py-3 hover:bg-mist mobile:px-3"
@@ -71,15 +88,7 @@ const title = direction?.title || 'Каталог металлопроката';
             {s.groups.map((g) => (
               <div>
                 {g.title && (
-                  <strong class="mb-2 block text-[17px]">
-                    {s.id === 'black-pipes' && g.title === 'Профильные трубы' ? (
-                      <a class="text-action" href={profile}>
-                        {g.title}
-                      </a>
-                    ) : (
-                      g.title
-                    )}
-                  </strong>
+                  <strong class="mb-2 block text-base font-bold">{g.title}</strong>
                 )}
                 <ul
                   class:list={[
@@ -90,7 +99,7 @@ const title = direction?.title || 'Каталог металлопроката';
                   {g.types.map((t) => (
                     <li>
                       <a
-                        class="block text-base text-link hover:underline mobile:py-1"
+                        class="block text-base font-normal text-primary hover:underline mobile:py-1"
                         href={typePath(s, t.id)}
                       >
                         {t.title}
@@ -104,4 +113,4 @@ const title = direction?.title || 'Каталог металлопроката';
         </section>
       ))}
   </section>
-))}
+)}

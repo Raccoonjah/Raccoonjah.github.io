@@ -1,6 +1,5 @@
 ---
-import { categories } from '../model/categories';
-import CategoryCard from './CategoryCard.astro';
+import DirectionCards from './DirectionCards.astro';
 import Glyph from '@/shared/ui/Glyph.astro';
 import { catalog } from '@/shared/lib/routes';
 ---
@@ -19,27 +18,5 @@ import { catalog } from '@/shared/lib/routes';
       Весь каталог <Glyph name="arrow" />
     </a>
   </div>
-  <div class="grid grid-cols-3 gap-x-5 gap-y-[22px] md:[&>article:first-child]:row-span-2 max-md:grid-cols-1">
-    {categories.map((category) => (
-      <CategoryCard {...category} />
-    ))}
-    <aside
-      data-prompt
-      class="flex min-h-[116px] flex-wrap items-center justify-between gap-3 bg-mist pr-6 pl-[26px] py-5 md:col-span-2 mobile:px-4"
-    >
-      <div>
-        <h3 class="home-subtitle">Есть готовая спецификация?</h3>
-        <p class="mt-2 font-normal">Приложите список к заявке одним файлом.</p>
-      </div>
-      <a class="btn w-[196px] px-3" href="#quote">
-        К форме расчёта <Glyph name="down" />
-      </a>
-    </aside>
-  </div>
-  <p class="mt-[25px] flex items-center gap-[11px] text-sm font-normal mobile:items-start">
-    <span class="text-primary">
-      <Glyph name="info" size={18} />
-    </span>
-    Цены в каталоге ориентировочные. Наличие и точную стоимость партии подтвердит менеджер.
-  </p>
+  <DirectionCards home />
 </section>

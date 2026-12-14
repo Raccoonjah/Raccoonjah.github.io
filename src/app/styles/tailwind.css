@@ -16,6 +16,8 @@
   --color-mist: #e8f2f7;
   --color-link: #2e507e;
   --color-surface: #f4f8fa;
+  --color-card: #f5f7f9;
+  --color-row-pressed: #dcecf5;
   --color-inverse: #77bef0;
   --color-hover: #10426e;
   --color-focus: #0c65a9;
@@ -29,7 +31,8 @@
 @custom-variant tablet (@media (width <= 900px));
 @custom-variant mobile (@media (width <= 700px));
 @custom-variant wide (@media (width >= 1051px));
-@custom-variant card-small (@container (width <= 389px));
+@custom-variant short (@media (height <= 520px));
+@custom-variant shallow-phone (@media (width <= 700px) and (height <= 425px));
 @custom-variant card-narrow (@container (width <= 255px));
 @utility anchor-gap-* {
   scroll-margin-top: --spacing(--value(integer));
@@ -38,12 +41,12 @@
   }
 }
 @layer base {
-  html { @apply scroll-smooth motion-reduce:scroll-auto [scrollbar-color:var(--color-muted)_var(--color-surface)] desktop:[scrollbar-gutter:stable]; }
+  html { @apply scroll-smooth motion-reduce:scroll-auto [scrollbar-color:var(--color-muted)_var(--color-surface)] [scrollbar-gutter:stable]; }
   /* Root scroll-padding would also scroll the page when focus moves inside the sticky header. */
   :where(main, main [id], footer) { @apply desktop:scroll-mt-site-header; }
   :where(main :focus, footer :focus) { @apply desktop:anchor-gap-2; }
   body { @apply m-0 bg-white font-sans text-[15px]/[22px] font-medium text-ink; }
-  html:has(dialog[open]) { @apply overflow-hidden; }
+  html:has(dialog[open], #catalog-menu:not([hidden])) { @apply overflow-hidden; }
   html:has(#header[data-search=true]) { @apply mobile:overflow-hidden; }
   input[type='search']::-webkit-search-cancel-button { @apply appearance-none; }
   h1,h2,h3 { @apply font-display; }
@@ -62,6 +65,25 @@
 }
 @layer components {
   .wrap { @apply mx-auto w-[min(1216px,90%)] mobile:w-[calc(100%-32px)]; }
+  .catalog-row {
+    @apply border-b border-line/75 text-left transition-colors duration-[160ms] ease-out;
+    @apply hover:bg-surface hover:text-primary active:bg-row-pressed active:text-primary active:duration-[80ms];
+    @apply focus-visible:text-primary focus-visible:-outline-offset-2 focus-visible:outline-primary;
+  }
+  .catalog-scroll {
+    @apply min-h-0 overflow-y-auto overscroll-contain [scrollbar-width:thin] [scrollbar-color:#b0c4d3_#f0f4f7];
+  }
+  /* Keep a 12px drag target for the 4px track, outside the content columns. */
+  @supports selector(::-webkit-scrollbar) {
+    @media (pointer: fine) and (forced-colors: none) {
+      .catalog-scroll { scrollbar-width: auto; scrollbar-color: auto; }
+      .catalog-scroll::-webkit-scrollbar { width: 12px; }
+      .catalog-scroll::-webkit-scrollbar-track,
+      .catalog-scroll::-webkit-scrollbar-thumb { @apply border-l-8 border-transparent bg-clip-padding; }
+      .catalog-scroll::-webkit-scrollbar-track { @apply my-3 bg-[#f0f4f7]; }
+      .catalog-scroll::-webkit-scrollbar-thumb { @apply bg-[#b0c4d3] hover:bg-muted; }
+    }
+  }
   .home-title { @apply text-[clamp(28px,3.34vw,40px)]/[1.3] font-bold tracking-normal; }
   .home-subtitle { @apply text-[clamp(17px,1.58vw,21px)]/[1.43] font-semibold tracking-normal mobile:text-lg/6; }
   .tag,.num { @apply flex items-center gap-3 font-mono text-[11px]/4 font-normal uppercase text-muted; }

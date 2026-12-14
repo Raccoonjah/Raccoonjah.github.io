@@ -10,12 +10,18 @@ export function bindNavigation(signal) {
     nav = $('#navband'),
     info = $('#nav-toggle');
   const mobile = matchMedia('(width <= 700px)');
-  let active, selectedDirection, selectedSection;
+  const sectionPicker = $('#menu-sections');
+  const directions = all('[data-direction]');
+  const sections = all('[data-section]');
+  const panels = all('[data-groups]');
+  const background = all('main, footer');
+  let active;
   const dismissSearch = bindSearch(signal, show, close);
   function show(next) {
     active = next;
     catalog.hidden = next !== 'catalog';
-    $('#shade').hidden = !next || next === 'search';
+    for (const area of background) area.inert = !catalog.hidden;
+    $('#shade').hidden = next !== 'info';
     $('#search-shade').hidden = next !== 'search';
     $('#header').dataset.search = String(next === 'search');
     nav.dataset.open = String(next === 'info');
@@ -24,50 +30,66 @@ export function bindNavigation(signal) {
   }
   function close(restore = false) {
     if (active === 'search') dismissSearch(restore);
-    else if (restore) (active === 'catalog' ? toggle : info).focus();
+    else if (restore) (active === 'catalog' ? toggle : info).focus({ preventScroll: true });
     show();
   }
-  function branch(direction, section, level) {
-    selectedDirection = direction;
-    selectedSection = section || $(`[data-submenu="${direction}"] [data-section]`).dataset.section;
-    all('[data-direction]').forEach((b) =>
-      b.setAttribute('aria-pressed', String(b.dataset.direction === direction)),
-    );
-    all('[data-submenu]').forEach((el) => (el.hidden = el.dataset.submenu !== direction));
-    all('[data-section]').forEach((b) =>
-      b.setAttribute('aria-pressed', String(b.dataset.section === selectedSection)),
-    );
-    all('[data-groups]').forEach((el) => (el.hidden = el.dataset.groups !== selectedSection));
-    catalog.dataset.level = level;
-    catalog.scrollTop = 0;
+  function showSections(open) {
+    catalog.dataset.level = open ? 'sections' : 'types';
+    sectionPicker.setAttribute('aria-expanded', String(open));
+  }
+  function selectSection(button) {
+    const panel = document.getElementById(button.getAttribute('aria-controls'));
+    for (const el of sections) el.setAttribute('aria-pressed', String(el === button));
+    for (const el of panels) el.hidden = el !== panel;
+    showSections(false);
+    // On very short phones the heading scrolls with the list to leave space for links.
+    panel.scrollTop = 0;
+    panel.querySelector('[data-types]').scrollTop = 0;
+  }
+  function selectDirection(button) {
+    const list = document.getElementById(button.getAttribute('aria-controls'));
+    for (const el of directions) el.setAttribute('aria-pressed', String(el === button));
+    for (const el of all('[data-submenu]')) el.hidden = el !== list;
+    list.scrollTop = 0;
+    selectSection(list.querySelector('[data-section]'));
   }
   toggle.onclick = () => {
-    if (active === 'catalog') return close();
-    branch('black', null, 'directions');
+    if (active === 'catalog') return close(true);
     show('catalog');
-    all('[data-direction]').find((b) => b.offsetWidth)?.focus({ preventScroll: true });
+    selectDirection(directions[0]);
+    directions[0].focus({ preventScroll: true });
   };
   info.onclick = () => {
     show(active === 'info' ? null : 'info');
     if (active) nav.querySelector('button').focus();
   };
-  all('[data-direction]').forEach(
-    (b) => (b.onclick = () => {
-      branch(b.dataset.direction, null, 'sections');
-      if (mobile.matches) $(`[data-section="${selectedSection}"]`).focus();
-    }),
-  );
-  all('[data-section]').forEach(
-    (b) => (b.onclick = () => {
-      branch(selectedDirection, b.dataset.section, 'types');
-      if (mobile.matches) $(`[data-groups="${selectedSection}"] a`).focus();
-    }),
-  );
-  $('#menu-back').onclick = () => {
-    const step = catalog.dataset.level === 'types' ? 'sections' : 'directions';
-    branch(selectedDirection, selectedSection, step);
-    all(step === 'sections' ? '[data-section][aria-pressed=true]' : '[data-direction][aria-pressed=true]')
-      .find((b) => b.offsetWidth)?.focus();
+  for (const button of directions) button.onclick = () => selectDirection(button);
+  for (const button of sections) {
+    button.onclick = () => {
+      selectSection(button);
+      if (mobile.matches) sectionPicker.focus({ preventScroll: true });
+    };
+  }
+  sectionPicker.onclick = () => {
+    const open = catalog.dataset.level !== 'sections';
+    showSections(open);
+    if (open) $('[data-section][aria-pressed=true]').focus();
+  };
+  // Arrow keys explore the switch and sidebar; only a click, Space or Enter selects.
+  catalog.onkeydown = (event) => {
+    const button = event.target.closest('[data-direction], [data-section]');
+    if (!button || event.altKey || event.ctrlKey || event.metaKey) return;
+    const horizontal = button.hasAttribute('data-direction');
+    const items = horizontal ? directions : [...button.parentElement.children];
+    const index = items.indexOf(button);
+    const next = {
+      Home: 0, End: items.length - 1,
+      [horizontal ? 'ArrowLeft' : 'ArrowUp']: (index + items.length - 1) % items.length,
+      [horizontal ? 'ArrowRight' : 'ArrowDown']: (index + 1) % items.length,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    items[next].focus();
   };
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && active && !event.isComposing) {

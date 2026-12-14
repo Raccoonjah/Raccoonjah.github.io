@@ -6,7 +6,7 @@ import Menu from './Menu.astro';
 import Search from './Search.astro';
 ---
 
-<header class="group/head relative z-30 border-b border-line bg-white desktop:sticky desktop:top-0 desktop:h-site-header" id="header">
+<header class="group/head relative top-0 z-30 border-b border-line bg-white has-[#catalog-toggle[aria-expanded=true]]:sticky desktop:sticky desktop:h-site-header" id="header">
   <div
     id="navband"
     class="border-b border-line bg-surface mobile:absolute mobile:top-full mobile:z-10 mobile:w-full mobile:data-[open=false]:hidden"
@@ -39,7 +39,7 @@ import Search from './Search.astro';
       <img class="mobile:w-[112px]" width="164" height="52" alt="Полар Метал" src={url('brand/header.png')} />
     </a>
     <button
-      class="btn relative gap-2.5 px-2 aria-expanded:bg-surface aria-expanded:after:absolute aria-expanded:after:-bottom-[19px] aria-expanded:after:h-[3px] aria-expanded:after:w-[calc(100%+2px)] aria-expanded:after:bg-primary aria-expanded:[&>svg]:rotate-180 tablet:aria-expanded:after:-bottom-1.5 mobile:col-start-1 mobile:row-start-2 mobile:min-h-11 mobile:text-sm"
+      class="btn gap-2.5 px-2 aria-expanded:[&>svg]:rotate-180 mobile:col-start-1 mobile:row-start-2 mobile:min-h-11 mobile:text-sm"
       id="catalog-toggle"
       aria-controls="catalog-menu"
       aria-expanded="false"

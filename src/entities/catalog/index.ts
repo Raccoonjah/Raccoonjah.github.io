@@ -19,6 +19,19 @@ export const directionPath = (id: string) => `${catalog}${directionId(id)}/`;
 export const sectionPath = (s: Section) => `${directionPath(s.parentId)}${s.slug}/`;
 export const sectionIcon = (s: Section) => url(`icons/${s.parentId === 'black' ? s.slug : s.id}.svg`);
 export const countTypes = (s: Section) => s.groups.reduce((n, g) => n + g.types.length, 0);
+export const directionCount = (d: Direction) => d.sections.reduce((n, s) => n + countTypes(s), 0);
+
+// The direction already provides the material in the menu and on the cards.
+const shortTitles: Record<string, string> = {
+  'black-fittings': 'Трубопроводная арматура',
+  'stainless-pipes': 'Трубный прокат',
+  'stainless-sheets': 'Листовой прокат',
+  'stainless-sections': 'Сортовой прокат',
+  'stainless-mesh': 'Нержавеющая сетка',
+  'stainless-fittings': 'Детали трубопроводов',
+};
+export const sectionLabel = (s: Section) => shortTitles[s.id] ?? s.title;
+
 export function plural(n: number, one = 'вид', few = 'вида', many = 'видов') {
   const end = n % 10;
   return `${n} ${n % 100 >= 11 && n % 100 <= 14 ? many : end === 1 ? one : end >= 2 && end <= 4 ? few : many}`;
