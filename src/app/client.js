@@ -44,8 +44,8 @@ function mount() {
   listeners?.abort();
   document.querySelectorAll('img[alt=""]').forEach(hideMissingPhoto);
   listeners = new AbortController();
-  bindNavigation(listeners.signal);
   bindCatalog();
+  bindNavigation(listeners.signal);
   bindDraft();
   const link = document.querySelector('#continue');
   if (link) {

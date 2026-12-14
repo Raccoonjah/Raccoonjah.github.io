@@ -209,6 +209,12 @@ function bindEditor(form) {
     $('#preview-title').scrollIntoView({ block: 'center' });
   }
   $('#edit').onclick = () => preview(false);
+  for (const link of document.querySelectorAll('a[href="#quote"], a[href="#destination"]')) {
+    link.onclick = () => {
+      if (form.hidden) preview(false);
+      if (link.hash === '#destination') $('#destination').focus({ preventScroll: true });
+    };
+  }
   form.onsubmit = (e) => {
     e.preventDefault();
     const contact = memory.contact.trim();

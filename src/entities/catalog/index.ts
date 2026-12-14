@@ -2,7 +2,7 @@ import tree from './model/tree.json';
 import records from './model/products.json';
 import { catalog, pipes, profile, url } from '@/shared/lib/routes';
 
-export { matchProducts, matchesText, normalize } from './model/search.js';
+export { matchProducts, matchesText, normalize, pipeShape } from './model/search.js';
 export const directions = tree;
 export type Direction = (typeof tree)[number];
 export type Section = Direction['sections'][number];
@@ -35,5 +35,6 @@ export const dimension = (p: Product) =>
   `${p.widthMm ? cross(p).replace('x', ' × ') : 'Ø' + p.diameterMm} × ${decimal(p.wallMm)}`;
 export const details = (p: Product) => `${dimension(p)} мм   ·   ${p.grade}   ·   ${p.standard}`;
 export const photo = (p: Product) => url(`catalog/${p.image}`);
+export const coating = (p: Product) => p.typeId === 'black-pipes-08' ? 'zinc' : 'steel';
 export const productPath = (p: Product) =>
   `${isProfile(p) ? profile : pipes}?size=${cross(p)}&wall=${p.wallMm}#${p.id}`;

@@ -1,10 +1,14 @@
 ---
 import { url } from '@/shared/lib/routes';
+const { compact = false } = Astro.props;
 ---
 
 <div id="attachment" class="scroll-mt-6">
   <div id="upload-box" class="flex flex-wrap items-center gap-3">
-    <label class="relative inline-flex min-h-11 cursor-pointer items-center gap-3 overflow-hidden border border-line bg-mist px-4 font-bold text-primary hover:border-primary focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus">
+    <label class:list={[
+      'relative inline-flex cursor-pointer items-center overflow-hidden border border-line bg-mist text-primary hover:border-primary focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus',
+      compact ? 'min-h-10 gap-2.5 px-3.5 text-sm font-semibold mobile:min-h-11' : 'min-h-11 gap-3 px-4 font-bold',
+    ]}>
       <img width="18" height="19" alt="" src={url('icons/attachment.svg')} />
       <span id="attach-label">Прикрепить файл</span>
       <input
@@ -15,7 +19,7 @@ import { url } from '@/shared/lib/routes';
         id="file"
       />
     </label>
-    <small id="format" class="text-sm text-muted">
+    <small id="format" class:list={['text-sm text-muted', compact && 'font-normal']}>
       XLSX, DOCX, PDF · до 10 МБ
     </small>
     <div id="attached" class="order-first flex min-w-0 flex-1 items-center gap-3 mobile:basis-full" hidden>

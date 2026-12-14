@@ -6,7 +6,7 @@ const { variant = 'header' } = Astro.props;
 <div
   class:list={[
     'flex items-center',
-    variant === 'header' ? 'gap-2 mobile:gap-2.5' : variant === 'footer' ? 'gap-6 mobile:gap-4' : 'gap-3',
+    variant === 'header' ? 'gap-2 min-[901px]:group-data-[search=true]/head:gap-[15px] mobile:gap-2.5' : variant === 'footer' ? 'mt-1 gap-8 mobile:mt-0 mobile:gap-4' : 'gap-3',
   ]}
 >
   {['Telegram', 'MAX'].map((service) => (
@@ -14,8 +14,8 @@ const { variant = 'header' } = Astro.props;
       type="button"
       class:list={[
         'inline-flex items-center gap-2 font-bold',
-        variant === 'contact' && 'min-h-11 border border-line bg-white px-3 text-ink hover:bg-surface',
-        variant === 'footer' && 'text-inverse',
+        variant === 'contact' && 'min-h-11 border border-line bg-white px-3 text-sm font-semibold text-ink hover:bg-surface',
+        variant === 'footer' && 'text-sm font-semibold text-inverse',
       ]}
       data-notice={service}
       aria-label={`${service} — тестовый контакт`}

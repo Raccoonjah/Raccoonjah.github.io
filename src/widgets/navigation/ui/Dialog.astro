@@ -1,27 +1,60 @@
 ---
 import Glyph from '@/shared/ui/Glyph.astro';
+import { plural } from '@/entities/catalog';
+import { cities, popularCount } from '../model/cities';
 ---
 
+<dialog
+  id="city-panel"
+  aria-labelledby="city-title"
+  aria-describedby="city-help"
+  class="m-auto max-h-[calc(100dvh-32px)] w-[min(800px,calc(100%-32px))] overscroll-contain bg-white text-base font-normal text-ink backdrop:bg-ink/40 backdrop:backdrop-blur-[2px]"
+>
+  <div class="sticky top-0 z-10 flex min-h-[68px] items-center justify-between bg-surface px-8 mobile:min-h-14 mobile:px-4">
+    <h2 id="city-title" class="text-xl/[26px] font-semibold tracking-normal">Ваш город</h2>
+    <button id="close-city" class="-mr-3 grid size-11 place-items-center text-muted hover:text-primary" aria-label="Закрыть окно">
+      <Glyph name="close" size={16} />
+    </button>
+  </div>
+  <div class="px-8 py-6 mobile:p-4">
+    <p id="city-help">Поможем составить заявку и рассчитаем стоимость металла с доставкой в ваш город.</p>
+    <form id="city-form" autocomplete="off" role="search" class="mt-5 flex h-12 items-center gap-3 border border-line pl-4 has-focus-visible:border-focus">
+      <span class="text-muted/78"><Glyph name="search" /></span>
+      <input id="city" class="h-full flex-1 placeholder:text-muted focus-visible:outline-none" type="text" inputmode="search" aria-label="Найти город" maxlength="80" placeholder="Найти город" />
+      <button id="clear-city" type="button" class="grid size-11 place-items-center text-muted" aria-label="Очистить название города" hidden>
+        <Glyph name="clear" size={16} />
+      </button>
+    </form>
+    <button id="locate" class="mt-2 inline-flex min-h-11 items-center gap-2 text-primary hover:underline disabled:bg-transparent">
+      <Glyph name="pin" size={19} /> Определить местоположение
+    </button>
+    <p id="city-status" role="status" class="text-sm empty:hidden"></p>
+    <div id="cities" class="mt-3 flex flex-wrap gap-x-2.5 gap-y-2">
+      {cities.map(([name], i) => (
+        <button
+          class="min-h-10 bg-surface px-4 text-sm hover:bg-mist active:bg-line aria-pressed:bg-mist aria-pressed:inset-ring-[1.5px] aria-pressed:inset-ring-primary mobile:min-h-11 mobile:px-3"
+          hidden={i >= popularCount}
+          aria-pressed="false"
+        >{name}</button>
+      ))}
+    </div>
+    <p id="no-city" hidden>Город не найден. Проверьте название или укажите место доставки в заявке.</p>
+  </div>
+  <div id="city-footer" class="border-t border-line px-5 py-3 mobile:px-1">
+    <button id="all-cities" aria-expanded="false" aria-controls="cities" class="btn-text aria-expanded:[&>svg]:rotate-180">
+      <span>Показать все {plural(cities.length, 'город', 'города', 'городов')}</span> <Glyph name="chevron" size={13} />
+    </button>
+  </div>
+</dialog>
 <dialog
   id="panel"
   aria-labelledby="dialog-title"
   class="m-auto max-h-[85dvh] w-[min(460px,calc(100%-32px))] border border-line bg-white p-7 text-ink shadow-xl backdrop:bg-ink/60"
 >
-  <button
-    id="close"
-    class="absolute top-2 right-2 grid size-10 place-items-center text-primary"
-    aria-label="Закрыть окно"
-  >
+  <button id="close" class="absolute top-2 right-2 grid size-10 place-items-center text-primary" aria-label="Закрыть окно">
     <Glyph name="close" />
   </button>
-  <h2 class="mt-2 mr-7" id="dialog-title"></h2>
+  <h2 class="mt-2 mr-7 text-xl/[26px] tracking-normal" id="dialog-title"></h2>
   <p class="my-4" id="dialog-text"></p>
-  <form id="city-form" autocomplete="off" hidden>
-    <label class="caption" for="city">
-      Город поставки
-    </label>
-    <input id="city" class="field" maxlength="80" placeholder="Например, Тюмень" />
-    <button class="btn primary mt-4">Сохранить</button>
-  </form>
 </dialog>
 <div class="sr-only" role="status" id="feedback"></div>

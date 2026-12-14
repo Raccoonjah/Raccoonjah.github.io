@@ -1,5 +1,5 @@
 import { navigate } from 'astro:transitions/client';
-import { types, products, isProfile, plural, cross, decimal } from '@/entities/catalog';
+import { types, products, isProfile, plural, cross, decimal, coating as coatingOf } from '@/entities/catalog';
 import { memory } from '@/entities/draft';
 
 let opened = false,
@@ -81,7 +81,7 @@ export function bindCatalog() {
       (!grade || p.grade === grade) &&
       (!standard || p.standard === standard) &&
       (!fields.type || fields.type === p.typeId) &&
-      (!coating || coating === (p.typeId.endsWith('08') ? 'zinc' : 'steel'));
+      (!coating || coating === coatingOf(p));
     document.getElementById(p.id).hidden = !show;
     if (show) count++;
   }

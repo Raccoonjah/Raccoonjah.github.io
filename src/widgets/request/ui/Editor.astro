@@ -16,7 +16,7 @@ const PreviewHeading = compact ? 'h2' : 'h1';
   data-compact={String(compact)}
   class:list={[
     compact
-      ? 'min-w-0 border border-line bg-white p-8 mobile:p-5'
+      ? 'min-h-[500px] min-w-0 border border-line bg-white p-[31px] pb-3.5 mobile:p-5 [&_.caption]:mb-1.5 [&_.caption]:text-base [&_.field]:font-normal'
       : 'grid grid-cols-[minmax(0,1.98fr)_minmax(340px,1fr)] items-start gap-6 tablet:grid-cols-1',
   ]}
 >
@@ -72,14 +72,14 @@ const PreviewHeading = compact ? 'h2' : 'h1';
         </section>
       </>
     )}
-    <div id="extras" class="flex flex-col gap-4">
+    <div id="extras" class:list={['flex flex-col', compact ? 'gap-3' : 'gap-4']}>
       <div>
         <label class="caption" for="spec" id="spec-label">
           Что нужно рассчитать?
         </label>
-        {compact && <p class="mb-2 text-sm">Укажите вид проката, размеры и количество или приложите файл.</p>}
+        {compact && <p class="mb-[11px] text-sm font-normal">Укажите вид проката, размеры и количество или приложите файл.</p>}
         <textarea
-          class="field h-[82px] resize-y py-3"
+          class:list={['field resize-y', compact ? 'h-[88px] py-3.5' : 'h-[82px] py-3']}
           id="spec"
           aria-describedby="spec-error"
           rows="3"
@@ -87,7 +87,7 @@ const PreviewHeading = compact ? 'h2' : 'h1';
         ></textarea>
         <p id="spec-error" class="error" role="alert"></p>
       </div>
-      <Attachment />
+      <Attachment compact={compact} />
     </div>
     {!compact && (
       <div id="free-note" class="mt-10 border-t border-line pt-6">
@@ -98,7 +98,7 @@ const PreviewHeading = compact ? 'h2' : 'h1';
   </div>
   <section class:list={[compact ? 'mt-7' : 'min-h-[560px] min-w-0 bg-mist p-6 tablet:min-h-0 mobile:p-4']}>
     {!compact && <h2 class="mb-5">Получить расчёт</h2>}
-    <div class:list={['grid gap-[18px]', compact && 'grid-cols-2 max-sm:grid-cols-1']}>
+    <div class:list={['grid', compact ? 'grid-cols-[1.09fr_1fr] gap-4 max-sm:grid-cols-1 [&_.field]:h-[50px]' : 'gap-[18px]']}>
       <div>
         <label class="caption" for="contact">
           Телефон или почта *
@@ -116,10 +116,10 @@ const PreviewHeading = compact ? 'h2' : 'h1';
         <label class="caption" for="destination">
           Место доставки
         </label>
-        <input class="field" id="destination" placeholder="Город или адрес объекта" />
+        <input class="field scroll-mt-[45vh]" id="destination" placeholder="Город или адрес объекта" />
       </div>
     </div>
-    <div class="mt-4 flex items-start gap-2.5 text-[13px]/5 text-link">
+    <div class:list={['flex items-start', compact ? 'mt-[21px] gap-3 text-sm font-normal text-muted' : 'mt-4 gap-2.5 text-[13px]/5 text-link']}>
       <input
         type="checkbox"
         required
@@ -135,12 +135,14 @@ const PreviewHeading = compact ? 'h2' : 'h1';
       </span>
     </div>
     <p class="error" id="consent-error" role="alert"></p>
-    <p id="warning" class="mt-2 text-[13px]/[18px] text-link">
-      Тест без отправки. Не вводите реальные данные.
-    </p>
-    <button type="submit" disabled class="btn primary mt-3 min-h-[52px] w-full gap-6" id="check">
-      Проверить заявку <Glyph name="arrow" />
-    </button>
+    <div class={compact ? 'flex flex-col' : 'contents'}>
+      <p id="warning" class:list={['mt-2 text-[13px]/[18px] text-link', compact && 'order-last text-center']}>
+        Тест без отправки. Не вводите реальные данные.
+      </p>
+      <button type="submit" disabled class:list={['btn primary min-h-[52px] w-full', compact ? 'mt-[23px] text-base' : 'mt-3 gap-6']} id="check">
+        Проверить заявку <Glyph name="arrow" />
+      </button>
+    </div>
     {!compact && <RequestContacts />}
     <noscript>Для проверки формы включите JavaScript.</noscript>
   </section>
