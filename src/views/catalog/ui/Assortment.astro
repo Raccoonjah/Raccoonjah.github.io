@@ -1,0 +1,62 @@
+---
+import { countTypes, plural, sectionIcon, sectionPath, typePath, type Direction } from '@/entities/catalog';
+import Glyph from '@/shared/ui/Glyph.astro';
+import { SectionIcon } from '@/widgets/navigation';
+
+interface Props {
+  direction: Direction;
+  panelId: string;
+  selected: boolean;
+}
+const { direction, panelId, selected } = Astro.props;
+---
+
+<section
+  id={panelId}
+  aria-labelledby={`${panelId}-title`}
+  hidden={!selected}
+  class="-mx-10 my-8 border border-line bg-white px-[39px] pt-[31px] pb-[39px] shadow-[0_6px_20px_#05131e0f] compact:-mx-6 compact:px-[23px] mobile:-mx-4 mobile:my-6 mobile:border-x-0 mobile:px-4 mobile:py-5"
+>
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mobile:mb-4">
+    <h2 id={`${panelId}-title`} class="leading-8 tracking-normal mobile:leading-6">{direction.title}</h2>
+    <span class="text-sm text-muted">{plural(direction.sections.length, 'раздел', 'раздела', 'разделов')}</span>
+  </div>
+  <div class="grid gap-8 wrap-anywhere mobile:gap-5">
+    {direction.sections.map((s) => (
+      <section>
+        <a
+          href={sectionPath(s)}
+          class="group flex min-h-[60px] items-center gap-x-2.5 bg-surface px-[18px] py-3 hover:bg-mist active:bg-row-pressed mobile:grid mobile:grid-cols-[36px_1fr_auto] mobile:gap-y-1 mobile:px-2"
+        >
+          <span class="grid size-9 shrink-0 place-items-center">
+            {direction.id === 'black' ? <img src={sectionIcon(s)} alt="" /> : <SectionIcon section={s} />}
+          </span>
+          <h3 class="font-sans text-lg/6 font-bold tracking-normal mobile:col-span-2 mobile:text-base">{s.title}</h3>
+          <span class="ml-0.5 shrink-0 text-sm text-muted mobile:col-start-2 mobile:ml-0">{plural(countTypes(s))}</span>
+          <span class="ml-auto inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-primary group-hover:underline">
+            Все товары <Glyph name="arrow" size={22} />
+          </span>
+        </a>
+        <div class:list={[
+          'mt-4 gap-x-8 gap-y-6 px-6 text-base mobile:mt-3 mobile:px-1',
+          s.groups.length > 1 && 'grid grid-cols-3 tablet:grid-cols-2 mobile:grid-cols-1',
+        ]}>
+          {s.groups.map((group) => (
+            <div>
+              {group.title && <h4 class="mb-2 font-semibold mobile:mb-1">{group.title}</h4>}
+              <ul class:list={[!group.title && 'columns-3 gap-8 tablet:columns-2 mobile:columns-1']}>
+                {group.types.map((t) => (
+                  <li class="mb-2 break-inside-avoid last:mb-0 mobile:mb-0">
+                    <a class="block font-normal text-link hover:text-primary hover:underline mobile:py-2.5" href={typePath(s, t.id)}>
+                      {t.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</section>

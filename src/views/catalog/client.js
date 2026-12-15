@@ -5,6 +5,18 @@ import { memory } from '@/entities/draft';
 let opened = false,
   focusFilter = '';
 export function bindCatalog() {
+  const metals = document.querySelectorAll('[data-metal-picker] button');
+  for (const button of metals) {
+    button.onclick = () => {
+      if (button.getAttribute('aria-pressed') === 'true') return;
+      for (const option of metals) {
+        const selected = option === button;
+        option.setAttribute('aria-pressed', String(selected));
+        document.getElementById(option.getAttribute('aria-controls')).hidden = !selected;
+      }
+    };
+  }
+
   const params = new URLSearchParams(location.search);
   const section = document.querySelector('[data-current-section]');
   const type = types.find(

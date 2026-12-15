@@ -3,6 +3,7 @@ import { catalog, url } from '@/shared/lib/routes';
 import Crumbs from '@/shared/ui/Crumbs.astro';
 import Glyph from '@/shared/ui/Glyph.astro';
 import {
+  directions,
   sections,
   types,
   directionCount,
@@ -13,27 +14,50 @@ import {
   plural,
   type Direction,
 } from '@/entities/catalog';
-import { DirectionCards } from '@/widgets/catalog';
+import { DirectionCards, MetalCard } from '@/widgets/catalog';
+import Assortment from './Assortment.astro';
+
 interface Props {
   direction?: Direction;
 }
 const { direction: d } = Astro.props;
+const metals = directions.map((direction) => ({
+  direction,
+  panelId: `assortment-${direction.id}`,
+  selected: direction.id === 'black',
+}));
 ---
 
 {!d ? (
-  <div class="wrap pt-[34px] pb-[94px] mobile:py-6">
-    <nav aria-label="Хлебные крошки" class="flex items-center gap-[15px] text-sm font-normal text-muted">
-      <a class="font-semibold text-primary" href={url()}>Главная</a>
+  <div class="wrap pt-6 pb-16 mobile:pt-5 mobile:pb-8">
+    <nav aria-label="Хлебные крошки" class="flex items-center gap-[15px] text-sm/6 font-normal text-muted">
+      <a class="font-semibold text-link" href={url()}>Главная</a>
       <span aria-hidden="true">/</span>
       <span aria-current="page">Весь каталог</span>
     </nav>
-    <div class="mt-5 mb-[30px] flex flex-wrap items-center justify-between gap-x-6 gap-y-2 mobile:mb-5">
-      <h1 class="home-title mobile:text-[min(28px,8vw)]">Каталог металлопроката</h1>
-      <p class="pt-0.5">
+    <div class="mt-4 mb-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 mobile:mb-5">
+      <h1 class="home-title mobile:text-[min(28px,8vw)]">Весь каталог</h1>
+      <p class="text-sm">
         {plural(sections.length, 'раздел', 'раздела', 'разделов')} · {plural(types.length)} продукции
       </p>
     </div>
-    <DirectionCards />
+    <div data-metal-picker role="group" aria-label="Выбор металла" class="grid grid-cols-3 gap-5 tablet:gap-3 mobile:grid-cols-1">
+      {metals.map((metal) => <MetalCard {...metal} />)}
+    </div>
+    {metals.map((metal) => <Assortment {...metal} />)}
+    <aside class="flex min-h-[116px] flex-wrap items-center justify-between gap-4 bg-mist px-8 py-6 mobile:px-4 mobile:py-5">
+      <div>
+        <h2 class="home-subtitle">Есть готовая спецификация?</h2>
+        <p class="mt-1.5 font-normal">Прикрепите файл со списком позиций, размерами и количеством.</p>
+      </div>
+      <a class="btn w-[196px] px-3" href={url('#quote')}>
+        К форме расчёта <Glyph name="arrow" size={22} />
+      </a>
+    </aside>
+    <p class="mt-5 flex items-center gap-2.5 text-sm font-normal mobile:items-start">
+      <span class="text-primary"><Glyph name="info" size={18} /></span>
+      Цены в каталоге ориентировочные. Наличие и точную стоимость партии подтвердит менеджер.
+    </p>
   </div>
 ) : (
   <div class="wrap">

@@ -1,0 +1,55 @@
+---
+import { directionCount, plural, type Direction } from '@/entities/catalog';
+import Glyph from '@/shared/ui/Glyph.astro';
+import black from '../assets/black.webp';
+import nonferrous from '../assets/colour.webp';
+import stainless from '../assets/inox.webp';
+
+interface Props {
+  direction: Direction;
+  panelId: string;
+  selected: boolean;
+}
+const { direction, panelId, selected } = Astro.props;
+const photos: Record<string, [ImageMetadata, string]> = {
+  black: [black, 'top-px right-px w-[51.28%] mobile:w-[min(42%,160px)]'],
+  nonferrous: [nonferrous, 'top-0 right-0 w-3/4 translate-x-[13.4%] -translate-y-[24%] mix-blend-multiply mobile:w-[min(61%,235px)]'],
+  stainless: [stainless, 'top-0 right-0 w-[46.15%] mobile:w-[min(37%,144px)]'],
+};
+const [photo, crop] = photos[direction.id];
+---
+
+<button
+  type="button"
+  aria-controls={panelId}
+  aria-pressed={selected}
+  class:list={[
+    'group @container relative isolate block overflow-hidden border border-line/75 bg-card text-left',
+    'transition-[background-color,border-color,box-shadow,color] duration-[160ms] ease-out',
+    'hover:bg-white hover:text-primary hover:shadow-[0_4px_12px_#05131e24] focus-visible:text-primary',
+    'active:border-primary active:bg-card active:text-primary active:shadow-none active:duration-[80ms]',
+    'aria-pressed:border-primary aria-pressed:bg-white aria-pressed:text-primary',
+    // Draw the second pixel inside the card without shifting the photo or label.
+    'aria-pressed:after:absolute aria-pressed:after:inset-0 aria-pressed:after:border aria-pressed:after:border-primary',
+  ]}
+>
+  <img src={photo.src} width={photo.width} height={photo.height} alt="" class:list={['absolute h-auto', crop]} />
+  <span class="relative block px-[19px] pt-[49px] pb-[15px] compact:px-3 mobile:px-[15px] mobile:pt-[25px] mobile:pb-[11px]">
+    <strong class="block font-display text-[clamp(16px,5.4cqw,21px)]/[30px] font-semibold whitespace-pre-line tablet:leading-6 mobile:text-[min(18px,6cqw)]/6">
+      {direction.title.replace(' ', '\n')}
+    </strong>
+    <span class="mt-2 block text-sm/[22px] text-muted card-narrow:text-[13px]">
+      {plural(directionCount(direction))} продукции
+    </span>
+  </span>
+  <span class:list={[
+    'absolute right-[19px] bottom-[15px] grid size-[34px] place-items-center rounded-[4px] border border-transparent bg-[#e5ecf3] text-muted',
+    'transition-colors duration-[160ms] ease-out group-hover:border-line/75 group-hover:text-primary group-aria-pressed:text-primary',
+    'group-active:bg-primary group-active:text-white! group-active:duration-[80ms]',
+    'compact:right-3 mobile:right-[15px] mobile:bottom-[11px] card-narrow:size-7',
+  ]}>
+    <span class="relative top-px transition-transform duration-[160ms] ease-out motion-safe:group-hover:translate-y-0.5 motion-safe:group-active:translate-y-0 group-active:duration-[80ms]">
+      <Glyph name="down" size={22} />
+    </span>
+  </span>
+</button>
