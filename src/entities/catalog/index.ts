@@ -1,11 +1,12 @@
 import tree from './model/tree.json';
 import records from './model/products.json';
+import { catalogRoutes, type Direction, type Section } from './model/routes';
 import { catalog, pipes, profile, url } from '@/shared/lib/routes';
 
 export { matchProducts, matchesText, normalize, pipeShape } from './model/search.js';
 export const directions = tree;
-export type Direction = (typeof tree)[number];
-export type Section = Direction['sections'][number];
+export { defaultMetal, directionId } from './model/routes';
+export type { Direction, Section };
 export type Product = (typeof records)[number] & {
   nominalMm?: number;
   price?: number | null;
@@ -20,11 +21,7 @@ export const pipeTypes = types.filter((t) => t.section.id === 'black-pipes');
 export const pipeProducts = products.filter((p) => pipeTypes.some((t) => t.id === p.typeId));
 export const productCount = (n: number) => plural(n, 'товар', 'товара', 'товаров');
 export const isProfile = (p: Product) => p.widthMm != null;
-export const directionId = (id: string) =>
-  id === 'colour' ? 'nonferrous' : id === 'inox' ? 'stainless' : id;
-export const directionPath = (id: string) =>
-  id === 'black' ? `${catalog}?metal=black` : `${catalog}${directionId(id)}/`;
-export const sectionPath = (s: Section) => `${catalog}${directionId(s.parentId)}/${s.slug}/`;
+export const { directionPath, sectionPath, catalogLocation } = catalogRoutes(catalog, directions);
 export const sectionIcon = (s: Section) => url(`icons/${s.parentId === 'black' ? s.slug : s.id}.svg`);
 export const countTypes = (s: Section) => s.groups.reduce((n, g) => n + g.types.length, 0);
 export const directionCount = (d: Direction) => d.sections.reduce((n, s) => n + countTypes(s), 0);

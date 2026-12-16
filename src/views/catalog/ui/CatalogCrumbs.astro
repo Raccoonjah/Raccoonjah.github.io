@@ -1,0 +1,26 @@
+---
+import { catalogLocation, directionPath, sectionPath } from '@/entities/catalog';
+import { url } from '@/shared/lib/routes';
+import Glyph from '@/shared/ui/Glyph.astro';
+
+interface Props { subgroup?: string }
+const { subgroup } = Astro.props;
+const { direction, section } = catalogLocation(Astro.url);
+if (!direction || !section) throw new Error(`Не найден раздел каталога: ${Astro.url.pathname}`);
+const links = [{ title: `Весь каталог / ${direction.title}`, href: directionPath(direction.id) }];
+if (subgroup) links.push({ title: section.title, href: sectionPath(section) });
+---
+
+<nav aria-label="Хлебные крошки" class="flex flex-wrap items-center gap-x-3.5 gap-y-1 pt-[18px] text-sm/5 font-normal wrap-anywhere text-link [--color-link:#285185] mobile:gap-x-2">
+  <a href={url()}>Главная</a>
+  {links.map(({ title, href }) => (
+    <span class="inline-flex items-center gap-3.5 mobile:gap-2">
+      <span class="-rotate-90 text-muted"><Glyph name="chevron" size={16} /></span>
+      <a href={href}>{title}</a>
+    </span>
+  ))}
+  <span class="inline-flex items-center gap-3.5 font-bold text-muted mobile:gap-2">
+    <span class="-rotate-90"><Glyph name="chevron" size={16} /></span>
+    <span aria-current="page">{subgroup ?? section.title}</span>
+  </span>
+</nav>

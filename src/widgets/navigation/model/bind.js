@@ -1,16 +1,18 @@
+import { defaultMetal, directionPath } from '@/entities/catalog';
 import { bindSearch } from './search.js';
 import { bindCity } from './city.js';
 
 const $ = (s) => document.querySelector(s);
 const all = (s) => [...document.querySelectorAll(s)];
 
-export function bindNavigation(signal) {
+export function bindNavigation(signal, sectionId) {
   const catalog = $('#catalog-menu'),
     toggle = $('#catalog-toggle'),
     nav = $('#navband'),
     info = $('#nav-toggle');
   const mobile = matchMedia('(width <= 700px)');
   const sectionPicker = $('#menu-sections');
+  const overview = $('#menu-catalog');
   const directions = all('[data-direction]');
   const sections = all('[data-section]');
   const panels = all('[data-groups]');
@@ -48,16 +50,18 @@ export function bindNavigation(signal) {
   }
   function selectDirection(button) {
     const list = document.getElementById(button.getAttribute('aria-controls'));
+    overview.href = directionPath(button.dataset.direction);
     for (const el of directions) el.setAttribute('aria-pressed', String(el === button));
     for (const el of all('[data-submenu]')) el.hidden = el !== list;
     list.scrollTop = 0;
-    selectSection(list.querySelector('[data-section]'));
+    const current = sections.find((el) => el.dataset.section === sectionId && list.contains(el));
+    selectSection(current ?? list.querySelector('[data-section]'));
   }
   toggle.onclick = () => {
     if (active === 'catalog') return close(true);
     show('catalog');
-    selectDirection(directions[0]);
-    directions[0].focus({ preventScroll: true });
+    showSections(false);
+    catalog.querySelector('[data-direction][aria-pressed=true]').focus({ preventScroll: true });
   };
   info.onclick = () => {
     show(active === 'info' ? null : 'info');
@@ -139,4 +143,7 @@ export function bindNavigation(signal) {
       dialog.showModal();
     };
   });
+
+  // Browsing another branch in the menu must not change the page underneath it.
+  return (metal = defaultMetal) => selectDirection(directions.find((el) => el.dataset.direction === metal));
 }

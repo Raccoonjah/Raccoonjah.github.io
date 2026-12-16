@@ -1,24 +1,17 @@
 ---
-import { catalog, request } from '@/shared/lib/routes';
-import { directions, directionPath, typePath, plural, countTypes, type Section } from '@/entities/catalog';
-import Crumbs from '@/shared/ui/Crumbs.astro';
+import { request } from '@/shared/lib/routes';
+import { typePath, plural, countTypes, type Section } from '@/entities/catalog';
+import CatalogCrumbs from './CatalogCrumbs.astro';
 import Glyph from '@/shared/ui/Glyph.astro';
 interface Props {
   section: Section;
 }
 const { section: s } = Astro.props;
-const d = directions.find((d) => d.id === s.parentId)!;
 ---
 
 <div class="wrap pb-[72px] mobile:pb-8" data-catalog-page data-current-section={s.id}>
-  <Crumbs
-    title={s.title}
-    links={[
-      ['Каталог', catalog],
-      [d.title, directionPath(d.id)],
-    ]}
-  />
-  <div class="mb-8 flex flex-wrap items-center gap-5">
+  <CatalogCrumbs />
+  <div class="mt-[26px] mb-8 flex flex-wrap items-center gap-5 mobile:mt-4">
     <h1>{s.title}</h1>
     <span class="text-muted">{plural(countTypes(s))}</span>
   </div>

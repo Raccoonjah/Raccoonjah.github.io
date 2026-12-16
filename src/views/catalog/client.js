@@ -5,35 +5,33 @@ import { bindPipes } from './pipes.js';
 
 let opened = false,
   focusFilter = '';
-function bindMetals(params) {
-  const metals = [...document.querySelectorAll('[data-metal-picker] button')];
-  const panel = (button) => button.getAttribute('aria-controls');
-  function select(button) {
-    for (const option of metals) {
-      const selected = option === button;
-      option.setAttribute('aria-pressed', String(selected));
-      document.getElementById(panel(option)).hidden = !selected;
+function bindMetals({ metal, onMetalChange }) {
+  const buttons = document.querySelectorAll('[data-metal-picker] [data-metal]');
+  function select(id) {
+    for (const button of buttons) {
+      const selected = button.dataset.metal === id;
+      button.setAttribute('aria-pressed', String(selected));
+      document.getElementById(button.getAttribute('aria-controls')).hidden = !selected;
     }
   }
-  const initial = params.get('metal') || history.state?.metal;
-  const active = metals.find((option) => panel(option) === `assortment-${initial}`);
-  if (active) select(active);
-  for (const button of metals) {
+  select(metal);
+  for (const button of buttons) {
     button.onclick = () => {
-      if (button.getAttribute('aria-pressed') === 'true') return;
-      select(button);
-      // A manual choice belongs to this history entry, not the next explicit link.
+      const id = button.dataset.metal;
       const url = new URL(location.href);
-      url.searchParams.delete('metal');
-      const metal = panel(button).slice('assortment-'.length);
-      history.replaceState({ ...history.state, metal }, '', url);
+      if (url.searchParams.get('metal') === id) return;
+      // Update this entry in place: Back should leave the overview, not cycle tabs.
+      url.searchParams.set('metal', id);
+      history.replaceState(history.state, '', url);
+      select(id);
+      onMetalChange(id);
     };
   }
 }
 
-export function bindCatalog(signal, resume) {
+export function bindCatalog(signal, resume, selection) {
   const params = new URLSearchParams(location.search);
-  if (document.querySelector('[data-metal-picker]')) bindMetals(params);
+  if (document.querySelector('[data-metal-picker]')) bindMetals(selection);
   const pipes = document.querySelector('[data-pipe-view]');
   if (pipes) {
     opened = false;

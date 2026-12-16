@@ -1,18 +1,18 @@
 import { catalog, pipes, request } from '@/shared/lib/routes';
-import { directionPath } from '@/entities/catalog';
+import { catalogLocation, directionPath } from '@/entities/catalog';
 import { bindNavigation } from '@/widgets/navigation/client';
 import { bindCatalog } from '@/views/catalog/client';
 import { bindDraft } from '@/widgets/request/client';
 import { hasPrivateData, memory, loadLines } from '@/entities/draft';
 
-let listeners, restorePosition;
+let listeners, restorePosition, currentMetal;
 const backKey = 'polar:pilot:back';
 let back = { href: catalog, y: 0 };
 try {
   const saved = JSON.parse(sessionStorage.getItem(backKey));
   if (saved?.href.startsWith(catalog) && new URL(saved.href, location.href).origin === location.origin) {
-    const path = new URL(saved.href, location.href).pathname.replace(/\/$/, '');
-    back = path === `${catalog}black` ? { href: directionPath('black'), y: 0 } : saved;
+    const { direction, legacy } = catalogLocation(new URL(saved.href, location.href));
+    back = legacy ? { href: directionPath(direction.id), y: 0 } : saved;
   }
 } catch {
   /* use the overview */
@@ -24,6 +24,8 @@ document.addEventListener('astro:before-preparation', ({ from, to }) => {
     // The pipe list updates its filters in place, after Astro captured `from`.
     const source = from.pathname === pipes && location.pathname === pipes ? new URL(location.href) : from;
     const href = new URL(source.pathname, location.href);
+    // During Back, location already points at the destination, not the selected tab.
+    if (source.pathname === catalog && currentMetal) href.searchParams.set('metal', currentMetal);
     const fields = ['type', 'size', 'wall', 'grade', 'coating', 'standard'];
     if (source.pathname === pipes) fields.push('view', 'sort', 'limit', 'page');
     for (const name of fields) {
@@ -51,8 +53,18 @@ function mount() {
   listeners?.abort();
   document.querySelectorAll('img[alt=""]').forEach(hideMissingPhoto);
   listeners = new AbortController();
-  bindCatalog(listeners.signal, restorePosition != null);
-  bindNavigation(listeners.signal);
+  const source = location.pathname === request ? new URL(back.href, location.href) : new URL(location.href);
+  const { direction, section } = catalogLocation(source);
+  const setMenuMetal = bindNavigation(listeners.signal, section?.id);
+  function setMetal(id) {
+    currentMetal = id;
+    setMenuMetal(id);
+    for (const link of document.querySelectorAll('[data-catalog-link]')) {
+      link.href = id ? directionPath(id) : catalog;
+    }
+  }
+  setMetal(direction?.id);
+  bindCatalog(listeners.signal, restorePosition != null, { metal: currentMetal, onMetalChange: setMetal });
   bindDraft();
   const link = document.querySelector('#continue');
   if (link) {

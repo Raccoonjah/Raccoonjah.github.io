@@ -151,7 +151,7 @@ const PreviewHeading = compact ? 'h2' : 'h1';
   <div class="flex flex-wrap items-center justify-between gap-4">
     <PreviewHeading tabindex="-1" id="preview-title" class="min-w-0 tracking-[-.03em]">Тестовый режим. Заявка не отправлена</PreviewHeading>
     {!compact && (
-      <a class="text-action" href={catalog}>
+      <a class="text-action" data-catalog-link href={catalog}>
         Вернуться в каталог <Glyph name="arrow" />
       </a>
     )}

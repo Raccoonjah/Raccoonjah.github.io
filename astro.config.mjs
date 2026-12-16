@@ -5,6 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   site: 'https://raccoonjah.github.io',
-  integrations: [sitemap({ filter: (page) => !/\/catalog\/black\/?$/.test(new URL(page).pathname) })],
+  // /catalog/[direction]/ is a compatibility redirect, not a catalogue page.
+  integrations: [sitemap({ filter: (page) => !/\/catalog\/[^/]+\/?$/.test(new URL(page).pathname) })],
   vite: { plugins: [tailwindcss()] },
 });

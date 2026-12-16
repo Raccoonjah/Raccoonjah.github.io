@@ -1,7 +1,8 @@
 ---
-import { countTypes, directionPath, pipeProducts, plural, productCount, sectionIcon, typePath, type Section } from '@/entities/catalog';
+import { countTypes, pipeProducts, plural, productCount, sectionIcon, typePath, type Section } from '@/entities/catalog';
 import { profile, url } from '@/shared/lib/routes';
 import Glyph from '@/shared/ui/Glyph.astro';
+import CatalogCrumbs from './CatalogCrumbs.astro';
 import PipeResults from './PipeResults.astro';
 
 interface Props { section: Section }
@@ -20,17 +21,7 @@ const count = countTypes(section);
 ---
 
 <div class="wrap pb-[68px] [--color-link:#285185] mobile:pb-8" data-catalog-page data-current-section={section.id}>
-  <nav aria-label="Хлебные крошки" class="flex flex-wrap items-center gap-x-3.5 gap-y-1 pt-[18px] text-sm/5 font-normal text-link mobile:gap-x-2">
-    <a href={url()}>Главная</a>
-    <span class="inline-flex items-center gap-3.5 mobile:gap-2">
-      <span class="-rotate-90 text-muted"><Glyph name="chevron" size={16} /></span>
-      <a href={directionPath('black')}>Весь каталог / Чёрный металлопрокат</a>
-    </span>
-    <span class="inline-flex items-center gap-3.5 font-bold text-muted mobile:gap-2">
-      <span class="-rotate-90"><Glyph name="chevron" size={16} /></span>
-      <span aria-current="page">{section.title}</span>
-    </span>
-  </nav>
+  <CatalogCrumbs />
   <div class="mt-2.5 mb-7 flex flex-wrap items-center gap-x-4 gap-y-1 mobile:mt-4 mobile:mb-4">
     <h1 class="home-title mobile:text-[min(26px,7vw)]">{section.title}</h1>
     <span class="pt-2 text-base/[22px] font-semibold text-muted mobile:pt-0">{plural(count)}</span>

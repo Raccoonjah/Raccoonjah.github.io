@@ -74,7 +74,7 @@ const iconButton = 'grid size-10 shrink-0 place-items-center text-muted/78 hover
       <div id="no-matches" class="px-6 py-5 mobile:px-4" hidden>
         <b>Точных совпадений нет</b>
         <p class="mt-1">Проверьте название, размеры или марку.</p>
-        <a href={catalog} class="text-action mt-2 min-h-11">Перейти в каталог <Glyph name="arrow" /></a>
+        <a data-catalog-link href={catalog} class="text-action mt-2 min-h-11">Перейти в каталог <Glyph name="arrow" /></a>
       </div>
     </div>
     <span role="status" class="sr-only" id="match-count"></span>

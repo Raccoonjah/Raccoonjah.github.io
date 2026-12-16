@@ -1,8 +1,7 @@
 ---
 import {
-  directions, sections, sectionPath, typePath, countTypes, plural, sectionLabel, type Section,
+  defaultMetal, directions, directionPath, sections, sectionPath, typePath, countTypes, plural, sectionLabel, type Section,
 } from '@/entities/catalog';
-import { catalog } from '@/shared/lib/routes';
 import Glyph from '@/shared/ui/Glyph.astro';
 import MenuIcon from './MenuIcon.astro';
 
@@ -50,7 +49,7 @@ function allLabel(s: Section) {
       >
         Разделы <Glyph name="chevron" size={16} />
       </button>
-      <a class="btn w-44 shrink-0 hover:no-underline tablet:w-auto tablet:px-3 mobile:min-h-11 shallow-phone:min-h-10" href={catalog}>
+      <a id="menu-catalog" class="btn w-44 shrink-0 hover:no-underline tablet:w-auto tablet:px-3 mobile:min-h-11 shallow-phone:min-h-10" href={directionPath(defaultMetal)}>
         Весь каталог <Glyph name="arrow" size={22} />
       </a>
     </div>
