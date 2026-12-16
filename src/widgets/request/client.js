@@ -4,7 +4,7 @@ import { request } from '@/shared/lib/routes';
 import { bindQuantity, describe, amount, compose } from './model/lines';
 
 const $ = (s) => document.querySelector(s);
-function controls() {
+export function syncDraftControls() {
   const count = lines.size;
   $('[data-request]').dataset.file = String(!count && !!memory.file);
   $('[data-label]').textContent = count || memory.file ? 'Моя заявка' : 'Заявка на расчёт';
@@ -37,7 +37,7 @@ function addPhoto(container, src) {
   container.prepend(img);
 }
 function render() {
-  controls();
+  syncDraftControls();
   if (!$('#draft')) return;
   attachment();
   const populated = lines.size > 0,
@@ -248,13 +248,17 @@ export function bindDraft() {
   for (const button of document.querySelectorAll('[data-add]'))
     button.onclick = () => {
       const id = button.dataset.add;
+      const row = button.closest('[data-row]');
+      const input = row?.querySelector('[data-volume]');
+      if (row?.querySelector('[data-volume-error]') && !input.validity.valid) {
+        input.focus();
+        return;
+      }
       if (lines.has(id)) {
         if ($('#preview') && !$('#preview').hidden) $('#edit').click();
         navigate(`${request}#line-${id}`);
         return;
       }
-      const row = button.closest('[data-row]');
-      const input = row?.querySelector('[data-volume]');
       if (input && !input.reportValidity()) return;
       if (!changeLine(id, input?.value.trim() || '', row?.querySelector('[data-unit]').value || 'м')) return;
       const same = document.getElementById(id);

@@ -1,5 +1,6 @@
 ---
 import Crumbs from '@/shared/ui/Crumbs.astro';
+import { directionPath } from '@/entities/catalog';
 import { catalog, pipes, request, url } from '@/shared/lib/routes';
 import Selection from './Selection.astro';
 ---
@@ -9,7 +10,7 @@ import Selection from './Selection.astro';
     title="Профильные трубы"
     links={[
       ['Каталог', catalog],
-      ['Чёрный металлопрокат', catalog + 'black/'],
+      ['Чёрный металлопрокат', directionPath('black')],
       ['Трубный прокат', pipes],
     ]}
   />

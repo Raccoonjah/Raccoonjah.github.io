@@ -1,0 +1,90 @@
+---
+import { countTypes, directionPath, pipeProducts, plural, productCount, sectionIcon, typePath, type Section } from '@/entities/catalog';
+import { profile, url } from '@/shared/lib/routes';
+import Glyph from '@/shared/ui/Glyph.astro';
+import PipeResults from './PipeResults.astro';
+
+interface Props { section: Section }
+const { section } = Astro.props;
+const groups = section.groups.map((group) => ({
+  title: group.title,
+  profile: group.title === 'Профильные трубы',
+  types: group.types.map((type) => ({
+    ...type,
+    href: typePath(section, type.id),
+    image: url(`catalog/${type.id}.png`),
+    count: pipeProducts.filter((p) => p.typeId === type.id).length,
+  })),
+}));
+const count = countTypes(section);
+---
+
+<div class="wrap pb-[68px] [--color-link:#285185] mobile:pb-8" data-catalog-page data-current-section={section.id}>
+  <nav aria-label="Хлебные крошки" class="flex flex-wrap items-center gap-x-3.5 gap-y-1 pt-[18px] text-sm/5 font-normal text-link mobile:gap-x-2">
+    <a href={url()}>Главная</a>
+    <span class="inline-flex items-center gap-3.5 mobile:gap-2">
+      <span class="-rotate-90 text-muted"><Glyph name="chevron" size={16} /></span>
+      <a href={directionPath('black')}>Весь каталог / Чёрный металлопрокат</a>
+    </span>
+    <span class="inline-flex items-center gap-3.5 font-bold text-muted mobile:gap-2">
+      <span class="-rotate-90"><Glyph name="chevron" size={16} /></span>
+      <span aria-current="page">{section.title}</span>
+    </span>
+  </nav>
+  <div class="mt-2.5 mb-7 flex flex-wrap items-center gap-x-4 gap-y-1 mobile:mt-4 mobile:mb-4">
+    <h1 class="home-title mobile:text-[min(26px,7vw)]">{section.title}</h1>
+    <span class="pt-2 text-base/[22px] font-semibold text-muted mobile:pt-0">{plural(count)}</span>
+    <a class="text-action ml-auto min-h-11 gap-3.5 pt-1 text-[17px] text-link active:text-pressed mobile:ml-0 mobile:text-base" href="#table">
+      Ко всем трубам <Glyph name="down" size={24} />
+    </a>
+  </div>
+  <div class="grid grid-cols-[26.3158%_minmax(0,1fr)] items-start gap-8 compact:gap-5 tablet:grid-cols-1">
+    <nav aria-label="Виды труб" class="border border-line wrap-anywhere tablet:hidden">
+      <div class="flex min-h-14 items-center gap-3 bg-surface px-4 text-xl font-bold">
+        <img width="36" height="36" alt="" src={sectionIcon(section)} />Виды труб
+      </div>
+      {groups.map((g, i) => (
+        <div class:list={['border-line px-4 pt-3.5 pb-[13px] compact:px-3', i > 0 && 'border-t']}>
+          <strong class="mb-1 block text-[17px]/6">
+            {g.profile ? <a href={profile}>{g.title}</a> : g.title}
+          </strong>
+          {g.types.map((t) => (
+            <a class="block py-1.5 text-base/[22px] font-normal text-balance text-link hover:text-primary active:text-pressed" href={t.href}>
+              {t.title}
+            </a>
+          ))}
+        </div>
+      ))}
+    </nav>
+    <div class="grid min-w-0 gap-8 mobile:gap-6">
+      {groups.map((g) => (
+        <section>
+          <h2 class="mb-3.5 tracking-normal mobile:mb-3">
+            {g.profile ? <a class="hover:text-primary hover:underline" href={profile}>{g.title}</a> : g.title}
+          </h2>
+          <div class="grid grid-cols-[repeat(auto-fill,minmax(252px,1fr))] gap-4 tablet:grid-cols-2 mobile:grid-cols-1 mobile:gap-3">
+            {g.types.map((t) => (
+              <a
+                class="group @container relative grid min-h-[184px] grid-rows-[1fr_auto] gap-[11px] border border-[#d2dce5] pt-[85px] pr-3 pb-3.5 pl-[13px] transition-colors hover:border-primary hover:text-primary active:bg-mist active:text-pressed"
+                href={t.href}
+                data-pipe-card={t.id}
+              >
+                <img class="absolute top-0 right-0 h-[78px] w-auto object-contain object-right-top" src={t.image} alt="" />
+                <span class="min-h-10 self-end content-center text-lg/6 font-bold text-balance wrap-anywhere @max-[250px]:text-base/6 compact:text-base/6">
+                  {t.title}
+                </span>
+                <span class="flex items-start justify-between pr-px text-sm font-normal text-muted">
+                  {productCount(t.count)}
+                  <span class="scale-x-105 text-link transition-transform motion-safe:group-hover:translate-x-1">
+                    <Glyph name="arrow" size={24} />
+                  </span>
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+  <PipeResults />
+</div>

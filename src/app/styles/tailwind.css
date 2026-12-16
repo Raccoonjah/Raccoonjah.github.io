@@ -34,6 +34,8 @@
 @custom-variant short (@media (height <= 520px));
 @custom-variant shallow-phone (@media (width <= 700px) and (height <= 425px));
 @custom-variant card-narrow (@container (width <= 255px));
+@custom-variant pipe-photo (&:where([data-pipe-view='photo'] *));
+@custom-variant pipe-list (&:where([data-pipe-view='list'] *));
 @utility anchor-gap-* {
   scroll-margin-top: --spacing(--value(integer));
   @variant desktop {

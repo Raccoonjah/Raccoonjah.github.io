@@ -3,7 +3,9 @@ import Layout from '@/app/Layout.astro';
 import { Overview } from '@/views/catalog';
 import { directions } from '@/entities/catalog';
 export const getStaticPaths = () =>
-  directions.map((direction) => ({ params: { direction: direction.id }, props: { direction } }));
+  directions
+    .filter((direction) => direction.id !== 'black')
+    .map((direction) => ({ params: { direction: direction.id }, props: { direction } }));
 const { direction } = Astro.props;
 ---
 

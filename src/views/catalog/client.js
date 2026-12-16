@@ -1,23 +1,46 @@
 import { navigate } from 'astro:transitions/client';
 import { types, products, isProfile, plural, cross, decimal, coating as coatingOf } from '@/entities/catalog';
 import { memory } from '@/entities/draft';
+import { bindPipes } from './pipes.js';
 
 let opened = false,
   focusFilter = '';
-export function bindCatalog() {
-  const metals = document.querySelectorAll('[data-metal-picker] button');
+function bindMetals(params) {
+  const metals = [...document.querySelectorAll('[data-metal-picker] button')];
+  const panel = (button) => button.getAttribute('aria-controls');
+  function select(button) {
+    for (const option of metals) {
+      const selected = option === button;
+      option.setAttribute('aria-pressed', String(selected));
+      document.getElementById(panel(option)).hidden = !selected;
+    }
+  }
+  const initial = params.get('metal') || history.state?.metal;
+  const active = metals.find((option) => panel(option) === `assortment-${initial}`);
+  if (active) select(active);
   for (const button of metals) {
     button.onclick = () => {
       if (button.getAttribute('aria-pressed') === 'true') return;
-      for (const option of metals) {
-        const selected = option === button;
-        option.setAttribute('aria-pressed', String(selected));
-        document.getElementById(option.getAttribute('aria-controls')).hidden = !selected;
-      }
+      select(button);
+      // A manual choice belongs to this history entry, not the next explicit link.
+      const url = new URL(location.href);
+      url.searchParams.delete('metal');
+      const metal = panel(button).slice('assortment-'.length);
+      history.replaceState({ ...history.state, metal }, '', url);
     };
   }
+}
 
+export function bindCatalog(signal, resume) {
   const params = new URLSearchParams(location.search);
+  if (document.querySelector('[data-metal-picker]')) bindMetals(params);
+  const pipes = document.querySelector('[data-pipe-view]');
+  if (pipes) {
+    opened = false;
+    focusFilter = '';
+    bindPipes(pipes, signal, resume);
+    return;
+  }
   const section = document.querySelector('[data-current-section]');
   const type = types.find(
     (t) => t.id === params.get('type') && t.section.id === section?.dataset.currentSection,

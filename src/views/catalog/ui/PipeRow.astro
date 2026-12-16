@@ -1,0 +1,76 @@
+---
+import { decimal, dimension, photo, type Product } from '@/entities/catalog';
+import { units } from '@/entities/draft';
+import { url } from '@/shared/lib/routes';
+import Quantity from '@/shared/ui/Quantity.astro';
+
+interface Props { product: Product }
+const { product: p } = Astro.props;
+const name = `${p.title} ${dimension(p)} мм`;
+const price = p.price != null && p.priceUnit ? `${p.price.toLocaleString('ru-RU')} ₽/${p.priceUnit}` : 'По запросу';
+const characteristics = [
+  p.widthMm != null
+    ? ['Сечение', `${p.widthMm} × ${p.heightMm} мм`]
+    : p.nominalMm != null
+      ? ['Условный проход', `Ду ${p.nominalMm}`]
+      : ['Наружный диаметр', `${p.diameterMm} мм`],
+  ['Толщина стенки', `${decimal(p.wallMm)} мм`],
+  ['Марка стали', p.grade],
+  ['Стандарт', p.standard],
+];
+---
+
+<article
+  id={p.id}
+  data-row={p.id}
+  aria-labelledby={`name-${p.id}`}
+  class:list={[
+    'grid min-w-0 items-center gap-y-3 border border-line px-[23px] wrap-anywhere target:bg-mist compact:px-4 mobile:gap-y-4',
+    'pipe-list:min-h-36 pipe-list:grid-cols-[minmax(0,1fr)_452px] pipe-list:gap-x-4 pipe-list:border-b-0 pipe-list:pt-[15px] pipe-list:pb-5',
+    'pipe-photo:min-h-56 pipe-photo:grid-cols-[224px_minmax(0,1fr)_321px] pipe-photo:gap-x-9 pipe-photo:py-[27px] pipe-photo:pr-[31px]',
+    'pipe-photo:compact:grid-cols-[180px_minmax(0,1fr)_240px] pipe-photo:compact:gap-x-5 pipe-photo:compact:pr-4',
+    'pipe-photo:tablet:grid-cols-[minmax(0,1fr)_2fr] pipe-photo:tablet:py-5 pipe-list:tablet:grid-cols-1 pipe-photo:mobile:grid-cols-1',
+  ]}
+>
+  <img class="mx-auto h-auto max-h-[136px] object-contain pipe-list:hidden" src={photo(p)} width="224" height="136" loading="lazy" alt="" />
+  <div class="min-w-0 pipe-list:contents">
+    <h3 class="font-sans text-base/6 font-bold tracking-normal text-pretty text-link" id={`name-${p.id}`}>
+      {name}<span class="pipe-photo:hidden"> · {p.grade} · {p.standard}</span>
+    </h3>
+    <dl class:list={[
+      'grid gap-y-2 text-base/6',
+      'pipe-list:col-span-full pipe-list:row-start-2 pipe-list:grid-cols-[224fr_224fr_268fr_452fr] pipe-list:compact:grid-cols-4 pipe-list:mobile:grid-cols-2 pipe-list:mobile:gap-y-3',
+      'pipe-photo:mt-5 pipe-photo:mobile:mt-4',
+    ]}>
+      {characteristics.map(([label, value]) => (
+        <div class="min-w-0 pipe-list:pr-3 pipe-photo:grid pipe-photo:grid-cols-[min(218px,54%)_1fr]">
+          <dt class="pr-2 font-normal text-muted pipe-list:mb-1 pipe-list:text-sm pipe-photo:compact:text-sm/6">{label}</dt>
+          <dd class="font-bold">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+  <div class:list={[
+    'grid min-w-0 items-center gap-3 border-line',
+    'pipe-list:desktop:col-start-2 pipe-list:desktop:row-start-1 pipe-list:desktop:min-h-12 pipe-list:desktop:grid-cols-[1fr_144px_136px]',
+    'pipe-photo:desktop:min-h-[168px] pipe-photo:desktop:border-l pipe-photo:desktop:pl-8 pipe-photo:compact:desktop:pl-5',
+    'tablet:col-span-full tablet:grid-cols-[1fr_30%_30%] tablet:border-t tablet:pt-4 mobile:grid-cols-2 mobile:gap-x-2 max-[370px]:grid-cols-1',
+  ]}>
+    <div class="pipe-list:desktop:relative pipe-list:desktop:top-1 mobile:col-span-full">
+      <strong class="block text-lg/6 pipe-photo:desktop:text-[22px]/[30px]">{price}</strong>
+      <span class="mt-1 block text-[13px]/[18px] font-normal text-muted pipe-photo:desktop:text-sm">Наличие уточним</span>
+    </div>
+    <div class="min-w-0 self-start pipe-list:desktop:mt-0.5 pipe-photo:desktop:[&_input]:pl-4 pipe-photo:desktop:[&_input]:text-left [&_select]:font-bold desktop:[&_select]:pl-4 [&_[data-quantity]>div]:max-w-[77px] [&_[data-quantity]:has(:invalid)]:border-red-700">
+      <Quantity title={`${name}, ${p.grade}, ${p.standard}`} units={units} errorId={`volume-error-${p.id}`} />
+      <p data-volume-error id={`volume-error-${p.id}`} class="error" role="alert"></p>
+    </div>
+    <button
+      type="button"
+      data-add={p.id}
+      class="btn primary min-h-11 self-start border-link bg-link px-2 text-sm/5 pipe-list:desktop:mt-0.5 data-[added=true]:border-line data-[added=true]:bg-mist data-[added=true]:text-primary data-[added=true]:hover:bg-row-pressed"
+    >
+      <img src={url('icons/cart.svg')} width="24" height="24" class="brightness-0 invert" alt="" />
+      <span>В заявку</span>
+    </button>
+  </div>
+</article>

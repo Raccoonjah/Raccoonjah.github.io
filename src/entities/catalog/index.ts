@@ -6,17 +6,25 @@ export { matchProducts, matchesText, normalize, pipeShape } from './model/search
 export const directions = tree;
 export type Direction = (typeof tree)[number];
 export type Section = Direction['sections'][number];
-export type Product = (typeof records)[number];
+export type Product = (typeof records)[number] & {
+  nominalMm?: number;
+  price?: number | null;
+  priceUnit?: string;
+};
 export const sections = tree.flatMap((d) => d.sections);
 export const types = sections.flatMap((s) =>
   s.groups.flatMap((g) => g.types.map((t) => ({ ...t, section: s }))),
 );
 export const products = records;
+export const pipeTypes = types.filter((t) => t.section.id === 'black-pipes');
+export const pipeProducts = products.filter((p) => pipeTypes.some((t) => t.id === p.typeId));
+export const productCount = (n: number) => plural(n, 'товар', 'товара', 'товаров');
 export const isProfile = (p: Product) => p.widthMm != null;
 export const directionId = (id: string) =>
   id === 'colour' ? 'nonferrous' : id === 'inox' ? 'stainless' : id;
-export const directionPath = (id: string) => `${catalog}${directionId(id)}/`;
-export const sectionPath = (s: Section) => `${directionPath(s.parentId)}${s.slug}/`;
+export const directionPath = (id: string) =>
+  id === 'black' ? `${catalog}?metal=black` : `${catalog}${directionId(id)}/`;
+export const sectionPath = (s: Section) => `${catalog}${directionId(s.parentId)}/${s.slug}/`;
 export const sectionIcon = (s: Section) => url(`icons/${s.parentId === 'black' ? s.slug : s.id}.svg`);
 export const countTypes = (s: Section) => s.groups.reduce((n, g) => n + g.types.length, 0);
 export const directionCount = (d: Direction) => d.sections.reduce((n, s) => n + countTypes(s), 0);
@@ -43,9 +51,15 @@ export function typePath(s: Section, id: string) {
   return `${sectionPath(s)}?type=${id}#need`;
 }
 export const decimal = (n: number | string) => String(n).replace('.', ',');
-export const cross = (p: Product) => (p.widthMm ? `${p.widthMm}x${p.heightMm}` : String(p.diameterMm));
-export const dimension = (p: Product) =>
-  `${p.widthMm ? cross(p).replace('x', ' × ') : 'Ø' + p.diameterMm} × ${decimal(p.wallMm)}`;
+export const cross = (p: Product) => {
+  if (p.widthMm) return `${p.widthMm}x${p.heightMm}`;
+  return p.nominalMm != null ? `du${p.nominalMm}` : String(p.diameterMm);
+};
+export const sizeLabel = (size: string) => {
+  if (size.startsWith('du')) return 'Ду ' + size.slice(2);
+  return size.includes('x') ? size.replace('x', ' × ') : 'Ø' + size;
+};
+export const dimension = (p: Product) => `${sizeLabel(cross(p))} × ${decimal(p.wallMm)}`;
 export const details = (p: Product) => `${dimension(p)} мм   ·   ${p.grade}   ·   ${p.standard}`;
 export const photo = (p: Product) => url(`catalog/${p.image}`);
 export const coating = (p: Product) => p.typeId === 'black-pipes-08' ? 'zinc' : 'steel';

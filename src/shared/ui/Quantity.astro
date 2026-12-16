@@ -1,6 +1,6 @@
 ---
 import Glyph from './Glyph.astro';
-const { title = 'позиции' } = Astro.props;
+const { title = 'позиции', errorId, units = ['м', 'т', 'кг', 'шт'] } = Astro.props;
 ---
 
 <div
@@ -16,6 +16,7 @@ const { title = 'позиции' } = Astro.props;
     data-volume
     placeholder="Объём"
     aria-label={`Количество для ${title}`}
+    aria-describedby={errorId}
   />
   <div class="relative h-full w-[44%] min-w-[49px] border-l border-line">
     <select
@@ -23,7 +24,7 @@ const { title = 'позиции' } = Astro.props;
       data-unit
       aria-label={`Единица для ${title}`}
     >
-      {['м', 'т', 'кг', 'шт'].map((u) => (
+      {units.map((u) => (
         <option value={u}>{u}</option>
       ))}
     </select>

@@ -5,6 +5,6 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   site: 'https://raccoonjah.github.io',
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: (page) => !/\/catalog\/black\/?$/.test(new URL(page).pathname) })],
   vite: { plugins: [tailwindcss()] },
 });

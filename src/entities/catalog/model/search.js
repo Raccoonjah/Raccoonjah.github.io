@@ -24,19 +24,20 @@ export function matchesText(text, query) {
 
 // Shape belongs to the individual cross-section, not the type or the coating.
 export function pipeShape(row) {
-  if (row.diameterMm != null) return 'Круглые трубы';
+  if (row.diameterMm != null || row.nominalMm != null) return 'Круглые трубы';
   if (row.widthMm == null || row.heightMm == null) return '';
   return row.widthMm === row.heightMm ? 'Квадратные трубы' : 'Прямоугольные трубы';
 }
 
-export function matchProducts(rows, query) {
+export function matchProducts(rows, query, { standardNumber = false } = {}) {
   const tokens = terms(query);
   if (!tokens.length) return [];
   return rows.filter((row) => {
-    const dim = [row.widthMm ?? row.diameterMm, row.heightMm, row.wallMm].filter((n) => n != null);
+    const dim = [row.widthMm ?? row.nominalMm ?? row.diameterMm, row.heightMm, row.wallMm].filter((n) => n != null);
     const words = terms([
       row.title, row.grade, row.standard, row.material, row.surface, row.lengthMm,
-      pipeShape(row), 'сечение',
+      pipeShape(row), 'сечение', row.nominalMm != null && 'Ду',
+      standardNumber && row.standard?.match(/\d+(?=-)/)?.[0],
     ].filter(Boolean).join(' '));
     return tokens.every((token) => {
       if (/^\d+(?:\.\d+)?(?:x\d+(?:\.\d+)?)+$/.test(token)) {
