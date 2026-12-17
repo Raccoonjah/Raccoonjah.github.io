@@ -15,22 +15,27 @@ function bindReturn(rows, input, signal, resume) {
   history.replaceState({ ...history.state, resultsVisit: true }, '');
   if (saved) {
     input.value = saved.text ?? input.value;
-    for (const [id, { quantity, unit }] of saved.edits) {
+    for (const [id, { quantity, unit, original }] of saved.edits) {
       const row = rows.get(id);
-      if (!row || lines.has(id)) continue;
+      const line = lines.get(id);
+      if (!row || line?.quantity !== original?.quantity || line?.unit !== original?.unit) continue;
+      if (line) row.dataset.pendingEdit = 'true';
       row.querySelector('[data-volume]').value = quantity;
       row.querySelector('[data-unit]').value = unit;
     }
   }
-  document.addEventListener('astro:before-preparation', () => {
+  document.addEventListener('astro:before-preparation', ({ from }) => {
     const edits = new Map();
     for (const [id, row] of rows) {
-      if (lines.has(id)) continue;
+      const original = lines.get(id);
       const quantity = row.querySelector('[data-volume]').value;
       const unit = row.querySelector('[data-unit]');
-      if (quantity || unit.selectedIndex) edits.set(id, { quantity, unit: unit.value });
+      if (original ? original.quantity !== quantity || original.unit !== unit.value : quantity || unit.selectedIndex) {
+        edits.set(id, { quantity, unit: unit.value, original });
+      }
     }
-    previous = { text: input.value, query: new URLSearchParams(location.search).get('q'), edits, y: window.scrollY };
+    const search = from.pathname === location.pathname ? location.search : from.search;
+    previous = { text: input.value, search, edits, y: window.scrollY };
     visits.set(index, previous);
     // Numeric edits survive a reload on the *next* page, too. Never put form
     // data, files or unsubmitted text into the history entry.
@@ -123,7 +128,9 @@ export function bindResults(table, signal, resume) {
   const range = ranges.find(r => r.id === section.id);
   const types = section.groups.flatMap(g => g.types);
   const fixed = table.dataset.fixedType;
-  const params = new URLSearchParams(location.search);
+  // A return from the request can also have an applied query or retired
+  // constraints. Those live only in this document, not session storage.
+  const params = new URLSearchParams(resume && previous ? previous.search : location.search);
   const search = $('#pipe-query');
   const sort = $('#pipe-sort');
   const limit = $('#pipe-limit');
@@ -135,7 +142,6 @@ export function bindResults(table, signal, resume) {
   let query = params.get('q')?.trim() ?? '';
   search.value = query;
   const saved = bindReturn(rows, search, signal, resume);
-  if (resume && saved?.query) query = saved.query;
   const notice = $('#filter-notice');
   let page = Number(params.get('page')) || 1;
   const prompt = search.placeholder;
@@ -177,7 +183,8 @@ export function bindResults(table, signal, resume) {
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.className = 'text-action min-h-10 text-left wrap-anywhere';
-      remove.textContent = `Снять: ${label}`;
+      if (!noResults) remove.dataset.condition = key;
+      remove.textContent = `Снять условие «${label}»`;
       remove.onclick = () => {
         delete selected[key];
         refresh();

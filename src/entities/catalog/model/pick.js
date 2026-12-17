@@ -9,7 +9,8 @@ const measurement = /^(?:[Ø⌀МM]|DN|Ду)?\s*\d+(?:[.,]\d+)?(?:\s*[xх×]\s*\
 
 export function conditionText(range, typeId, key, value) {
   const label = fieldLabel(key, range, typeId).split(', ')[0];
-  return `${label}: ${fieldValue(key, value, typeId)}`;
+  const text = fieldValue(key, value, typeId);
+  return text.startsWith(label + ' ') ? text : `${label}: ${text}`;
 }
 
 // The request is not a SKU. Store only catalogue values and dimensions in its

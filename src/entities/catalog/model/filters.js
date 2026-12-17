@@ -94,17 +94,26 @@ export function kindOptions(range, types, selected, query) {
   }));
 }
 
-// Map only dimensions with the same meaning. An identical number does not
-// turn a diameter into a side, a nominal bore or a strip thickness.
+// The component fields of a general size are defined by the SKU, never by
+// splitting the printed numbers. Do not infer a missing thickness or outlet.
+function sizeKeys(attrs) {
+  if (!attrs.size) return [];
+  if (attrs.flangeA) return ['flangeA', 'flangeB', 'thickness'];
+  if (attrs.flange) return ['height', 'flange', 'thickness'];
+  if (attrs.thickness) return ['thickness', 'width'];
+  if (attrs.largeEnd) return ['largeEnd', 'smallEnd'];
+  if (attrs.largeDn) return ['largeDn', 'smallDn'];
+  if (attrs.main) return ['main', 'branch'];
+  if (attrs.inlet) return ['inlet', 'outlet'];
+  const key = ['dn', 'diameter', 'side', 'keySize', 'barrier', 'compatibleBarrier', 'cross'].find(k => attrs[k] != null);
+  return key ? [key] : [];
+}
+
 function transferKey(key, selected, attrs, sectionId) {
   if (selected[key] !== undefined) return key;
-  const sizes = sectionId === 'black-sections'
-    ? ['diameter', 'side', 'keySize', 'cross', 'barrier', 'compatibleBarrier'] : ['dn', 'diameter'];
-  if (sizes.includes(key) && selected.size && selected.size === attrs.size) return 'size';
-  if (key === 'size') return sizes.find(k => attrs[k] != null && selected[k] === String(attrs[k]));
   if (sectionId === 'black-fittings') {
-    if (key === 'grade' && selected.material === attrs.grade) return 'material';
-    if (key === 'material' && selected.grade === attrs.material) return 'grade';
+    if (key === 'grade' && selected.material && selected.material === attrs.grade) return 'material';
+    if (key === 'material' && selected.grade && selected.grade === attrs.material) return 'grade';
   }
 }
 
@@ -119,16 +128,26 @@ function bestFit(range, typeId, selected, rows) {
   let best = { score: -1, priority: 0, values: {}, kept: [] };
   for (const p of rows) {
     const values = {}, kept = [];
+    const parts = sizeKeys(p.attrs);
+    const unpack = selected.size && selected.size === p.attrs.size &&
+      parts.every(k => keys.includes(k) && p.attrs[k] != null);
     let priority = 0;
     for (const key of keys) {
       priority *= 2;
-      const from = transferKey(key, selected, p.attrs, range.id);
-      if (!from || kept.includes(from)) continue;
+      if (key === 'size' && !selected.size && parts.length &&
+          parts.every(k => p.attrs[k] != null && selected[k] === String(p.attrs[k]))) {
+        values.size = p.attrs.size;
+        kept.push(...parts);
+        priority++;
+        continue;
+      }
+      const from = unpack && parts.includes(key) ? 'size' : transferKey(key, selected, p.attrs, range.id);
+      if (!from || (key === 'size' && kept.includes('size'))) continue;
       const options = valuesOf(p, key);
       const value = from === key ? selected[from] : options[0];
       if (!options.includes(value)) continue;
       values[key] = value;
-      kept.push(from);
+      if (!kept.includes(from)) kept.push(from);
       priority++;
     }
     if (kept.length > best.score || (kept.length === best.score && priority > best.priority)) {

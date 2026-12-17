@@ -81,6 +81,26 @@ test('Смена вида сохраняет максимум совместим
   assert.deepEqual(change(hardware, 3, { thread: '12', length: '60', kit: 'С гайкой' }).selected, { thread: '12' });
 });
 
+test('Составной размер раскладывается по полям вида и собирается обратно только при полном совпадении', () => {
+  const strip = { thickness: '3', width: '20' };
+  const ends = { largeEnd: '38 × 2', smallEnd: '25 × 1,6' };
+  for (const [range, n, size, expected] of [
+    [sections, 15, '3 × 20 мм', strip], [fittings, 2, '38 × 2 → 25 × 1,6 мм', ends],
+    [sections, 6, '60 × 32 × 2,5 мм', { height: '60', flange: '32', thickness: '2.5' }],
+  ]) {
+    const selection = change(range, n, { size });
+    assert.deepEqual(selection.selected, expected);
+    assert.deepEqual(selection.removed, []);
+    assert.deepEqual(change(range, 0, expected).selected, { size });
+    assert.deepEqual(change(range, 0, expected).removed, []);
+  }
+  assert.deepEqual(change(sections, 0, { thickness: '3' }).selected, {});
+  assert.deepEqual(enabled(select(sections, 15, strip), 'width'), ['20', '40']);
+  const angle = change(sections, 3, { size: '25 × 25 мм' }).selected;
+  assert.deepEqual(ids(select(sections, 3, angle)), ['S03']);
+  assert.deepEqual(ids(select(sections, 0, { grade: 'Сталь 20' })), ['S21', 'S50', 'S51', 'S57', 'S61', 'S62']);
+});
+
 test('Ветка меняется и при выбранном размере, старые дочерние поля снимаются', () => {
   const card = { supply: 'Карта', cell: '50 × 50', panel: '2 × 3' };
   assert.ok(enabled(select(mesh, 3, card), 'supply').includes('Рулон'));

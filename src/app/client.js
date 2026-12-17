@@ -27,7 +27,10 @@ document.addEventListener('astro:before-preparation', ({ from, to }) => {
     // During Back, location already points at the destination, not the selected tab.
     if (source.pathname === catalog && currentMetal) href.searchParams.set('metal', currentMetal);
     const fields = ['type', 'size', 'wall', 'grade', 'coating', 'standard', 'view', 'sort', 'limit', 'page'];
-    for (const field of document.querySelectorAll('[data-filter]')) fields.push(field.dataset.filter);
+    // When a structural branch has only one known value, a previously
+    // selected condition remains removable even without a select control.
+    for (const field of document.querySelectorAll('[data-filter], [data-condition]'))
+      fields.push(field.dataset.filter ?? field.dataset.condition);
     for (const name of fields) {
       const value = source.searchParams.get(name);
       if (value) href.searchParams.set(name, value);

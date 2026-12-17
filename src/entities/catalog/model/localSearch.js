@@ -35,7 +35,7 @@ function searchTerms(p) {
     // notes listing possible grades as confirmed grades on this product.
     const attrs = Object.entries(p.attrs).filter(([key]) => key !== 'note').flatMap(([, value]) => value);
     const specs = [p.attrs.standard].flat().filter(Boolean);
-    const grade = /^\d+$/.test(p.attrs.grade) ? `ст${p.attrs.grade}` : '';
+    const grade = /^\d+$/.test(p.attrs.grade) ? `ст${p.attrs.grade}` : p.attrs.grade?.match(/^Сталь (\d+)$/)?.[1];
     const tokens = [p.name, p.typeTitle, p.aliases, grade, ...attrs,
       ...specs.map(s => s.match(/\d+(?=-)/)?.[0])].filter(Boolean).flatMap(words);
     index.set(p, [...new Set(tokens)]);

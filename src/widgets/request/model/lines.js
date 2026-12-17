@@ -49,8 +49,11 @@ export function bindQuantity(row, id) {
     const product = inventory.find(p => p.id === id);
     if (product) unit.replaceChildren(...requestUnits(product.unit, product.sectionId).map(u => new Option(u, u)));
   }
-  input.value = line?.quantity ?? (inlineError ? input.value : '');
-  unit.value = line?.unit ?? (inlineError ? unit.value : 'м');
+  if (!row.hasAttribute('data-pending-edit')) {
+    input.value = line?.quantity ?? (inlineError ? input.value : '');
+    unit.value = line?.unit ?? (inlineError ? unit.value : 'м');
+  }
+  row.removeAttribute('data-pending-edit');
   const update = () => {
     const value = input.value.trim();
     const error = quantityError(value, unit.value);
