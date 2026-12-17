@@ -4,7 +4,7 @@ export const mesh = section('mesh', 'Все сетки', 'Вид сетки', 'c
   ['chain-link', 'cell wire coating roll'],
   ['coated-chain-link', 'cell pvc color roll'],
   ['masonry', 'cell wire supply panel roll'],
-  ['woven', 'cell wire coating standard'],
+  ['woven', 'cell wire coating'],
 ]);
 
 function net(id, kind, title, side, diameter, attrs, unit, price) {
@@ -12,7 +12,8 @@ function net(id, kind, title, side, diameter, attrs, unit, price) {
   const wire = kind === 2 ? { pvc: diameter } : { wire: diameter };
   const supply = attrs.panel ? 'Карта' : attrs.roll ? 'Рулон' : null;
   const pack = attrs.panel ?? attrs.roll;
-  const label = `${title} ${mm(...dims)}${attrs.panel ? ' · карта ' + size(...pack) + ' м' : ''}`;
+  const suffix = attrs.panel ? 'карта' : kind === 3 && attrs.roll ? 'рулон' : '';
+  const label = `${title} ${mm(...dims)}${suffix ? ` · ${suffix} ${size(...pack)} м` : ''}`;
   return {
     ...item(mesh, id, kind, label, unit, {
       cell: size(side, side), ...wire, ...attrs, roll: attrs.roll && size(...attrs.roll),
@@ -33,4 +34,6 @@ export const meshProducts = [
   net('N07', 3, 'Сетка кладочная', 50, 3, { panel: [2, 3] }, 'шт'),
   net('N08', 3, 'Сетка кладочная в рулоне', 50, 1.6, { roll: [0.3, 50] }, 'м²'),
   net('N09', 4, 'Сетка тканая', 0.5, 0.25, { standard: 'ГОСТ 3826' }, 'м²'),
+  net('N10', 3, 'Сетка кладочная оцинкованная', 50, 1.6, { roll: [0.15, 25], coating: 'Цинк' }, 'м²'),
+  net('N11', 3, 'Сетка кладочная оцинкованная', 50, 1.6, { roll: [0.25, 25], coating: 'Цинк' }, 'м²'),
 ];

@@ -19,19 +19,22 @@ export const pipes = section('pipes', 'Все трубы', 'Вид трубы', 
   ['resistant', 'diameter wall resistance grade standard'],
 ], { jump: 'Ко всем трубам', limit: 10 });
 
-function pipe(id, kind, title, dims, grade, standard, price) {
+function pipe(id, kind, title, dims, grade, standard, price, extra = {}) {
   const [a, b] = dims;
   const profile = kind === 7 || kind === 8;
-  const nominal = kind === 5 || kind === 9;
-  const prefix = profile ? '' : nominal ? 'Ду ' : 'Ø';
-  const section = profile ? { cross: mm(a, b) } : nominal ? { nominal: a } : { diameter: a };
+  const pipeKind = kind === 5 ? extra.pipeKind ?? 'ВГП' : null;
+  const nominal = pipeKind === 'ВГП' || kind === 9 || kind === 6;
+  const prefix = profile || kind === 11 ? '' : kind === 6 ? 'DN ' : nominal ? 'Ду ' : 'Ø';
+  const section = profile ? { cross: mm(a, b), width: a, height: b } : kind === 6 ? { dn: a } :
+    kind === 11 ? { conditional: a } : nominal ? { nominal: a } : { diameter: a };
   const shape = profile ? (a === b ? 'Квадратные трубы' : 'Прямоугольные трубы') : 'Круглые трубы';
-  const product = item(pipes, id, kind, `${title} ${prefix}${mm(...dims)}`, 'м', {
-    ...section, wall: dims.at(-1), grade, standard, material: 'Сталь',
-    width: profile ? a : null, height: profile ? b : null, pipeKind: kind === 5 ? 'ВГП' : null,
+  const suffix = extra.lining ? ` · ${extra.lining}` : extra.strength ? ` · группа ${extra.strength}` : '';
+  const product = item(pipes, id, kind, `${title} ${prefix}${kind === 6 ? a : mm(...dims)}${suffix}`, 'м', {
+    ...section, wall: kind === 6 ? null : dims.at(-1), grade, standard, ...extra,
+    material: kind === 6 ? 'Чугун' : 'Сталь', pipeKind,
   }, dims, price, 'т');
   return { ...product, image: `${product.typeId}.png`, aliases: `${shape} сечение`,
-    legacySize: profile ? `${a}x${b}` : nominal ? `du${a}` : String(a) };
+    legacySize: profile ? `${a}x${b}` : nominal ? `du${a}` : kind === 11 ? null : String(a) };
 }
 
 // Retain the original IDs, including the differently standardized Ø57 product.
@@ -51,4 +54,49 @@ export const pipeInventory = [
   pipe('P09', 2, 'Труба горячекатаная толстостенная', [159, 20], '20', 'ГОСТ 8732-78'),
   pipe('P10', 5, 'Труба оцинкованная', [25, 3.2], 'Ст3сп', 'ГОСТ 3262-75'),
   b01, b02, b05,
+  ...additionalPipes(),
 ];
+
+// 06Б: each grade listed for a size is an explicit execution, not a product
+// of all possible sizes and grades. P03 already covers 57 × 3.5, Ст3сп, 10705.
+function additionalPipes() {
+  const welded = [
+    [20, 1.2, '08пс'], [22, 1.2, '08пс'], [28, 1.2, '08пс'], [30, 1.5, '08пс'],
+    [32, 1.5, '08пс'], [40, 1.5, 'Ст3сп'], [48, 4, '09Г2С'],
+    [57, 3, '09Г2С'], [57, 3, '10-20'], [57, 3, 'Ст3сп'],
+    [57, 3.5, '09Г2С'], [57, 3.5, '10-20'], [57, 3.5, '10-20', '10704-91'],
+    [57, 4, '09Г2С'], [57, 4, '10-20'], [57, 4, 'Ст3сп'], [57, 4.5, '10-20'],
+    [57, 5, '09Г2С'], [57, 5, '10-20'],
+  ];
+  const round = (kind, title, rows) => rows.map(([id, d, wall, grade, standard, extra]) =>
+    pipe(id, kind, title, [d, wall], grade, standard, undefined, extra));
+  const zinc = { pipeKind: 'Электросварные' };
+  const resistance = ['Хладостойкая', 'Коррозионностойкая'];
+  return [
+    ...welded.map(([d, wall, grade, spec = '10705-80'], i) =>
+      pipe(`E${i + 1}`, 4, 'Труба электросварная', [d, wall], grade, `ГОСТ ${spec}`)),
+    ...round(1, 'Труба горячекатаная стальная', [['P11', 38, 3, '20'], ['P12', 38, 5, '20'], ['P13', 38, 5, '09Г2С']]),
+    ...round(2, 'Труба горячекатаная толстостенная', [
+      ['P14', 28, 5, '09Г2С'], ['P15', 28, 6, '12Х1МФ'], ['P16', 38, 6, '20'], ['P17', 38, 6, '09Г2С'],
+    ]),
+    ...round(3, 'Труба холоднодеформированная', [['P18', 8, 0.8, '10'], ['P19', 8, 1, '20'], ['P20', 10, 1, '20']]),
+    ...round(5, 'Труба оцинкованная', [
+      ['P21', 15, 2.5, 'Ст2пс'], ['P22', 57, 3.5, null, 'ГОСТ 10704-91', zinc],
+      ['P23', 76, 3.5, 'Ст3', ['ГОСТ 10704-91', 'ГОСТ 10705-80'], zinc],
+    ]),
+    ...[[100, 'С ЦПП'], [100, 'Без ЦПП'], [125, 'С ЦПП']].map(([dn, lining], i) =>
+      pipe(`P${24+i}`, 6, 'Труба чугунная ВЧШГ', [dn], null, null, null, { lining, metres: 6 })),
+    ...[[20, 20, 1.5], [20, 20, 2], [40, 20, 1.5]].map((dims, i) =>
+      pipe(`P${27+i}`, 8, 'Труба профильная оцинкованная', dims, null, null, null, { note: '3СП/ПС, 10-20' })),
+    ...round(9, 'Труба водогазопроводная (ВГП)', [['P30', 15, 2.5, '10'], ['P31', 15, 2.5, '20'], ['P32', 15, 3.2, '10']]),
+    ...round(10, 'Труба котельная', [
+      ['P33', 14, 3, '12Х1МФ'], ['P34', 16, 2, '12Х1МФ'],
+      ['P35', 16, 2.5, '20', 'ТУ 14-3Р-55-2001'], ['P36', 16, 2.5, '12Х1МФ', 'ТУ 14-3Р-55-2001'],
+    ]),
+    ...['К', 'Л'].map((strength, i) => pipe(`P${37+i}`, 11, 'Труба НКТ', [73, 5.5], null, 'ГОСТ 633-80', null, { strength })),
+    ...round(12, 'Труба газлифтная', [['P39', 57, 4, '09Г2С', 'ТУ 14-3Р-1128-2007'], ['P40', 57, 4, '09Г2С', 'ТУ 14-159-1128']]),
+    ...round(13, 'Труба хладостойкая и коррозионностойкая', [
+      ['P41', 57, 6, '13ХФА', 'ТУ 14-3Р-124', { resistance }], ['P42', 57, 6, '20С', 'ТУ 14-161-148', { resistance }],
+    ]),
+  ];
+}

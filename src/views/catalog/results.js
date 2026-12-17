@@ -1,5 +1,6 @@
 import {
-  assortment, compatible, dependentFields, facets, fits, ranges, searchInventory, sections, productCount, plural, decimal, sizeLabel,
+  selection, kindOptions, switchSelection, readConditions, dependentFields, ranges, sections, productCount, plural,
+  conditionText, fieldLabel, pickRequest,
 } from '@/entities/catalog';
 import { lines, memory } from '@/entities/draft';
 import { syncDraftControls } from '@/widgets/request/client';
@@ -66,7 +67,7 @@ function renderPages(nav, result, go) {
   nav.querySelector('#pipe-numbers').replaceChildren(...buttons);
 }
 
-function renderFilters(table, fields, values, candidates, typeId) {
+function renderFilters(table, fields, values) {
   const grid = table.querySelector('#filters');
   const template = table.querySelector('#filter-template').content.firstElementChild;
   grid.style.setProperty('--fields', String(Math.max(1, fields.length - 1)));
@@ -81,21 +82,26 @@ function renderFilters(table, fields, values, candidates, typeId) {
     select.dataset.filter = key;
     select.setAttribute('aria-label', label);
     select.replaceChildren(new Option(key === 'type' ? 'Все виды' : `Все значения: ${label}`, ''));
-    const conditions = { ...values };
-    for (const name of dependentFields(typeId, key)) delete conditions[name];
+    const groups = new Map();
     for (const option of options) {
-      const child = new Option(option.label, option.value);
-      child.disabled = key !== 'type' && option.value !== value && !candidates.some(p =>
-        fits(p, { ...conditions, [key]: option.value }));
-      select.add(child);
+      const kind = key === 'type';
+      const child = new Option(kind ? `${option.label} · ${option.count}` : option.label, option.value);
+      child.disabled = !!option.disabled;
+      const group = kind && !option.count && (option.empty ? 'Нет номенклатуры — запросить размер' : 'Другие виды — со сбросом несовместимых условий');
+      if (!group) select.add(child);
+      else {
+        if (!groups.has(group)) groups.set(group, Object.assign(document.createElement('optgroup'), { label: group }));
+        groups.get(group).append(child);
+      }
     }
+    select.append(...groups.values());
     select.value = value;
-    if (value && !select.value) select.add(new Option('Нет такого параметра', value, true, true));
-    wrapper.dataset.active = String(!!value);
+    if (value && !select.value) select.selectedIndex = 0;
+    wrapper.dataset.active = String(!!select.value);
     const caption = wrapper.querySelector('[data-caption]');
-    caption.hidden = !value;
+    caption.hidden = !select.value;
     caption.textContent = label.split(', ')[0];
-    wrapper.querySelector('[data-filter-label]').textContent = value ? select.selectedOptions[0].textContent : label;
+    wrapper.querySelector('[data-filter-label]').textContent = options.find(o => o.value === select.value)?.label ?? label;
     if (grid.children[i] !== wrapper) grid.insertBefore(wrapper, grid.children[i] ?? null);
   });
 }
@@ -118,7 +124,6 @@ export function bindResults(table, signal, resume) {
   const types = section.groups.flatMap(g => g.types);
   const fixed = table.dataset.fixedType;
   const params = new URLSearchParams(location.search);
-  if (range.id === 'black-pipes' && params.has('size')) params.set('legacySize', params.get('size'));
   const search = $('#pipe-query');
   const sort = $('#pipe-sort');
   const limit = $('#pipe-limit');
@@ -126,16 +131,12 @@ export function bindResults(table, signal, resume) {
   const list = $('[data-pipe-results]');
   const rows = new Map([...list.children].map((row) => [row.id, row]));
   rows.forEach(bindDetails);
-  let typeId = fixed || types.find(t => t.id === params.get('type'))?.id || '';
+  let { typeId, selected } = readConditions(range, fixed, params);
   let query = params.get('q')?.trim() ?? '';
   search.value = query;
   const saved = bindReturn(rows, search, signal, resume);
   if (resume && saved?.query) query = saved.query;
-  let selected = {};
-  for (const { key } of facets(range, typeId, Object.fromEntries(params), true)) {
-    const value = params.get(key);
-    if (value) selected[key] = value.replace(/^(\d+),(\d+)$/, '$1.$2');
-  }
+  const notice = $('#filter-notice');
   let page = Number(params.get('page')) || 1;
   const prompt = search.placeholder;
   const narrow = matchMedia('(width <= 440px)');
@@ -150,7 +151,7 @@ export function bindResults(table, signal, resume) {
   function updateAddress() {
     const url = new URL(location.pathname, location.href);
     if (!fixed && typeId) url.searchParams.set('type', typeId);
-    for (const [key, value] of Object.entries(selected)) url.searchParams.set(key === 'legacySize' ? 'size' : key, value);
+    for (const [key, value] of Object.entries(selected)) url.searchParams.set(key === 'legacySize' ? 'size' : key === 'unknownKind' ? 'type' : key, value);
     if (query) url.searchParams.set('q', query);
     if (table.dataset.pipeView === 'photo') url.searchParams.set('view', 'photo');
     if (Number(limit.value) !== range.limit) url.searchParams.set('limit', limit.value);
@@ -163,18 +164,52 @@ export function bindResults(table, signal, resume) {
     $('#pipes-title').focus({ preventScroll: true });
     table.scrollIntoView({ behavior: 'instant' });
   }
-  function refresh(requested = 1, initial = false) {
-    const all = assortment(range.id, typeId);
-    const candidates = searchInventory(all, query);
-    const fields = facets(range, typeId, selected, true);
-    if (!fixed) fields.unshift({
-      key: 'type', label: range.typeLabel, options: types.map(t => ({ value: t.id, label: t.title })),
-    });
-    renderFilters(table, fields, { ...selected, type: typeId }, candidates, typeId);
+  function showConditions(fields, noResults) {
+    const extra = $('#extra-conditions');
+    extra.replaceChildren();
+    const descriptions = [];
+    for (const [key, value] of Object.entries(selected)) {
+      const label = conditionText(range, typeId, key, value);
+      descriptions.push(label);
+      if (fields.some(f => f.key === key && f.options.some(o => o.value === value))) continue;
+      // A bookmark can carry a retired value or a field no longer offered.
+      // Keep it visible and removable, never silently broaden the selection.
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'text-action min-h-10 text-left wrap-anywhere';
+      remove.textContent = `Снять: ${label}`;
+      remove.onclick = () => {
+        delete selected[key];
+        refresh();
+        $('#pipes-title').focus({ preventScroll: true });
+      };
+      extra.append(remove);
+    }
+    if (!noResults && !descriptions.length && !query) {
+      $('#pipe-help').hidden = true;
+      return;
+    }
+    const pick = pickRequest(range, typeId, selected, query);
+    $('#pipe-help').hidden = noResults || !pick.onlySize;
+    if (!noResults && !pick.onlySize) return;
+    const button = noResults ? $('#ask') : $('#fit');
+    const known = [...descriptions, query && `Поиск: ${query}`].filter(Boolean).join(' · ');
+    if (noResults) $('#missing-conditions').textContent = [types.find(t => t.id === typeId)?.title, known].filter(Boolean).join(' · ');
+    else $('#fit-help').textContent = `Подобрать исполнение по размеру? ${known}`;
+    const previousId = pick.note && [...memory.sizes].find(([id, text]) => id.startsWith(pick.id + ':') && text === pick.note)?.[0];
+    button.dataset.add = pick.note ? previousId || `${pick.id}:${crypto.randomUUID()}` : pick.id;
+    button.dataset.pickNote = pick.note;
+    button.dataset.defaultUnit = ({ pipes: 'м', mesh: 'м²', hardware: 'кг', 'tool-steel': 'кг', sections: 'т' })[section.slug] ?? 'шт';
+  }
+  function refresh(requested = 1, initial = false, dropped = []) {
+    const { scope: all, fields, matches } = selection(range, typeId, selected, query);
+    if (!fixed) fields.unshift({ key: 'type', label: range.typeLabel, options: kindOptions(range, types, selected, query) });
+    renderFilters(table, fields, { ...selected, type: typeId });
+    notice.textContent = dropped.length ? `Сняты несовместимые условия: ${dropped.join(', ')}.` : '';
     $('[data-sort-label]').textContent = sort.selectedOptions[0].textContent;
-    const matches = candidates.filter(p => fits(p, selected));
-    if (initial) {
-      const target = matches.findIndex(p => p.id === location.hash.slice(1));
+    if (initial && rows.has(location.hash.slice(1))) {
+      const ordered = resultPage(matches, sort.value, 1, matches.length || 1).rows;
+      const target = ordered.findIndex(p => p.id === location.hash.slice(1));
       if (target >= 0) requested = 1 + Math.floor(target / Number(limit.value));
     }
     const result = resultPage(matches, sort.value, requested, Number(limit.value));
@@ -202,18 +237,7 @@ export function bindResults(table, signal, resume) {
       };
     }
     $('#no-results').hidden = !!result.total || !need.hidden;
-    if (range.id === 'black-pipes') {
-      const { legacySize, nominal, diameter, width, height, wall } = selected;
-      const size = legacySize || (width && height && `${width}x${height}`) || (nominal && `du${nominal}`) || diameter || '';
-      const help = $('#pipe-help');
-      help.hidden = !need.hidden || (!size && !wall && !!result.total) || fields.some(f => selected[f.key] && !f.options.some(o => o.value === selected[f.key]));
-      if (!help.hidden) {
-        const measure = size ? sizeLabel(size) + (wall ? ' × ' + decimal(wall) : '') : wall ? 'стенка ' + decimal(wall) : '';
-        $('#fit').dataset.add = `fit:pipes:${size}:${wall ?? ''}`;
-        $('#fit').dataset.original = measure ? 'Добавить размер в заявку' : 'Попросить подобрать';
-        $('#fit-help').textContent = measure ? `Нужен только размер ${measure} мм? Менеджер поможет выбрать марку и покрытие.` : 'Опишите в комментарии к заявке, какая труба вам нужна.';
-      }
-    }
+    showConditions(fields, !result.total);
     syncDraftControls();
     renderPages($('#pipe-pages'), result, go);
     if (!initial) updateAddress();
@@ -224,18 +248,18 @@ export function bindResults(table, signal, resume) {
   }
   $('#filters').onchange = ({ target }) => {
     const key = target.dataset.filter;
-    if (key === 'type') {
-      typeId = target.value;
-      delete selected.legacySize;
-      selected = compatible(range, typeId, selected);
-      if (query && !searchInventory(assortment(range.id, typeId), query).some(p => fits(p, selected))) {
-        query = search.value = '';
-      }
-    } else {
-      for (const field of dependentFields(typeId, key)) delete selected[field];
-      if (target.value) selected[key] = target.value;
-      else delete selected[key];
+    if (key === 'type' || dependentFields(typeId, key).length) {
+      const nextType = key === 'type' ? target.value : typeId;
+      const next = switchSelection(range, nextType, selected, query, key === 'type' ? null : key, target.value);
+      const dropped = next.removed.map(k => k === 'q' ? 'поисковый запрос' : fieldLabel(k, range, typeId).split(', ')[0]);
+      typeId = nextType;
+      selected = next.selected;
+      query = search.value = next.query;
+      refresh(1, false, dropped);
+      return;
     }
+    if (target.value) selected[key] = target.value;
+    else delete selected[key];
     refresh();
   };
   sort.value = params.get('sort') || '';

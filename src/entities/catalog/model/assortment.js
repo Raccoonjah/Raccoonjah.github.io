@@ -38,7 +38,8 @@ const labels = {
   model: 'Модель вентиля', inlet: 'Входной DN', outlet: 'Выходной DN', connection: 'Присоединение',
   marking: 'Маркировка', control: 'Управление', productKind: 'Вид изделия', instrument: 'Тип прибора',
   equipment: 'Тип оборудования', gearbox: 'Тип редуктора', valveDn: 'DN вентиля', number: 'Номер типоразмера',
-  packaging: 'Упаковка', weight: 'Масса, кг', frame: 'Рамка',
+  packaging: 'Упаковка', weight: 'Масса, кг', frame: 'Рамка', note: 'Примечание поставщика',
+  legacySize: 'Размер, мм',
 };
 export function fieldLabel(key, range, typeId) {
   if (key === 'thread') return !typeId ? 'Диаметр, мм' : typeId === 'black-hardware-05' ? 'Под крепёж' : 'Резьба';
@@ -55,14 +56,17 @@ export function fieldLabel(key, range, typeId) {
     if (key === 'diameter') return ['black-fittings-05', 'black-fittings-06'].includes(typeId) ? 'Наружный Ø, мм' : 'Ø, мм';
     if (key === 'grade' && ['black-fittings-01', 'black-fittings-07'].includes(typeId)) return 'Сталь';
   }
-  return labels[key];
+  if (key === 'unknownKind') return 'Вид продукции';
+  return Object.hasOwn(labels, key) ? labels[key] : key;
 }
 export function fieldValue(key, value, typeId) {
+  if (Array.isArray(value)) return value.map(v => fieldValue(key, v, typeId)).join(' · ');
+  if (key === 'legacySize') return value.startsWith('du') ? `Ду ${value.slice(2)}` : value.includes('x') ? value.replace('x', ' × ') : `Ø${decimal(value)}`;
   if (key === 'thread') return typeId ? `М${value}` : `${value} мм`;
   if (key === 'nominal') return `Ду ${value}`;
   if (key === 'pn') return `PN ${value}`;
   if (['dn', 'valveDn', 'largeDn', 'smallDn', 'inlet', 'outlet'].includes(key)) return `DN ${value}`;
-  const suffix = labels[key].split(', ')[1];
+  const suffix = Object.hasOwn(labels, key) && labels[key].split(', ')[1];
   return suffix ? `${decimal(value)} ${suffix}` : String(value);
 }
 export function properties(p) {

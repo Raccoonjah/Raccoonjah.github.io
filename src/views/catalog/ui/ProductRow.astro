@@ -61,7 +61,7 @@ const availableUnits = requestUnits(p.unit, p.sectionId);
     <button
       type="button"
       data-add={p.id}
-      class="btn primary min-h-11 self-start border-link bg-link px-2 text-sm/5 pipe-list:desktop:mt-0.5 data-[added=true]:border-line data-[added=true]:bg-mist data-[added=true]:text-primary data-[added=true]:hover:bg-row-pressed"
+      class="btn primary min-h-11 self-start border-link bg-link px-2 text-sm/5 pipe-list:desktop:mt-0.5 data-[added=true]:border-line data-[added=true]:bg-mist data-[added=true]:text-primary data-[added=true]:hover:bg-row-pressed data-[editing=true]:border-link data-[editing=true]:bg-link data-[editing=true]:text-white data-[editing=true]:hover:bg-hover"
     >
       <img src={url('icons/cart.svg')} width="24" height="24" class="brightness-0 invert" alt="" />
       <span>В заявку</span>

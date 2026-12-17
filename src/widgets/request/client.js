@@ -15,7 +15,7 @@ export function syncDraftControls() {
     button.dataset.added = String(added);
     const label = button.querySelector('span') || button;
     button.dataset.original ||= label.textContent;
-    label.textContent = added ? 'В заявке' : button.dataset.original;
+    label.textContent = added ? (button.dataset.editing === 'true' ? 'Сохранить' : 'В заявке') : button.dataset.original;
     const icon = button.querySelector('img');
     if (icon) icon.hidden = added;
   }
@@ -254,21 +254,27 @@ export function bindDraft() {
         input.focus();
         return;
       }
-      if (lines.has(id)) {
+      const editing = lines.has(id) && button.dataset.editing === 'true';
+      if (lines.has(id) && !editing) {
         if ($('#preview') && !$('#preview').hidden) $('#edit').click();
         navigate(`${request}#line-${id}`);
         return;
       }
       if (input && !input.reportValidity()) return;
       if (!changeLine(id, input?.value.trim() || '', row?.querySelector('[data-unit]').value || button.dataset.defaultUnit || 'м')) return;
+      if (button.dataset.pickNote) memory.sizes.set(id, button.dataset.pickNote);
       const same = document.getElementById(id);
       if (same?.hasAttribute('data-row')) bindQuantity(same, id);
       if ($('#preview') && !$('#preview').hidden) $('#edit').click();
       render();
-      $('#feedback').textContent = `Добавлено в заявку. Позиций: ${lines.size}`;
+      $('#feedback').textContent = editing ? 'Количество сохранено.' : `Добавлено в заявку. Позиций: ${lines.size}`;
+      if (id.startsWith('pick:') || id.startsWith('fit:')) navigate(`${request}#line-${id}`);
     };
   if ($('#draft')) bindEditor($('#draft'));
   render();
-  if (location.hash.startsWith('#line-'))
-    document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant', block: 'center' });
+  if (location.hash.startsWith('#line-')) {
+    const target = document.getElementById(location.hash.slice(1));
+    target?.scrollIntoView({ behavior: 'instant', block: 'center' });
+    if (/^#line-(pick|fit):/.test(location.hash)) target?.querySelector('[data-volume]').focus({ preventScroll: true });
+  }
 }

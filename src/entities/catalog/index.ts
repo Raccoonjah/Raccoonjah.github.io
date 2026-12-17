@@ -4,9 +4,10 @@ import { catalogRoutes, type Direction, type Section } from './model/routes';
 import { catalog, pipes, profile, url } from '@/shared/lib/routes';
 import { kindById } from './model/assortment.js';
 
-export { inventory, kindById, ranges, assortment, properties } from './model/assortment.js';
-export { facets, fits, compatible, dependentFields } from './model/filters.js';
+export { inventory, kindById, ranges, assortment, properties, fieldLabel, fieldValue } from './model/assortment.js';
+export { selection, switchSelection, kindOptions, readConditions, dependentFields } from './model/filters.js';
 export { searchInventory } from './model/localSearch.js';
+export { conditionText, pickRequest } from './model/pick.js';
 
 export { matchProducts, matchesText, normalize, pipeShape } from './model/search.js';
 export const directions = tree;

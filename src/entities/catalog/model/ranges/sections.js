@@ -30,8 +30,9 @@ export const sections = section('sections', 'Весь сортовой и фас
 
 function stock(id, kind, title, unit, attrs, dims, price) {
   // The general size distinguishes round material from a rectangular section.
-  const size = attrs.diameter ? `Ø${mm(attrs.diameter)}` : attrs.cross ??
-    (attrs.flangeA || attrs.flange || attrs.thickness ? mm(...dims) : null);
+  const size = attrs.diameter ? `Ø${mm(attrs.diameter)}` : attrs.keySize ? `Под ключ ${mm(attrs.keySize)}` :
+    attrs.barrier ? `Барьер Ø${mm(attrs.barrier)}` : attrs.compatibleBarrier ? `Для барьера Ø${mm(attrs.compatibleBarrier)}` :
+    attrs.cross ?? (attrs.flangeA || attrs.flange || attrs.thickness ? mm(...dims) : null);
   return item(sections, id, kind, title, unit, { ...attrs, size }, dims, price);
 }
 
@@ -71,4 +72,30 @@ export const sectionProducts = [
   ...[450, 500, 600, 900].map((d, i) => stock(`S${32 + i}`, 22, `Кронштейн для СББ Ø${d} мм`, 'шт', { compatibleBarrier: d }, [d])),
   stock('S36', 23, 'Проволока колючая оцинкованная', 'кг', { coating: 'Цинк' }),
   stock('S37', 23, 'Проволока колючая без покрытия', 'кг', { coating: 'Без покрытия' }),
+  stock('S38', 1, 'Арматура стальная Ø6 мм · А240', 'т', { diameter: 6, class: 'А240', grade: 'Ст3', standard: 'ГОСТ 5781-82' }, [6]),
+  stock('S39', 3, 'Уголок горячекатаный 20 × 20 мм', 'м', { flangeA: 20, flangeB: 20, grade: 'Ст3сп/пс' }, [20, 20]),
+  stock('S40', 3, 'Уголок горячекатаный 25 × 25 × 4 мм', 'м', { flangeA: 25, flangeB: 25, thickness: 4, grade: 'Ст3', standard: 'ГОСТ 8509-93' }, [25, 25, 4]),
+  ...[32, 40].map((side, i) => stock(`S${41+i}`, 4, `Уголок оцинкованный ${mm(side, side)}`, 'м',
+    { flangeA: side, flangeB: side, grade: 'Ст3сп/пс5' }, [side, side])),
+  ...[[2.5, '09Г2С'], [2.5, '3ПС'], [3, '3ПС-5'], [4, '09Г2С'], [4, '3ПС']].map(([thickness, grade], i) =>
+    stock(`S${43+i}`, 6, `Швеллер гнутый ${mm(60, 32, thickness)}`, 'м', { height: 60, flange: 32, thickness, grade }, [60, 32, thickness])),
+  ...[8, 12].map((side, i) => stock(`S${48+i}`, 7, `Квадрат стальной ${mm(side, side)}`, 'т',
+    { side, grade: 'Ст3', cross: mm(side, side) }, [side, side])),
+  ...[
+    [8, 'Круг калиброванный', 4, '20'], [8, 'Круг калиброванный', 5, '20'],
+    [9, 'Круг оцинкованный', 6, '3ПС/СП'], [9, 'Круг оцинкованный', 10, '3СП/ПС'],
+    [10, 'Круг жаропрочный', 8, '10Х23Н18'], [11, 'Пруток стальной круглый', 2.5, 'Р18'],
+    [11, 'Пруток стальной круглый', 4, 'Р18'], [12, 'Поковка круглая', 295, '20'], [12, 'Поковка круглая', 360, '45'],
+  ].map(([kind, title, diameter, grade], i) => stock(`S${50+i}`, kind, `${title} Ø${mm(diameter)}`, kind === 12 ? 'шт' : 'т', { diameter, grade }, [diameter])),
+  ...[[13, 10, '07Х16Н6Ш'], [13, 10, '09Х16Н4Б'], [14, 10, 'Сталь 20'], [14, 12, 'Сталь 20']]
+    .map(([kind, keySize, grade], i) => stock(`S${59+i}`, kind, `Шестигранник ${kind === 14 ? 'калиброванный ' : ''}под ключ ${mm(keySize)}`,
+      'т', { keySize, grade }, [keySize])),
+  ...[[15, 4, 20, 'Ст3сп/пс'], [15, 4, 25, 'Ст3сп/пс'], [16, 3, 30, '09Г2С'], [16, 3, 30, '3СП/ПС'], [16, 4, 25, '09Г2С']]
+    .map(([kind, thickness, width, grade], i) => stock(`S${63+i}`, kind, `Полоса ${kind === 15 ? 'стальная' : 'оцинкованная'} ${mm(thickness, width)}`,
+      'т', { thickness, width, grade }, [thickness, width])),
+  ...[0.5, 0.8, 1.2].map((diameter, i) => stock(`S${68+i}`, 17, `Проволока стальная Ø${mm(diameter)}`, 'кг', { diameter }, [diameter])),
+  ...[[30, 'АЧС-3'], [30, 'СЧ-20'], [50, 'ВЧ-40']].map(([diameter, iron], i) =>
+    stock(`S${71+i}`, 18, `Круг чугунный Ø${mm(diameter)} · ${iron}`, 'т', { diameter, iron }, [diameter])),
+  ...[450, 500, 900].map((barrier, i) => stock(`S${74+i}`, 21, `Спиральный барьер безопасности оцинкованный Ø${mm(barrier)}`,
+    'шт', { barrier, coating: 'Цинк' }, [barrier])),
 ];

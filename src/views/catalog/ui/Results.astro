@@ -46,6 +46,8 @@ const pageButton = 'grid size-10 shrink-0 place-items-center font-bold text-link
       <select class="absolute inset-0 h-full w-full opacity-0" autocomplete="off"></select>
     </label>
   </template>
+  <div class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm empty:hidden" id="extra-conditions"></div>
+  <p class="mt-3 text-sm text-link empty:hidden" id="filter-notice" role="status"></p>
   <div class="my-4 flex flex-wrap items-center justify-end gap-y-3 font-bold mobile:justify-between">
     <p class="mr-auto flex items-center gap-2.5 pr-3 text-sm/5 font-normal compact:w-full mobile:items-start">
       <Glyph name="info" size={18} /> Демо-каталог. Наличие и стоимость подтвердит менеджер.
@@ -73,8 +75,12 @@ const pageButton = 'grid size-10 shrink-0 place-items-center font-bold text-link
   </div>
   <div id="no-results" class="border border-line p-6 mobile:p-4" hidden>
     <strong class="text-lg" role="status">Товаров с такими параметрами не найдено</strong>
-    <p class="mt-2">Измените запрос или сбросьте фильтры. Если точного размера нет, укажите его в заявке.</p>
-    <button class="text-action mt-3" data-reset>Сбросить фильтры</button>
+    <p class="mt-2 wrap-anywhere" id="missing-conditions"></p>
+    <p class="mt-2">Измените условия или передайте их менеджеру для подбора.</p>
+    <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+      <button class="btn" id="ask" data-add>Попросить подобрать</button>
+      <button class="text-action" data-reset>Сбросить фильтры</button>
+    </div>
   </div>
   <section id="need" class="anchor-gap-4 bg-mist p-6 mobile:p-4" hidden>
     <h3 class="font-sans text-lg font-bold tracking-normal" data-need-title></h3>
@@ -107,8 +113,8 @@ const pageButton = 'grid size-10 shrink-0 place-items-center font-bold text-link
       </span>
     </label>
   </nav>
-  {section.slug === 'pipes' && <aside id="pipe-help" class="mt-6 flex flex-wrap items-center justify-between gap-4 bg-mist px-6 py-4 mobile:px-4" hidden>
-    <p id="fit-help"></p>
-    <button id="fit" data-add class="btn">Попросить подобрать</button>
-  </aside>}
+  <aside id="pipe-help" class="mt-6 flex flex-wrap items-center justify-between gap-4 bg-mist px-6 py-4 mobile:px-4" hidden>
+    <p id="fit-help" class="min-w-0 wrap-anywhere"></p>
+    <button id="fit" data-add class="btn">Добавить размер в заявку</button>
+  </aside>
 </section>

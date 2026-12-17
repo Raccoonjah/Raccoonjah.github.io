@@ -3,13 +3,14 @@
 function words(value) {
   return String(value).toLowerCase().replaceAll('ё', 'е').replaceAll('m', 'м')
     .replace(/[‐‑–—]/g, '-').replace(/(\d),(?=\d)/g, '$1.')
-    .replace(/(\d)мм(?=\s|$)/g, '$1').replace(/(гост|din|ral)(?=\d)/g, '$1 ')
+    .replace(/(\d)мм(?=\s|$)/g, '$1').replace(/(гост|din|ral|атк|ост|ту)(?=\d)/g, '$1 ')
+    .replace(/(^|\s)ст(?:аль|\.)?\s*(?=\d)/g, '$1ст')
     .replace(/(\d)\s*[×xх]\s*(?=\d+(?:\.\d+)?(?:\s|[×xх·;)]|$))/g, '$1×')
     // Keep qualifiers bound to the value they describe. PN 10 is not DN 10,
     // and «без покрытия» does not imply «без гайки».
     .replace(/(^|\s)(?:dn|ду)\s*(?=\d)/g, '$1dn')
     .replace(/(^|\s)(?:pn|ру)\s*(?=\d)/g, '$1pn')
-    .replace(/(^|\s)(с|без)\s+(гайкой|гайки|покрытия)(?=\s|$)/g, '$1$2-$3')
+    .replace(/(^|\s)(с|без)\s+(гайкой|гайки|покрытия|цпп|крепежом)(?=\s|$)/g, '$1$2-$3')
     .replace(/(^|\s)м\s+(?=\d)/g, '$1м').replace(/[ø⌀]\s*(?=\d)/g, ' ø').replace(/№/g, ' ')
     .split(/[\s·;:()]+/).filter(term => term && term !== 'мм');
 }
@@ -27,13 +28,26 @@ function hasDiameter(attrs, term) {
     .some(dimensions => parts.every((n, i) => n === dimensions[i]));
 }
 
-export function searchInventory(rows, query) {
+const index = new WeakMap();
+function searchTerms(p) {
+  if (!index.has(p)) {
+    // Do not join adjacent fields into spurious marks, or treat supplier
+    // notes listing possible grades as confirmed grades on this product.
+    const attrs = Object.entries(p.attrs).filter(([key]) => key !== 'note').flatMap(([, value]) => value);
+    const specs = [p.attrs.standard].flat().filter(Boolean);
+    const grade = /^\d+$/.test(p.attrs.grade) ? `ст${p.attrs.grade}` : '';
+    const tokens = [p.name, p.typeTitle, p.aliases, grade, ...attrs,
+      ...specs.map(s => s.match(/\d+(?=-)/)?.[0])].filter(Boolean).flatMap(words);
+    index.set(p, [...new Set(tokens)]);
+  }
+  return index.get(p);
+}
+
+export function searchInventory(rows, query = '') {
   const terms = words(query);
   if (!terms.length) return query.trim() ? [] : rows;
   return rows.filter(p => {
-    const attrs = Object.values(p.attrs);
-    const tokens = words([p.name, p.typeTitle, p.aliases, ...attrs,
-      p.attrs.standard?.match(/\d+(?=-)/)?.[0]].filter(Boolean).join(' '));
+    const tokens = searchTerms(p);
     return terms.every(term => {
       if (/^ø\d/.test(term)) return hasDiameter(p.attrs, term);
       if (/^м\d+$/.test(term)) return p.attrs.thread === Number(term.slice(1));
@@ -45,9 +59,10 @@ export function searchInventory(rows, query) {
         const parts = term.replace(/^м/, '').split('×').map(Number);
         return tokens.includes(term) || [p.dimensions, ...(p.otherSizes ?? [])].some(dims => parts.every((n, i) => n === dims[i]));
       }
-      if (number.test(term)) return p.dimensions.includes(Number(term)) || attrs.includes(Number(term)) || tokens.includes(term);
+      if (number.test(term)) return (!p.attrs.profile && p.dimensions.includes(Number(term))) || tokens.includes(term);
       if (/\d/.test(term)) return tokens.includes(term);
-      return tokens.some(token => token.startsWith(stem(term)));
+      const mark = p.attrs.marking?.toLowerCase();
+      return tokens.some(token => token === mark ? token === term : token.startsWith(stem(term)));
     });
   });
 }

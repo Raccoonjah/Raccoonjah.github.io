@@ -59,7 +59,7 @@ test('Смена вида сохраняет совместимые параме
   assert.ok(!fields('mesh', '03').includes('panel'));
   assert.ok(fields('mesh', '03', { supply: 'Карта' }).includes('panel'));
   assert.ok(!fields('mesh', '03', { supply: 'Рулон' }).includes('panel'));
-  assert.deepEqual(ids(select('fittings', '09')), ['F02', 'F12', 'F13']);
+  assert.deepEqual(ids(select('fittings', '09')), ['F02', 'F12', 'F13', 'F79', 'F80', 'F81', 'F82', 'F83']);
   assert.equal(select('fittings', '', { size: 'DN 15' }).some(p => p.attrs.diameter), false);
 });
 
@@ -73,26 +73,27 @@ test('02.5: крепёж, диаметр, комплектность, станд
   assert.deepEqual(ids(select('hardware', '05', {}, 'DIN125 2,5')), ['M05']);
   assert.deepEqual(properties(select('hardware', '05')[0])[0], ['Под крепёж', 'М12']);
   assert.deepEqual(ids(select('mesh', '', {}, '0,5 × 0.5')), ['N09']);
-  assert.deepEqual(ids(select('sections', '', {}, '10Х23Н18')), ['S17']);
+  assert.deepEqual(ids(select('sections', '', {}, '10Х23Н18')), ['S17', 'S54']);
   assert.deepEqual(ids(select('sections', '', {}, '10 × 23')), []);
 });
 
 test('Контекст чисел и уточнений не теряется при поиске', () => {
   const find = (slug, query) => ids(select(slug, '', {}, query));
-  assert.deepEqual(find('fittings', 'DN 10'), ['F12', 'F13', 'F42']);
-  assert.deepEqual(find('fittings', 'Ру 10'), ['F02', 'F25', 'F29']);
+  assert.deepEqual(find('fittings', 'DN 10'), ['F12', 'F13', 'F42', 'F60', 'F61', 'F62', 'F81', 'F116', 'F125']);
+  assert.deepEqual(find('fittings', 'Ру 10'), ['F02', 'F25', 'F29', 'F128']);
   assert.deepEqual(find('fittings', 'Ду15 PN10'), ['F02', 'F29']);
   assert.deepEqual(find('pipes', 'Ду 20'), ['P05']);
-  assert.deepEqual(find('pipes', 'Ø 20'), ['P06']);
-  assert.deepEqual(find('pipes', 'Ø57х3.5'), ['P03', 'b05']);
+  assert.deepEqual(find('pipes', 'Ø 20'), ['P06', 'E1']);
+  assert.deepEqual(find('pipes', 'Ø57х3.5'), ['P03', 'b05', 'E11', 'E12', 'E13', 'P22']);
   assert.deepEqual(find('tool-steel', '⌀40 Х12МФ'), ['T10']);
-  assert.deepEqual(find('fittings', 'Ø25'), ['F06', 'F07']);
-  assert.deepEqual(find('fittings', 'Ø25 × 1,6'), ['F06']);
+  assert.deepEqual(find('fittings', 'Ø25'), ['F06', 'F07', 'F56', 'F57', 'F58', 'F59', 'F67', 'F68']);
+  assert.deepEqual(find('fittings', 'Ø25 × 1,6'), ['F06', 'F56', 'F58', 'F59']);
   assert.deepEqual(find('mesh', 'Ø 1.8'), ['N01']);
   assert.deepEqual(find('hardware', 'М12 без гайки'), ['M01']);
   assert.deepEqual(find('hardware', 'М12 с гайкой'), ['M06']);
   assert.deepEqual(find('hardware', 'М12 без покрытия'), ['M01', 'M06']);
-  assert.deepEqual(find('pipes', 'Труба электросварная Ø57 × 3,5 мм ГОСТ 10704-91'), ['b05']);
+  assert.deepEqual(find('pipes', 'Труба электросварная Ø57 × 3,5 мм ГОСТ 10704-91'), ['b05', 'E13', 'P22']);
+  assert.deepEqual(find('pipes', 'Труба электросварная Ø57 × 3,5 мм Ст3сп ГОСТ 10704-91'), ['b05']);
 });
 
 test('02.8: переход круг → полоса, без заимствования ГОСТа и диаметра', () => {

@@ -16,7 +16,7 @@ export function item(range, id, number, title, unit, attributes, dimensions = []
   const typeId = range.kinds[number - 1].id;
   const attrs = Object.fromEntries(Object.entries(attributes).filter(([, v]) => v != null && v !== ''));
   const { pattern, grade, variant, standard, ral } = attrs;
-  const name = [title, pattern, grade, variant, standard, ral].filter(Boolean).join(' · ');
+  const name = [title, pattern, grade, variant, standard, ral].flat().filter(Boolean).join(' · ');
   return { id, typeId, sectionId: range.id, name, title, unit, attrs, dimensions, price, priceUnit,
     image: `black/${typeId}.png` };
 }
