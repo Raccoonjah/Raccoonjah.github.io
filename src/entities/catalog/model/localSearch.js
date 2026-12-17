@@ -10,12 +10,22 @@ function words(value) {
     .replace(/(^|\s)(?:dn|ду)\s*(?=\d)/g, '$1dn')
     .replace(/(^|\s)(?:pn|ру)\s*(?=\d)/g, '$1pn')
     .replace(/(^|\s)(с|без)\s+(гайкой|гайки|покрытия)(?=\s|$)/g, '$1$2-$3')
-    .replace(/(^|\s)м\s+(?=\d)/g, '$1м').replace(/[ø⌀№]/g, ' ')
+    .replace(/(^|\s)м\s+(?=\d)/g, '$1м').replace(/[ø⌀]\s*(?=\d)/g, ' ø').replace(/№/g, ' ')
     .split(/[\s·;:()]+/).filter(term => term && term !== 'мм');
 }
 const number = /^\d+(?:\.\d+)?$/;
 const stem = word => word.replace(/(н|кругл|профильн|еющ)(ая|ые|ый|ое|ую|ой|ых|ого|ому|ом|ыми|ым)$/u, '$1')
   .replace(/^(лист|болт|труб|гайк|шайб|шпильк|сетк|полос|круг)(а|и|ы|у|е|ой|ам|ах)$/, '$1');
+
+// Ø denotes a physical diameter, not a nominal DN, profile side or steel grade.
+function hasDiameter(attrs, term) {
+  const { diameter, wall, wire, pvc, barrier, compatibleBarrier, largeEnd, smallEnd, main, branch } = attrs;
+  const parts = term.slice(1).split('×').map(Number);
+  const ends = [largeEnd, smallEnd, main, branch].filter(Boolean).map(end =>
+    end.replaceAll(',', '.').split('×').map(Number));
+  return [[diameter, wall], [wire], [pvc], [barrier], [compatibleBarrier], ...ends]
+    .some(dimensions => parts.every((n, i) => n === dimensions[i]));
+}
 
 export function searchInventory(rows, query) {
   const terms = words(query);
@@ -25,6 +35,7 @@ export function searchInventory(rows, query) {
     const tokens = words([p.name, p.typeTitle, p.aliases, ...attrs,
       p.attrs.standard?.match(/\d+(?=-)/)?.[0]].filter(Boolean).join(' '));
     return terms.every(term => {
+      if (/^ø\d/.test(term)) return hasDiameter(p.attrs, term);
       if (/^м\d+$/.test(term)) return p.attrs.thread === Number(term.slice(1));
       if (/^dn\d+$/.test(term)) return tokens.includes(term) || p.attrs.nominal === Number(term.slice(2));
       if (/^pn\d+$/.test(term)) return p.attrs.pn === Number(term.slice(2));

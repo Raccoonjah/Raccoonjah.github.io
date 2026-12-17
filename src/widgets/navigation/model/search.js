@@ -40,13 +40,13 @@ function selection(records, query) {
 }
 
 const originalIds = new Set(products.map(p => p.id));
-function findLinks(query) {
+const resultHref = (path, query) => `${path}?q=${encodeURIComponent(query)}#table`;
+function findLinks(query, matches) {
   const links = [];
-  const matches = searchInventory(inventory, query);
   for (const section of sections) {
     const group = matches.filter(p => p.sectionId === section.id);
     if (!group.some(p => !originalIds.has(p.id))) continue;
-    const href = `${sectionPath(section)}?q=${encodeURIComponent(query)}#table`;
+    const href = resultHref(sectionPath(section), query);
     links.push([group.length === 1 ? group[0].name : `${section.title} · ${plural(group.length, 'вариант', 'варианта', 'вариантов')}`, href]);
   }
   if (/\dx\d/.test(normalize(query))) return links;
@@ -96,16 +96,22 @@ export function bindSearch(signal, show, close) {
     if (!text) return;
 
     const records = matchProducts(products, text);
-    const links = findLinks(text);
-    const count = plural(records.length, 'вариант', 'варианта', 'вариантов');
+    const matches = searchInventory(inventory, text);
+    const links = findLinks(text, matches);
+    // The legacy profile table still has its own assortment. A mixed or round
+    // pipe comparison opens the expanded section, so count what it will show.
+    const pipeRows = matches.filter(p => p.sectionId === 'black-pipes');
+    const expanded = records.some(p => !isProfile(p)) && pipeRows.some(p => !originalIds.has(p.id));
+    const total = expanded ? pipeRows.length : records.length;
+    const count = plural(total, 'вариант', 'варианта', 'вариантов');
     match.hidden = compare.hidden = !records.length;
     if (records.length) {
       const { href, heading, path } = selection(records, text);
-      target = href;
-      match.href = compare.href = href;
+      target = expanded ? resultHref(pipes, text) : href;
+      match.href = compare.href = target;
       match.querySelector('[data-match]').textContent = heading;
       match.querySelector('[data-path]').textContent = path;
-      compare.querySelector('span').textContent = records.length === 1
+      compare.querySelector('span').textContent = total === 1
         ? 'Показать 1 вариант в таблице' : `Сравнить ${count} в таблице`;
     } else target = links[0]?.[1];
     for (const el of results) el.hidden = !records.some((p) => p.id === el.dataset.suggestion);

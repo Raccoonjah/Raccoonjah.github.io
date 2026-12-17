@@ -83,6 +83,12 @@ test('Контекст чисел и уточнений не теряется п
   assert.deepEqual(find('fittings', 'Ру 10'), ['F02', 'F25', 'F29']);
   assert.deepEqual(find('fittings', 'Ду15 PN10'), ['F02', 'F29']);
   assert.deepEqual(find('pipes', 'Ду 20'), ['P05']);
+  assert.deepEqual(find('pipes', 'Ø 20'), ['P06']);
+  assert.deepEqual(find('pipes', 'Ø57х3.5'), ['P03', 'b05']);
+  assert.deepEqual(find('tool-steel', '⌀40 Х12МФ'), ['T10']);
+  assert.deepEqual(find('fittings', 'Ø25'), ['F06', 'F07']);
+  assert.deepEqual(find('fittings', 'Ø25 × 1,6'), ['F06']);
+  assert.deepEqual(find('mesh', 'Ø 1.8'), ['N01']);
   assert.deepEqual(find('hardware', 'М12 без гайки'), ['M01']);
   assert.deepEqual(find('hardware', 'М12 с гайкой'), ['M06']);
   assert.deepEqual(find('hardware', 'М12 без покрытия'), ['M01', 'M06']);

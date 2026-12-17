@@ -32,7 +32,9 @@ export function pipeShape(row) {
 export function matchProducts(rows, query, { standardNumber = false } = {}) {
   const tokens = terms(query);
   if (!tokens.length) return [];
+  const diameter = query.match(/[ø⌀]\s*(\d+(?:[.,]\d+)?)/i);
   return rows.filter((row) => {
+    if (diameter && row.diameterMm !== Number(diameter[1].replace(',', '.'))) return false;
     const dim = [row.widthMm ?? row.nominalMm ?? row.diameterMm, row.heightMm, row.wallMm].filter((n) => n != null);
     const words = terms([
       row.title, row.grade, row.standard, row.material, row.surface, row.lengthMm,
