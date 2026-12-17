@@ -1,54 +1,54 @@
 ---
-import { cross, decimal, pipeProducts, pipeTypes, productCount, sizeLabel } from '@/entities/catalog';
+import { assortment, productCount, ranges, type Section } from '@/entities/catalog';
 import { request } from '@/shared/lib/routes';
 import Glyph from '@/shared/ui/Glyph.astro';
-import PipeRow from './PipeRow.astro';
-import { pageSizes, defaultSize } from '../model/pipePages.js';
+import ProductRow from './ProductRow.astro';
+import { pageSizes } from '../model/pages.js';
 
-const options = (values: string[], format = (v: string) => v) => [...new Set(values)].map((v) => [v, format(v)]);
-const filters = [
-  ['type', 'Вид трубы', 'Все виды', pipeTypes.map((t) => [t.id, t.title])],
-  ['size', 'Размер, мм', 'Любой размер', options(pipeProducts.map(cross), sizeLabel)],
-  ['wall', 'Толщина стенки, мм', 'Любая толщина', options(pipeProducts.map((p) => String(p.wallMm)), decimal)],
-  ['grade', 'Марка стали', 'Все марки', options(pipeProducts.map((p) => p.grade))],
-  ['standard', 'ГОСТ / ТУ', 'Все стандарты', options(pipeProducts.map((p) => p.standard))],
-] as [string, string, string, string[][]][];
+interface Props { section: Section; type?: { id: string; title: string } }
+const { section, type } = Astro.props;
+const range = ranges.find((r) => r.id === section.id)!;
+const products = assortment(section.id, type?.id);
+const Title = type ? 'h1' : 'h2';
 const viewButton = 'inline-flex min-h-10 items-center justify-center gap-2 border border-line px-3 text-link hover:bg-mist active:bg-row-pressed focus-visible:relative aria-pressed:border-link aria-pressed:bg-link aria-pressed:text-white aria-pressed:hover:bg-hover aria-pressed:active:bg-pressed mobile:min-h-11';
 const pageButton = 'grid size-10 shrink-0 place-items-center font-bold text-link hover:bg-mist active:bg-row-pressed disabled:bg-white disabled:text-muted/50 aria-[current=page]:bg-link aria-[current=page]:text-white';
 ---
 
-<section id="table" aria-labelledby="pipes-title" class="mt-16 anchor-gap-4 mobile:mt-10" data-pipe-view="list">
+<section id="table" aria-labelledby="pipes-title" class:list={['anchor-gap-4', type ? 'mt-3.5' : 'mt-16 mobile:mt-10']} data-pipe-view="list" data-fixed-type={type?.id}>
   <div class="flex flex-wrap items-center justify-between gap-4">
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-      <h2 class="tracking-normal" id="pipes-title" tabindex="-1">Все трубы</h2>
-      <span id="pipe-count" class="text-base/[22px] font-semibold text-muted" role="status">{productCount(pipeProducts.length)}</span>
+    <div class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
+      <Title class={type ? 'home-title mobile:text-[min(26px,7vw)]' : 'tracking-normal'} id="pipes-title" tabindex="-1">{type?.title ?? range.title}</Title>
+      <span id="pipe-count" class="text-base/[22px] font-semibold text-muted" role="status">{productCount(products.length)}</span>
     </div>
-    <form id="pipe-search" role="search" aria-label="Поиск по трубам" class="flex h-12 w-[468px] max-w-full mobile:w-full" autocomplete="off">
+    <form id="pipe-search" role="search" aria-label={`Поиск: ${type?.title ?? section.title}`} class="flex h-12 w-[468px] max-w-full mobile:w-full" autocomplete="off">
       <input
         id="pipe-query" type="search" aria-label="Поиск по названию, размеру или ГОСТу"
         class="field min-w-0 flex-1 border-r-0 bg-card font-normal mobile:px-2" enterkeyhint="search"
         placeholder="Поиск по названию, размеру или ГОСТу"
       />
-      <button type="submit" class="btn primary size-12 border-link bg-link px-0" aria-label="Найти трубы">
+      <button type="submit" class="btn primary size-12 border-link bg-link px-0" aria-label="Найти товары">
         <Glyph name="search" size={22} />
       </button>
     </form>
   </div>
-  <div id="filters" class="mt-6 grid grid-cols-[288fr_225fr_222fr_213fr_204fr] gap-4 compact:grid-cols-3 mobile:mt-4 mobile:grid-cols-2 mobile:gap-2">
-    {filters.map(([key, label, placeholder, items]) => (
-      <label class="relative flex min-h-12 min-w-0 items-center justify-between gap-1 border border-line px-[15px] py-2 font-bold text-muted-on-photo hover:border-primary active:bg-mist has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus has-[option:checked:not([value=''])]:border-primary has-[option:checked:not([value=''])]:bg-surface mobile:px-2 mobile:text-sm mobile:first:col-span-2">
-        <span aria-hidden="true" class="wrap-anywhere" data-filter-label>{label}</span>
-        <span class="text-link"><Glyph name="chevron" size={18} /></span>
-        <select class="absolute inset-0 h-full w-full opacity-0" aria-label={label} data-filter={key} autocomplete="off">
-          <option value="">{placeholder}</option>
-          {items.map(([v, text]) => <option value={v}>{text}</option>)}
-        </select>
-      </label>
-    ))}
-  </div>
+  <div id="filters" class:list={[
+    'mt-6 grid min-w-0 gap-4 empty:hidden compact:grid-cols-3 mobile:mt-4 mobile:grid-cols-2 mobile:gap-2',
+    type ? 'min-[1151px]:auto-cols-fr min-[1151px]:grid-flow-col' : 'min-[1151px]:grid-cols-[minmax(0,1.5fr)_repeat(var(--fields),minmax(0,1fr))]',
+    'min-[1151px]:has-[>:only-child]:grid-cols-[minmax(0,390px)]',
+  ]}></div>
+  <template id="filter-template">
+    <label class="relative flex min-h-12 min-w-0 items-center justify-between gap-1 border border-line px-[15px] py-1 font-bold text-muted-on-photo hover:border-primary active:bg-mist has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus data-[active=true]:border-link data-[active=true]:bg-surface mobile:px-2 mobile:text-sm mobile:has-[[data-filter=type]]:col-span-full mobile:only:col-span-full">
+      <span aria-hidden="true" class="min-w-0 wrap-anywhere">
+        <span class="block text-xs/4 text-muted" data-caption hidden></span>
+        <span class="block leading-5" data-filter-label></span>
+      </span>
+      <span class="shrink-0 text-link"><Glyph name="chevron" size={18} /></span>
+      <select class="absolute inset-0 h-full w-full opacity-0" autocomplete="off"></select>
+    </label>
+  </template>
   <div class="my-4 flex flex-wrap items-center justify-end gap-y-3 font-bold mobile:justify-between">
     <p class="mr-auto flex items-center gap-2.5 pr-3 text-sm/5 font-normal compact:w-full mobile:items-start">
-      <Glyph name="info" size={18} /> Цены ориентировочные. Наличие и стоимость подтвердит менеджер.
+      <Glyph name="info" size={18} /> Демо-каталог. Наличие и стоимость подтвердит менеджер.
     </p>
     <label class="relative flex min-h-10 items-center gap-2.5 px-2 text-link hover:underline active:text-pressed has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus mobile:px-0 mobile:text-sm">
       <span aria-hidden="true" data-sort-label>По умолчанию</span>
@@ -69,16 +69,20 @@ const pageButton = 'grid size-10 shrink-0 place-items-center font-bold text-link
     </div>
   </div>
   <div data-pipe-results class="grid pipe-photo:gap-4 pipe-list:border-b pipe-list:border-line">
-    {pipeProducts.map((p) => <PipeRow product={p} />)}
+    {products.map((p, i) => <ProductRow product={p} hidden={i >= range.limit} />)}
   </div>
   <div id="no-results" class="border border-line p-6 mobile:p-4" hidden>
-    <strong class="text-lg" role="status">Труб с такими параметрами не найдено</strong>
-    <p class="mt-2">Измените запрос или сбросьте фильтры. Если точного размера нет, попросите менеджера подобрать трубу.</p>
+    <strong class="text-lg" role="status">Товаров с такими параметрами не найдено</strong>
+    <p class="mt-2">Измените запрос или сбросьте фильтры. Если точного размера нет, укажите его в заявке.</p>
     <button class="text-action mt-3" data-reset>Сбросить фильтры</button>
   </div>
   <section id="need" class="anchor-gap-4 bg-mist p-6 mobile:p-4" hidden>
     <h3 class="font-sans text-lg font-bold tracking-normal" data-need-title></h3>
-    <p class="mt-2">Размеры пока не указаны. Добавьте вид трубы в заявку и укажите размеры и количество в комментарии. Менеджер поможет уточнить исполнение и наличие.</p>
+    <p class="mt-2">Размеров в каталоге пока нет. Укажите, что подобрать, или добавьте вид без уточнений.</p>
+    <label class="mt-4 block max-w-lg">
+      <span class="caption">Размер и исполнение</span>
+      <input class="field" maxlength="120" autocomplete="off" data-need-size placeholder="Укажите размеры или стандарт" />
+    </label>
     <div class="mt-5 flex flex-wrap gap-3">
       <button class="btn primary" data-add>Добавить в заявку</button>
       <a class="btn" href={request}>Перейти к заявке</a>
@@ -87,24 +91,24 @@ const pageButton = 'grid size-10 shrink-0 place-items-center font-bold text-link
   </section>
   <nav aria-label="Страницы выдачи" id="pipe-pages" class="mt-8 grid grid-cols-[1fr_auto_1fr] items-center gap-y-3 text-muted tablet:grid-cols-2 mobile:mt-5 mobile:text-sm">
     <span id="pipe-range" role="status"></span>
-    <div class="flex flex-wrap items-center justify-center gap-2 tablet:col-span-full tablet:row-start-2 mobile:gap-0">
+    <div data-pagination class="flex flex-wrap items-center justify-center gap-2 tablet:col-span-full tablet:row-start-2 mobile:gap-0">
       <button class={pageButton} data-prev aria-label="Предыдущая страница"><span class="rotate-90"><Glyph name="chevron" size={18} /></span></button>
       <span id="pipe-numbers" class="contents"></span>
       <template id="pipe-page"><button class={pageButton}></button></template>
       <button class={pageButton} data-next aria-label="Следующая страница"><span class="-rotate-90"><Glyph name="chevron" size={18} /></span></button>
     </div>
-    <label class="flex flex-wrap items-center justify-end gap-3.5 justify-self-end mobile:gap-1.5">
+    <label class="col-start-[-2] flex flex-wrap items-center justify-end gap-3.5 justify-self-end mobile:gap-1.5">
       Показывать по
       <span class="relative text-link">
         <select id="pipe-limit" autocomplete="off" class="h-10 w-[66px] appearance-none border border-line bg-white pl-3 font-bold hover:border-primary active:bg-mist">
-          {pageSizes.map((n) => <option value={n} selected={n === defaultSize}>{n}</option>)}
+          {pageSizes.map((n) => <option value={n} selected={n === range.limit}>{n}</option>)}
         </select>
         <span class="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2"><Glyph name="chevron" size={18} /></span>
       </span>
     </label>
   </nav>
-  <aside id="pipe-help" class="mt-6 flex flex-wrap items-center justify-between gap-4 bg-mist px-6 py-4 mobile:px-4" hidden>
+  {section.slug === 'pipes' && <aside id="pipe-help" class="mt-6 flex flex-wrap items-center justify-between gap-4 bg-mist px-6 py-4 mobile:px-4" hidden>
     <p id="fit-help"></p>
     <button id="fit" data-add class="btn">Попросить подобрать</button>
-  </aside>
+  </aside>}
 </section>

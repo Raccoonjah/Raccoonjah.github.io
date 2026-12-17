@@ -1,4 +1,4 @@
-import { catalog, pipes, request } from '@/shared/lib/routes';
+import { catalog, request } from '@/shared/lib/routes';
 import { catalogLocation, directionPath } from '@/entities/catalog';
 import { bindNavigation } from '@/widgets/navigation/client';
 import { bindCatalog } from '@/views/catalog/client';
@@ -21,18 +21,18 @@ try {
 // Only retain catalogue navigation, never a search string or a form field.
 document.addEventListener('astro:before-preparation', ({ from, to }) => {
   if (from.pathname.startsWith(catalog) && !to.pathname.startsWith(catalog)) {
-    // The pipe list updates its filters in place, after Astro captured `from`.
-    const source = from.pathname === pipes && location.pathname === pipes ? new URL(location.href) : from;
+    // In-place filters may be newer than Astro's `from`.
+    const source = from.pathname === location.pathname ? new URL(location.href) : from;
     const href = new URL(source.pathname, location.href);
     // During Back, location already points at the destination, not the selected tab.
     if (source.pathname === catalog && currentMetal) href.searchParams.set('metal', currentMetal);
-    const fields = ['type', 'size', 'wall', 'grade', 'coating', 'standard'];
-    if (source.pathname === pipes) fields.push('view', 'sort', 'limit', 'page');
+    const fields = ['type', 'size', 'wall', 'grade', 'coating', 'standard', 'view', 'sort', 'limit', 'page'];
+    for (const field of document.querySelectorAll('[data-filter]')) fields.push(field.dataset.filter);
     for (const name of fields) {
       const value = source.searchParams.get(name);
       if (value) href.searchParams.set(name, value);
     }
-    if (/^#(b\d+|table|need)$/.test(source.hash)) href.hash = source.hash;
+    if (/^#([a-zA-Z]\d+|table|need)$/.test(source.hash)) href.hash = source.hash;
     back = { href: href.pathname + href.search + href.hash, y: window.scrollY };
     try {
       sessionStorage.setItem(backKey, JSON.stringify(back));

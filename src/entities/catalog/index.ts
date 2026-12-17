@@ -2,6 +2,11 @@ import tree from './model/tree.json';
 import records from './model/products.json';
 import { catalogRoutes, type Direction, type Section } from './model/routes';
 import { catalog, pipes, profile, url } from '@/shared/lib/routes';
+import { kindById } from './model/assortment.js';
+
+export { inventory, kindById, ranges, assortment, properties } from './model/assortment.js';
+export { facets, fits, compatible, dependentFields } from './model/filters.js';
+export { searchInventory } from './model/localSearch.js';
 
 export { matchProducts, matchesText, normalize, pipeShape } from './model/search.js';
 export const directions = tree;
@@ -17,8 +22,6 @@ export const types = sections.flatMap((s) =>
   s.groups.flatMap((g) => g.types.map((t) => ({ ...t, section: s }))),
 );
 export const products = records;
-export const pipeTypes = types.filter((t) => t.section.id === 'black-pipes');
-export const pipeProducts = products.filter((p) => pipeTypes.some((t) => t.id === p.typeId));
 export const productCount = (n: number) => plural(n, 'товар', 'товара', 'товаров');
 export const isProfile = (p: Product) => p.widthMm != null;
 export const { directionPath, sectionPath, catalogLocation } = catalogRoutes(catalog, directions);
@@ -42,9 +45,8 @@ export function plural(n: number, one = 'вид', few = 'вида', many = 'ви
   return `${n} ${n % 100 >= 11 && n % 100 <= 14 ? many : end === 1 ? one : end >= 2 && end <= 4 ? few : many}`;
 }
 export function typePath(s: Section, id: string) {
-  if (id === 'black-pipes-08') return `${profile}?coating=zinc`;
-  if (id === 'black-pipes-07') return `${profile}?coating=steel`;
-  if (id === 'black-pipes-04') return `${pipes}?type=${id}#table`;
+  const kind = kindById.get(id);
+  if (kind) return `${sectionPath(s)}${kind.path}/`;
   return `${sectionPath(s)}?type=${id}#need`;
 }
 export const decimal = (n: number | string) => String(n).replace('.', ',');
@@ -57,8 +59,7 @@ export const sizeLabel = (size: string) => {
   return size.includes('x') ? size.replace('x', ' × ') : 'Ø' + size;
 };
 export const dimension = (p: Product) => `${sizeLabel(cross(p))} × ${decimal(p.wallMm)}`;
-export const details = (p: Product) => `${dimension(p)} мм   ·   ${p.grade}   ·   ${p.standard}`;
-export const photo = (p: Product) => url(`catalog/${p.image}`);
+export const photo = (p: { image: string }) => url(`catalog/${p.image}`);
 export const coating = (p: Product) => p.typeId === 'black-pipes-08' ? 'zinc' : 'steel';
 export const productPath = (p: Product) =>
   `${isProfile(p) ? profile : pipes}?size=${cross(p)}&wall=${p.wallMm}#${p.id}`;

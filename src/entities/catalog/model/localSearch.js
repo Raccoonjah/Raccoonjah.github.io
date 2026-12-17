@@ -1,0 +1,34 @@
+// Normalize a multiplication sign only in a numeric expression. In 9ХС and
+// 10Х23Н18 the Cyrillic letter is part of the grade, not an extra dimension.
+function words(value) {
+  return String(value).toLowerCase().replaceAll('ё', 'е').replaceAll('m', 'м')
+    .replace(/[‐‑–—]/g, '-').replace(/(\d),(?=\d)/g, '$1.')
+    .replace(/(\d)мм(?=\s|$)/g, '$1').replace(/(гост|din|dn|pn|ду|ral)(?=\d)/g, '$1 ')
+    .replace(/(\d)\s*[×xх]\s*(?=\d+(?:\.\d+)?(?:\s|[×xх·;)]|$))/g, '$1×')
+    .replace(/(^|\s)м\s+(?=\d)/g, '$1м').replace(/[ø⌀№]/g, ' ')
+    .split(/[\s·;:()]+/).filter(term => term && term !== 'мм');
+}
+const number = /^\d+(?:\.\d+)?$/;
+const stem = word => word.replace(/(н|кругл|профильн|еющ)(ая|ые|ый|ое|ую|ой|ых|ого|ому|ом|ыми|ым)$/u, '$1')
+  .replace(/^(лист|болт|труб|гайк|шайб|шпильк|сетк|полос|круг)(а|и|ы|у|е|ой|ам|ах)$/, '$1');
+
+export function searchInventory(rows, query) {
+  const terms = words(query);
+  if (!terms.length) return query.trim() ? [] : rows;
+  return rows.filter(p => {
+    const attrs = Object.values(p.attrs);
+    const tokens = words([p.name, p.typeTitle, p.aliases, ...attrs,
+      p.attrs.standard?.match(/\d+(?=-)/)?.[0]].filter(Boolean).join(' '));
+    return terms.every(term => {
+      if (/^м\d+$/.test(term)) return p.attrs.thread === Number(term.slice(1));
+      if (term.includes('×') && /^м?\d+(?:\.\d+)?(?:×\d+(?:\.\d+)?)+$/.test(term)) {
+        if (term.startsWith('м') && !p.attrs.thread) return false;
+        const parts = term.replace(/^м/, '').split('×').map(Number);
+        return tokens.includes(term) || [p.dimensions, ...(p.otherSizes ?? [])].some(dims => parts.every((n, i) => n === dims[i]));
+      }
+      if (number.test(term)) return p.dimensions.includes(Number(term)) || attrs.includes(Number(term)) || tokens.includes(term);
+      if (/\d/.test(term)) return tokens.includes(term);
+      return tokens.some(token => token.startsWith(stem(term)));
+    });
+  });
+}

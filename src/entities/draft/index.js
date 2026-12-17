@@ -1,5 +1,12 @@
 const key = 'polar:pilot:lines';
-export const units = ['м', 'т', 'кг', 'шт'];
+export const units = ['м', 'т', 'кг', 'шт', 'м²'];
+// These are request units, not a price conversion or a promise of supply.
+export function requestUnits(unit, sectionId) {
+  const options = ['т', 'кг', 'шт'];
+  if (sectionId === 'black-pipes' || sectionId === 'black-sections') options.push('м');
+  if (sectionId === 'black-mesh') options.push('м²');
+  return [unit, ...options.filter(u => u !== unit)];
+}
 export const memory = {
   comment: '',
   contact: '',
@@ -9,6 +16,7 @@ export const memory = {
   city: '',
   search: '',
   searchPath: '',
+  sizes: new Map(),
 };
 // Free text, address, contact and attachment exist only in this document's JS heap.
 export const lines = new Map();
@@ -48,6 +56,7 @@ export function changeLine(id, quantity, unit) {
 }
 export function forget(id) {
   lines.delete(id);
+  memory.sizes.delete(id);
   saveLines();
 }
-export const hasPrivateData = () => !!(memory.comment || memory.file || memory.contact || memory.destination);
+export const hasPrivateData = () => !!(memory.comment || memory.file || memory.contact || memory.destination || memory.sizes.size);

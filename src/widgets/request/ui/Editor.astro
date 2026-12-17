@@ -2,6 +2,7 @@
 import Glyph from '@/shared/ui/Glyph.astro';
 import RequestContacts from './RequestContacts.astro';
 import Quantity from '@/shared/ui/Quantity.astro';
+import { units } from '@/entities/draft';
 import Attachment from './Attachment.astro';
 import { request, catalog } from '@/shared/lib/routes';
 const { compact = false } = Astro.props;
@@ -49,7 +50,7 @@ const PreviewHeading = compact ? 'h2' : 'h1';
                 </div>
               </div>
               <div>
-                <Quantity />
+                <Quantity units={units} />
                 <small class="text-xs text-muted" data-unspecified>
                   Количество уточнить
                 </small>

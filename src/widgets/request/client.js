@@ -260,7 +260,7 @@ export function bindDraft() {
         return;
       }
       if (input && !input.reportValidity()) return;
-      if (!changeLine(id, input?.value.trim() || '', row?.querySelector('[data-unit]').value || 'м')) return;
+      if (!changeLine(id, input?.value.trim() || '', row?.querySelector('[data-unit]').value || button.dataset.defaultUnit || 'м')) return;
       const same = document.getElementById(id);
       if (same?.hasAttribute('data-row')) bindQuantity(same, id);
       if ($('#preview') && !$('#preview').hidden) $('#edit').click();

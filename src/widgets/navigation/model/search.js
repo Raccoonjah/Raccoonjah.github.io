@@ -2,7 +2,7 @@ import { navigate } from 'astro:transitions/client';
 import { profile, pipes } from '@/shared/lib/routes';
 import {
   products, directions, sections, types, plural, isProfile, cross, coating,
-  sectionPath, typePath, matchProducts, matchesText, normalize, pipeShape,
+  sectionPath, typePath, matchProducts, matchesText, normalize, pipeShape, inventory, searchInventory,
 } from '@/entities/catalog';
 import { memory } from '@/entities/draft';
 
@@ -38,8 +38,16 @@ function selection(records, query) {
   };
 }
 
+const extraProducts = inventory.filter(p => !products.some(original => original.id === p.id));
 function findLinks(query) {
   const links = [];
+  const matches = searchInventory(extraProducts, query);
+  for (const section of sections) {
+    const group = matches.filter(p => p.sectionId === section.id);
+    if (!group.length) continue;
+    const href = `${sectionPath(section)}?q=${encodeURIComponent(query)}#table`;
+    links.push([group.length === 1 ? group[0].name : `${section.title} · ${plural(group.length, 'вариант', 'варианта', 'вариантов')}`, href]);
+  }
   if (/\dx\d/.test(normalize(query))) return links;
   if (matchesText('Профильные трубы', query)) links.push(['Профильные трубы', profile]);
   for (const s of sections) if (matchesText(s.title, query)) links.push([s.title, sectionPath(s)]);

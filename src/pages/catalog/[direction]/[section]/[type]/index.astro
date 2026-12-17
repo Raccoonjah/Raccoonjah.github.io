@@ -1,0 +1,20 @@
+---
+import Layout from '@/app/Layout.astro';
+import { BlackSection } from '@/views/catalog';
+import { Quote } from '@/views/home';
+import { kindById, types } from '@/entities/catalog';
+
+export const getStaticPaths = () => types.flatMap(({ id, title, section }) => {
+  const kind = kindById.get(id);
+  return kind ? [{
+    params: { direction: section.parentId, section: section.slug, type: kind.path },
+    props: { section, type: { id, title } },
+  }] : [];
+});
+const { section, type } = Astro.props;
+---
+
+<Layout title={type.title}>
+  <BlackSection section={section} type={type} />
+  <Quote />
+</Layout>

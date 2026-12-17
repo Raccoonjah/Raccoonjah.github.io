@@ -1,11 +1,15 @@
-import { products, types, details, photo, decimal, sizeLabel } from '@/entities/catalog';
-import { lines, changeLine, quantityError } from '@/entities/draft';
+import { inventory, types, photo, decimal, sizeLabel, properties } from '@/entities/catalog';
+import { lines, changeLine, memory, quantityError, requestUnits } from '@/entities/draft';
 
 export function describe(id) {
-  const product = products.find((p) => p.id === id);
-  if (product) return { title: product.title, description: details(product), image: photo(product) };
+  const product = inventory.find((p) => p.id === id);
+  if (product) return {
+    title: product.name,
+    description: properties(product).map(([key, value]) => `${key}: ${value}`).join(' · '),
+    image: photo(product),
+  };
   const type = types.find((t) => t.id === id);
-  if (type) return { title: type.title, description: `${type.section.title} · Подобрать исполнение` };
+  if (type) return { title: type.title, description: `${type.section.title} · ${memory.sizes.get(id) || 'Подобрать исполнение'}` };
   const [, kind, size, wall] = id.split(':');
   const dimension = size ? sizeLabel(size) : '';
   const measure = dimension + (wall ? (size ? ' × ' : 'Стенка ') + decimal(wall) : '');
@@ -29,6 +33,10 @@ export function bindQuantity(row, id) {
   const hint = row.querySelector('[data-unspecified]');
   const inlineError = row.querySelector('[data-volume-error]');
   const line = lines.get(id);
+  if (row.hasAttribute('data-line')) {
+    const product = inventory.find(p => p.id === id);
+    if (product) unit.replaceChildren(...requestUnits(product.unit, product.sectionId).map(u => new Option(u, u)));
+  }
   input.value = line?.quantity ?? (inlineError ? input.value : '');
   unit.value = line?.unit ?? (inlineError ? unit.value : 'м');
   const update = () => {

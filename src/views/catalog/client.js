@@ -1,7 +1,7 @@
 import { navigate } from 'astro:transitions/client';
 import { types, products, isProfile, plural, cross, decimal, coating as coatingOf } from '@/entities/catalog';
 import { memory } from '@/entities/draft';
-import { bindPipes } from './pipes.js';
+import { bindResults } from './results.js';
 
 let opened = false,
   focusFilter = '';
@@ -32,11 +32,11 @@ function bindMetals({ metal, onMetalChange }) {
 export function bindCatalog(signal, resume, selection) {
   const params = new URLSearchParams(location.search);
   if (document.querySelector('[data-metal-picker]')) bindMetals(selection);
-  const pipes = document.querySelector('[data-pipe-view]');
-  if (pipes) {
+  const results = document.querySelector('[data-pipe-view]');
+  if (results) {
     opened = false;
     focusFilter = '';
-    bindPipes(pipes, signal, resume);
+    bindResults(results, signal, resume);
     return;
   }
   const section = document.querySelector('[data-current-section]');

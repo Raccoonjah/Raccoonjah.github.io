@@ -108,8 +108,9 @@ function allLabel(s: Section) {
                     {g.types.map((t) => (
                       <li>
                         <a
-                          class="block text-base font-normal text-primary hover:underline focus-visible:-outline-offset-2 mobile:py-2.5"
+                          class="block text-base font-normal text-primary hover:underline focus-visible:-outline-offset-2 aria-[current=page]:bg-mist aria-[current=page]:font-bold mobile:py-2.5"
                           href={typePath(s, t.id)}
+                          aria-current={Astro.url.pathname === typePath(s, t.id) ? 'page' : undefined}
                           title={t.title}
                         >
                           {s.id === 'black-pipes' ? t.title.replace(/ (?:стальные )?трубы(?= |$)/, '') : t.title}

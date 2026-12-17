@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import products from '../src/entities/catalog/model/products.json' with { type: 'json' };
 import { matchProducts } from '../src/entities/catalog/model/search.js';
-import { defaultSize, pageNumbers, pipePage } from '../src/views/catalog/model/pipePages.js';
+import { defaultSize, pageNumbers, resultPage as pipePage } from '../src/views/catalog/model/pages.js';
 
 const ids = (result) => result.rows.map((p) => p.id);
 

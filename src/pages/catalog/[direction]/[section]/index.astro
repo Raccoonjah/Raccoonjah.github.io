@@ -1,6 +1,6 @@
 ---
 import Layout from '@/app/Layout.astro';
-import { Pipes, SectionPage } from '@/views/catalog';
+import { BlackSection, SectionPage } from '@/views/catalog';
 import { Quote } from '@/views/home';
 import { sections } from '@/entities/catalog';
 export const getStaticPaths = () =>
@@ -12,9 +12,9 @@ const { section } = Astro.props;
 ---
 
 <Layout title={section.title}>
-  {section.id === 'black-pipes' ? (
+  {section.parentId === 'black' ? (
     <>
-      <Pipes section={section} />
+      <BlackSection section={section} />
       <Quote />
     </>
   ) : <SectionPage section={section} />}

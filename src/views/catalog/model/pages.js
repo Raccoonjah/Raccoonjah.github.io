@@ -1,10 +1,17 @@
 export const pageSizes = [2, 5, 10, 20, 50];
 export const defaultSize = 10;
 
-const byName = (a, b) => a.title.localeCompare(b.title, 'ru') || a.grade.localeCompare(b.grade, 'ru');
-const bySize = (a, b) =>
-  (a.widthMm ?? a.nominalMm ?? a.diameterMm) - (b.widthMm ?? b.nominalMm ?? b.diameterMm) ||
-  (a.heightMm ?? 0) - (b.heightMm ?? 0) || a.wallMm - b.wallMm;
+const collator = new Intl.Collator('ru', { numeric: true });
+const byName = (a, b) => collator.compare(a.name ?? a.title, b.name ?? b.title) || collator.compare(a.grade, b.grade);
+const dimensions = p => p.dimensions ?? [p.widthMm ?? p.nominalMm ?? p.diameterMm, p.heightMm ?? 0, p.wallMm];
+function bySize(a, b) {
+  const left = dimensions(a), right = dimensions(b);
+  for (let i = 0; i < Math.max(left.length, right.length); i++) {
+    const diff = (left[i] ?? 0) - (right[i] ?? 0);
+    if (diff) return diff;
+  }
+  return 0;
+}
 const orders = {
   name: byName,
   reverse: (a, b) => byName(b, a),
@@ -12,7 +19,7 @@ const orders = {
   large: (a, b) => bySize(b, a),
 };
 
-export function pipePage(matches, order, requestedPage, size) {
+export function resultPage(matches, order, requestedPage, size) {
   const results = order ? [...matches].sort(orders[order]) : matches;
   const total = results.length;
   const pages = Math.ceil(total / size);
