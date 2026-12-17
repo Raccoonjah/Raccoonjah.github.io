@@ -3,8 +3,13 @@
 function words(value) {
   return String(value).toLowerCase().replaceAll('ё', 'е').replaceAll('m', 'м')
     .replace(/[‐‑–—]/g, '-').replace(/(\d),(?=\d)/g, '$1.')
-    .replace(/(\d)мм(?=\s|$)/g, '$1').replace(/(гост|din|dn|pn|ду|ral)(?=\d)/g, '$1 ')
+    .replace(/(\d)мм(?=\s|$)/g, '$1').replace(/(гост|din|ral)(?=\d)/g, '$1 ')
     .replace(/(\d)\s*[×xх]\s*(?=\d+(?:\.\d+)?(?:\s|[×xх·;)]|$))/g, '$1×')
+    // Keep qualifiers bound to the value they describe. PN 10 is not DN 10,
+    // and «без покрытия» does not imply «без гайки».
+    .replace(/(^|\s)(?:dn|ду)\s*(?=\d)/g, '$1dn')
+    .replace(/(^|\s)(?:pn|ру)\s*(?=\d)/g, '$1pn')
+    .replace(/(^|\s)(с|без)\s+(гайкой|гайки|покрытия)(?=\s|$)/g, '$1$2-$3')
     .replace(/(^|\s)м\s+(?=\d)/g, '$1м').replace(/[ø⌀№]/g, ' ')
     .split(/[\s·;:()]+/).filter(term => term && term !== 'мм');
 }
@@ -21,6 +26,9 @@ export function searchInventory(rows, query) {
       p.attrs.standard?.match(/\d+(?=-)/)?.[0]].filter(Boolean).join(' '));
     return terms.every(term => {
       if (/^м\d+$/.test(term)) return p.attrs.thread === Number(term.slice(1));
+      if (/^dn\d+$/.test(term)) return tokens.includes(term) || p.attrs.nominal === Number(term.slice(2));
+      if (/^pn\d+$/.test(term)) return p.attrs.pn === Number(term.slice(2));
+      if (term.startsWith('dn') && term.includes('×')) return tokens.includes(term);
       if (term.includes('×') && /^м?\d+(?:\.\d+)?(?:×\d+(?:\.\d+)?)+$/.test(term)) {
         if (term.startsWith('м') && !p.attrs.thread) return false;
         const parts = term.replace(/^м/, '').split('×').map(Number);

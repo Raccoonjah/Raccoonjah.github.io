@@ -132,7 +132,7 @@ export function bindResults(table, signal, resume) {
   const saved = bindReturn(rows, search, signal, resume);
   if (resume && saved?.query) query = saved.query;
   let selected = {};
-  for (const { key } of facets(range, typeId, Object.fromEntries(params))) {
+  for (const { key } of facets(range, typeId, Object.fromEntries(params), true)) {
     const value = params.get(key);
     if (value) selected[key] = value.replace(/^(\d+),(\d+)$/, '$1.$2');
   }
@@ -166,7 +166,7 @@ export function bindResults(table, signal, resume) {
   function refresh(requested = 1, initial = false) {
     const all = assortment(range.id, typeId);
     const candidates = searchInventory(all, query);
-    const fields = facets(range, typeId, selected);
+    const fields = facets(range, typeId, selected, true);
     if (!fixed) fields.unshift({
       key: 'type', label: range.typeLabel, options: types.map(t => ({ value: t.id, label: t.title })),
     });

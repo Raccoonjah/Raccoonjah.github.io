@@ -77,6 +77,18 @@ test('02.5: крепёж, диаметр, комплектность, станд
   assert.deepEqual(ids(select('sections', '', {}, '10 × 23')), []);
 });
 
+test('Контекст чисел и уточнений не теряется при поиске', () => {
+  const find = (slug, query) => ids(select(slug, '', {}, query));
+  assert.deepEqual(find('fittings', 'DN 10'), ['F12', 'F13', 'F42']);
+  assert.deepEqual(find('fittings', 'Ру 10'), ['F02', 'F25', 'F29']);
+  assert.deepEqual(find('fittings', 'Ду15 PN10'), ['F02', 'F29']);
+  assert.deepEqual(find('pipes', 'Ду 20'), ['P05']);
+  assert.deepEqual(find('hardware', 'М12 без гайки'), ['M01']);
+  assert.deepEqual(find('hardware', 'М12 с гайкой'), ['M06']);
+  assert.deepEqual(find('hardware', 'М12 без покрытия'), ['M01', 'M06']);
+  assert.deepEqual(find('pipes', 'Труба электросварная Ø57 × 3,5 мм ГОСТ 10704-91'), ['b05']);
+});
+
 test('02.8: переход круг → полоса, без заимствования ГОСТа и диаметра', () => {
   const steel = ranges.find(r => r.id === 'black-tool-steel');
   assert.deepEqual(['01', '02'].map(t => select('tool-steel', t).length), [8, 7]);

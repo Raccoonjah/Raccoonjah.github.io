@@ -17,7 +17,7 @@ export function dependentFields(typeId, key) {
   const [switchKey, modes] = switches[typeId] ?? [];
   return switchKey === key ? Object.values(modes).flat() : [];
 }
-export function facets(range, typeId, selected = {}) {
+export function facets(range, typeId, selected = {}, legacy = false) {
   const rows = assortment(range.id, typeId);
   const keys = typeId ? kindById.get(typeId).fields : range.fields;
   const [switchKey, modes = {}] = switches[typeId] ?? [];
@@ -31,7 +31,7 @@ export function facets(range, typeId, selected = {}) {
     })) }];
   });
   // Keep pilot-05 bookmarks and links from the original global pipe search editable.
-  if (range.id === 'black-pipes') {
+  if (range.id === 'black-pipes' && legacy) {
     if (selected.legacySize) fields.unshift({ key: 'legacySize', label: 'Размер, мм', options:
       [...new Set(rows.map(p => p.legacySize))].map(value => ({ value, label: value.startsWith('du') ? `Ду ${value.slice(2)}` : value.includes('x') ? value.replace('x', ' × ') : `Ø${value}` })) });
     for (const key of typeId && !selected.legacySize ? [] : ['wall', 'grade', 'standard']) {

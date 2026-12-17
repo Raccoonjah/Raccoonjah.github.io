@@ -61,5 +61,8 @@ export const sizeLabel = (size: string) => {
 export const dimension = (p: Product) => `${sizeLabel(cross(p))} × ${decimal(p.wallMm)}`;
 export const photo = (p: { image: string }) => url(`catalog/${p.image}`);
 export const coating = (p: Product) => p.typeId === 'black-pipes-08' ? 'zinc' : 'steel';
-export const productPath = (p: Product) =>
-  `${isProfile(p) ? profile : pipes}?size=${cross(p)}&wall=${p.wallMm}#${p.id}`;
+export const productPath = (p: Product) => {
+  const params = new URLSearchParams({ size: cross(p), wall: String(p.wallMm) });
+  if (!isProfile(p)) params.set('standard', p.standard);
+  return `${isProfile(p) ? profile : pipes}?${params}#${p.id}`;
+};

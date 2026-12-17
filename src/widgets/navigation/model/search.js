@@ -25,7 +25,8 @@ function selection(records, query) {
   if (normalize(query).includes(normalize(first.grade))) common('grade', (p) => p.grade);
   if (profiles) common('coating', coating);
   else common('type', (p) => p.typeId);
-  common('standard', (p) => p.standard);
+  // A welded size in the legacy suggestions now has a second standard in the section.
+  common('standard', (p) => p.standard, !profiles);
   const section = types.find((t) => t.id === first.typeId).section;
   const path = [directions.find((d) => d.id === section.parentId).title, section.title];
   const shape = pipeShape(first);
@@ -38,13 +39,13 @@ function selection(records, query) {
   };
 }
 
-const extraProducts = inventory.filter(p => !products.some(original => original.id === p.id));
+const originalIds = new Set(products.map(p => p.id));
 function findLinks(query) {
   const links = [];
-  const matches = searchInventory(extraProducts, query);
+  const matches = searchInventory(inventory, query);
   for (const section of sections) {
     const group = matches.filter(p => p.sectionId === section.id);
-    if (!group.length) continue;
+    if (!group.some(p => !originalIds.has(p.id))) continue;
     const href = `${sectionPath(section)}?q=${encodeURIComponent(query)}#table`;
     links.push([group.length === 1 ? group[0].name : `${section.title} · ${plural(group.length, 'вариант', 'варианта', 'вариантов')}`, href]);
   }
