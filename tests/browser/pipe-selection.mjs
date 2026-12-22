@@ -251,7 +251,29 @@ async function pipeCard({ page, $, click, ready }) {
   assert.deepEqual(await $('#filters input:checked').evaluateAll(a => a.map(i => i.value)), ['57']);
 }
 
+async function unitList({ page, $, click }) {
+  await page.goto(new URL('product/P03/', root).href);
+  await page.evaluate(() => document.fonts.ready);
+  const unit = $('#P03 [data-unit]');
+  if (!await unit.evaluate(el => getComputedStyle(el).appearance === 'base-select')) return;
+  for (const height of [768, 900]) {
+    await page.setViewportSize({ width: 1280, height });
+    await click('#P03 [data-unit]');
+    const choices = await unit.locator('option').evaluateAll(options => options.map(o => {
+      const { top, bottom } = o.getBoundingClientRect();
+      return { value: o.value, top, bottom };
+    }));
+    assert.deepEqual(choices.map(o => o.value), ['м', 'т', 'кг', 'шт']);
+    assert.ok(choices.every(o => o.top >= 0 && o.bottom <= height && o.bottom > o.top),
+      `1280 × ${height}: все единицы видны без прокрутки`);
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    assert.equal(await unit.inputValue(), 'шт');
+  }
+}
+
 try {
+  await test('1280: список единиц на низком и обычном экранах', () => scenario(1280, unitList));
   for (const width of [1440, 768, 390]) {
     await test(`${width}: карточка, другие исполнения и возврат к пяти товарам`, () => scenario(width, pipeCard));
     await test(`${width}: смена вида и возврат к ВГП`, () => scenario(width, changeKind));

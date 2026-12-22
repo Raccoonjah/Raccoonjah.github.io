@@ -51,7 +51,9 @@
       & [data-unit]::picker-icon { @apply hidden; }
       & [data-unit]:open + span { @apply rotate-180; }
       & [data-unit]::picker(select) {
-        @apply my-1 min-w-[100px] border border-line bg-white text-ink shadow-[0_6px_16px_#05131e26] [position-try-order:normal];
+        @apply my-1 min-w-[100px] border border-line bg-white text-ink shadow-[0_6px_16px_#05131e26];
+        /* Let the picker flip above the field before it scrolls. */
+        @variant not-short { @apply min-h-max [position-try-order:normal]; }
       }
       & option { @apply flex min-h-11 cursor-pointer items-center justify-between px-3.5 font-medium hover:bg-surface; }
       & option:checked { @apply bg-mist font-bold text-link; }
