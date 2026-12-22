@@ -8,6 +8,7 @@ interface Props { product: (typeof inventory)[number]; hidden: boolean }
 const { product: p, hidden } = Astro.props;
 const price = p.price ? `от ${p.price.toLocaleString('ru-RU')} ₽/${p.priceUnit}` : 'По запросу';
 const characteristics = properties(p);
+const summary = properties(p, { summary: true }).slice(0, 4);
 const availableUnits = requestUnits(p.unit, p.sectionId);
 ---
 
@@ -36,7 +37,7 @@ const availableUnits = requestUnits(p.unit, p.sectionId);
       'pipe-list:col-span-full pipe-list:row-start-2 pipe-list:grid-cols-[224fr_224fr_268fr_452fr] pipe-list:compact:grid-cols-4 pipe-list:mobile:grid-cols-2 pipe-list:mobile:gap-y-3',
       'pipe-photo:mt-5 pipe-photo:mobile:mt-4',
     ]}>
-      {characteristics.slice(0, 4).map(([label, value]) => (
+      {summary.map(([label, value]) => (
         <div class="min-w-0 pipe-list:pr-3 pipe-photo:grid pipe-photo:grid-cols-[min(218px,54%)_1fr]">
           <dt class="pr-2 font-normal text-muted pipe-list:mb-1 pipe-list:text-sm pipe-photo:compact:text-sm/6">{label}</dt>
           <dd class="font-bold">{value}</dd>

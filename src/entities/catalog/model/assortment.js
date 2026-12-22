@@ -45,8 +45,10 @@ export function fieldLabel(key, range, typeId) {
   if (key === 'thread') return !typeId ? 'Диаметр, мм' : typeId === 'black-hardware-05' ? 'Под крепёж' : 'Резьба';
   if (key === 'standard' && (range === sheets || range === pipes || (range === fittings && !typeId) ||
     (range === sections && typeId !== 'black-sections-02'))) return 'ГОСТ / ТУ';
-  if (range === pipes && key === 'diameter') return 'Наружный диаметр, мм';
+  if (range === pipes && key === 'grade') return 'Сплав / Марка стали';
+  if (range === pipes && key === 'wall') return 'Стенка, мм';
   if (range === pipes && key === 'dn') return 'Номинальный диаметр DN';
+  if (key === 'type') return range.typeLabel;
   if (range === sections && key === 'size') return 'Размер, мм';
   if (key === 'profile' && typeId) return typeId === 'black-sections-02' ? 'Профиль балки' : 'Профиль швеллера';
   if (range === fittings) {
@@ -61,6 +63,7 @@ export function fieldLabel(key, range, typeId) {
 }
 export function fieldValue(key, value, typeId) {
   if (Array.isArray(value)) return value.map(v => fieldValue(key, v, typeId)).join(' · ');
+  if (key === 'type') return titles.get(value) ?? value;
   if (key === 'legacySize') return value.startsWith('du') ? `Ду ${value.slice(2)}` : value.includes('x') ? value.replace('x', ' × ') : `Ø${decimal(value)}`;
   if (key === 'thread') return typeId ? `М${value}` : `${value} мм`;
   if (key === 'nominal') return `Ду ${value}`;
@@ -69,9 +72,13 @@ export function fieldValue(key, value, typeId) {
   const suffix = Object.hasOwn(labels, key) && labels[key].split(', ')[1];
   return suffix ? `${decimal(value)} ${suffix}` : String(value);
 }
-export function properties(p) {
-  const attrs = Object.entries(p.attrs).filter(([key, value]) =>
-    key !== 'size' && !(key === 'material' && value === p.attrs.grade));
+export function properties(p, { summary = false } = {}) {
+  const attrs = Object.entries(p.attrs).filter(([key, value]) => {
+    // Profile rows already show both dimensions in the cross section. Reserve
+    // the remaining columns for wall, grade and standard; keep full details.
+    if (summary && p.sectionId === pipes.id && p.attrs.cross && ['width', 'height'].includes(key)) return false;
+    return key !== 'size' && !(key === 'material' && value === p.attrs.grade);
+  });
   return attrs.map(([key, value]) => {
     let caption = labels[key].split(', ')[0];
     if (key === 'thread' && p.typeId === 'black-hardware-05') caption = 'Под крепёж';

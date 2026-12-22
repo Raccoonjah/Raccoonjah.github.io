@@ -15,8 +15,9 @@ export function describe(id) {
     const kind = types.find(t => t.id === scope);
     const section = kind?.section ?? sections.find(s => s.id === scope);
     const range = ranges.find(r => r.id === section?.id);
-    const conditions = [...new URLSearchParams(encoded)].map(([key, value]) =>
-      key === 'q' ? `Размер: ${value}` : conditionText(range, kind?.id, key, value));
+    const params = new URLSearchParams(encoded);
+    const conditions = [...new Set(params.keys())].map(key =>
+      key === 'q' ? `Размер: ${params.get(key)}` : conditionText(range, kind?.id, key, params.getAll(key)));
     if (memory.sizes.has(id)) conditions.push(memory.sizes.get(id));
     return { title: `Подбор: ${kind?.title ?? section?.title ?? 'металлопрокат'}`,
       description: conditions.join(' · ') || 'Уточнить параметры' };

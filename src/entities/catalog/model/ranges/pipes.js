@@ -1,14 +1,14 @@
 import legacy from '../products.json' with { type: 'json' };
 import { item, mm, section } from './shared.js';
 
-const roundFields = 'diameter wall grade standard';
-const profileFields = 'width height wall grade standard';
-export const pipes = section('pipes', 'Все трубы', 'Вид трубы', 'material standard', [
+const roundFields = 'wall grade standard diameter';
+const profileFields = 'height wall grade standard';
+export const pipes = section('pipes', 'Все трубы', 'Вид трубы', 'height wall grade standard diameter', [
   ['hot-rolled', roundFields],
   ['thick-wall', roundFields],
   ['cold-drawn', roundFields],
   ['welded', roundFields],
-  ['galvanized', 'pipeKind nominal diameter wall grade standard'],
+  ['galvanized', 'pipeKind legacySize nominal diameter wall grade standard'],
   ['cast-iron', 'dn lining standard'],
   ['steel-profile', profileFields],
   ['galvanized-profile', profileFields],
@@ -17,7 +17,7 @@ export const pipes = section('pipes', 'Все трубы', 'Вид трубы', 
   ['tubing', 'conditional wall strength variant standard'],
   ['gas-lift', roundFields],
   ['resistant', 'diameter wall resistance grade standard'],
-], { jump: 'Ко всем трубам', limit: 10 });
+], { jump: 'Ко всем трубам', limit: 10, multiSelect: true });
 
 function pipe(id, kind, title, dims, grade, standard, price, extra = {}) {
   const [a, b] = dims;

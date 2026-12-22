@@ -1,8 +1,9 @@
 ---
-import { assortment, productCount, ranges, type Section } from '@/entities/catalog';
+import { assortment, facets, productCount, ranges, type Section } from '@/entities/catalog';
 import { request } from '@/shared/lib/routes';
 import Glyph from '@/shared/ui/Glyph.astro';
 import ProductRow from './ProductRow.astro';
+import FacetFilters from './FacetFilters.astro';
 import { pageSizes } from '../model/pages.js';
 
 interface Props { section: Section; type?: { id: string; title: string } }
@@ -31,6 +32,7 @@ const pageButton = 'grid size-10 shrink-0 place-items-center font-bold text-link
       </button>
     </form>
   </div>
+  {range.multiSelect ? <FacetFilters fields={facets(range, type?.id)} /> : <>
   <div id="filters" class:list={[
     'mt-6 grid min-w-0 gap-4 empty:hidden compact:grid-cols-3 mobile:mt-4 mobile:grid-cols-2 mobile:gap-2',
     type ? 'min-[1151px]:auto-cols-fr min-[1151px]:grid-flow-col' : 'min-[1151px]:grid-cols-[minmax(0,1.5fr)_repeat(var(--fields),minmax(0,1fr))]',
@@ -46,6 +48,7 @@ const pageButton = 'grid size-10 shrink-0 place-items-center font-bold text-link
       <select class="absolute inset-0 h-full w-full opacity-0" autocomplete="off"></select>
     </label>
   </template>
+  </>}
   <div class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm empty:hidden" id="extra-conditions"></div>
   <p class="mt-3 text-sm text-link empty:hidden" id="filter-notice" role="status"></p>
   <div class="my-4 flex flex-wrap items-center justify-end gap-y-3 font-bold mobile:justify-between">

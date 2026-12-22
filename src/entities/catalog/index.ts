@@ -5,7 +5,7 @@ import { catalog, pipes, profile, url } from '@/shared/lib/routes';
 import { kindById } from './model/assortment.js';
 
 export { inventory, kindById, ranges, assortment, properties, fieldLabel, fieldValue } from './model/assortment.js';
-export { selection, switchSelection, kindOptions, readConditions, dependentFields } from './model/filters.js';
+export { selection, facets, changeFacet, switchSelection, kindOptions, readConditions, dependentFields } from './model/filters.js';
 export { searchInventory } from './model/localSearch.js';
 export { conditionText, pickRequest } from './model/pick.js';
 

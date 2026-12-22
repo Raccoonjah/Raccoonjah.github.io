@@ -5,6 +5,7 @@ import {
 import { lines, memory } from '@/entities/draft';
 import { syncDraftControls } from '@/widgets/request/client';
 import { pageNumbers, resultPage } from './model/pages.js';
+import { bindFacetFilters } from './facetFilters.js';
 
 // Preserve unsent edits only for this history entry. Lines edited in the request win.
 const visits = new Map();
@@ -140,6 +141,11 @@ export function bindResults(table, signal, resume) {
   rows.forEach(bindDetails);
   let { typeId, selected } = readConditions(range, fixed, params);
   let query = params.get('q')?.trim() ?? '';
+  const evaluate = conditions => selection(range, typeId, conditions, query);
+  const filters = range.multiSelect && bindFacetFilters($('#filters'), typeId, signal, evaluate, next => {
+    selected = next;
+    refresh();
+  });
   search.value = query;
   const saved = bindReturn(rows, search, signal, resume);
   const notice = $('#filter-notice');
@@ -157,7 +163,10 @@ export function bindResults(table, signal, resume) {
   function updateAddress() {
     const url = new URL(location.pathname, location.href);
     if (!fixed && typeId) url.searchParams.set('type', typeId);
-    for (const [key, value] of Object.entries(selected)) url.searchParams.set(key === 'legacySize' ? 'size' : key === 'unknownKind' ? 'type' : key, value);
+    for (const [key, choices] of Object.entries(selected)) {
+      const name = key === 'legacySize' ? 'size' : key === 'unknownKind' ? 'type' : key;
+      for (const value of [choices].flat()) url.searchParams.append(name, value);
+    }
     if (query) url.searchParams.set('q', query);
     if (table.dataset.pipeView === 'photo') url.searchParams.set('view', 'photo');
     if (Number(limit.value) !== range.limit) url.searchParams.set('limit', limit.value);
@@ -177,7 +186,8 @@ export function bindResults(table, signal, resume) {
     for (const [key, value] of Object.entries(selected)) {
       const label = conditionText(range, typeId, key, value);
       descriptions.push(label);
-      if (fields.some(f => f.key === key && f.options.some(o => o.value === value))) continue;
+      const field = fields.find(f => f.key === key);
+      if (field && [value].flat().every(v => field.options.some(o => o.value === v))) continue;
       // A bookmark can carry a retired value or a field no longer offered.
       // Keep it visible and removable, never silently broaden the selection.
       const remove = document.createElement('button');
@@ -186,6 +196,7 @@ export function bindResults(table, signal, resume) {
       if (!noResults) remove.dataset.condition = key;
       remove.textContent = `Снять условие «${label}»`;
       remove.onclick = () => {
+        selected = { ...selected };
         delete selected[key];
         refresh();
         $('#pipes-title').focus({ preventScroll: true });
@@ -209,9 +220,13 @@ export function bindResults(table, signal, resume) {
     button.dataset.defaultUnit = ({ pipes: 'м', mesh: 'м²', hardware: 'кг', 'tool-steel': 'кг', sections: 'т' })[section.slug] ?? 'шт';
   }
   function refresh(requested = 1, initial = false, dropped = []) {
-    const { scope: all, fields, matches } = selection(range, typeId, selected, query);
-    if (!fixed) fields.unshift({ key: 'type', label: range.typeLabel, options: kindOptions(range, types, selected, query) });
-    renderFilters(table, fields, { ...selected, type: typeId });
+    const evaluated = evaluate(selected);
+    const { scope: all, fields, matches } = evaluated;
+    if (filters) filters.sync(selected, evaluated);
+    else {
+      if (!fixed) fields.unshift({ key: 'type', label: range.typeLabel, options: kindOptions(range, types, selected, query) });
+      renderFilters(table, fields, { ...selected, type: typeId });
+    }
     notice.textContent = dropped.length ? `Сняты несовместимые условия: ${dropped.join(', ')}.` : '';
     $('[data-sort-label]').textContent = sort.selectedOptions[0].textContent;
     if (initial && rows.has(location.hash.slice(1))) {
@@ -253,7 +268,7 @@ export function bindResults(table, signal, resume) {
     refresh(n);
     start();
   }
-  $('#filters').onchange = ({ target }) => {
+  if (!filters) $('#filters').onchange = ({ target }) => {
     const key = target.dataset.filter;
     if (key === 'type' || dependentFields(typeId, key).length) {
       const nextType = key === 'type' ? target.value : typeId;
@@ -278,6 +293,7 @@ export function bindResults(table, signal, resume) {
   $('#pipe-search').onsubmit = (event) => {
     event.preventDefault();
     query = search.value.trim();
+    if (filters) selected = filters.current();
     refresh();
   };
   for (const reset of table.querySelectorAll('[data-reset]')) {

@@ -9,7 +9,7 @@ const measurement = /^(?:[Ø⌀МM]|DN|Ду)?\s*\d+(?:[.,]\d+)?(?:\s*[xх×]\s*\
 
 export function conditionText(range, typeId, key, value) {
   const label = fieldLabel(key, range, typeId).split(', ')[0];
-  const text = fieldValue(key, value, typeId);
+  const text = [value].flat().map(v => fieldValue(key, v, typeId)).join(' или ');
   return text.startsWith(label + ' ') ? text : `${label}: ${text}`;
 }
 
@@ -21,9 +21,12 @@ export function pickRequest(range, typeId, selected, query) {
   const rows = assortment(range.id);
   const saved = new URLSearchParams();
   const notes = [];
-  for (const [key, value] of entries) {
-    if ((sizes.has(key) && measurement.test(value)) || rows.some(p => fits(p, { [key]: value }))) saved.set(key, value);
-    else notes.push(conditionText(range, typeId, key, value));
+  for (const [key, choices] of entries) {
+    // The same set of sizes must identify one request regardless of click order.
+    for (const value of [choices].flat().sort()) {
+      if ((sizes.has(key) && measurement.test(value)) || rows.some(p => fits(p, { [key]: value }))) saved.append(key, value);
+      else notes.push(conditionText(range, typeId, key, value));
+    }
   }
   if (query && measurement.test(query)) saved.set('q', query);
   else if (query) notes.push(`Поиск: ${query}`);

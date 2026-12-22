@@ -26,7 +26,7 @@ test('Все 97 видов имеют адрес и схему, каждый а�
       assert.match(kind.path, /^[a-z0-9-]+$/);
       assert.ok(kind.fields.every(key => fieldLabel(key, range, kind.id)));
       for (const facet of facets(range, kind.id)) {
-        assert.ok(facet.options.length > 1);
+        if (!range.multiSelect) assert.ok(facet.options.length > 1);
         for (const option of facet.options) {
           assert.ok(option.label && !option.label.includes('undefined') && option.value !== '—');
           assert.ok(assortment(range.id, kind.id).some(p => fits(p, { [facet.key]: option.value })));
@@ -54,8 +54,8 @@ test('Смена вида сохраняет совместимые параме
   const nuts = compatible(hardware, 'black-hardware-03', { thread: '12', length: '60', kit: 'С гайкой' });
   assert.deepEqual(nuts, { thread: '12' });
   assert.deepEqual(ids(select('hardware', '03', nuts)), ['M03']);
-  assert.deepEqual(fields('pipes', '04'), ['diameter', 'wall', 'grade', 'standard']);
-  assert.deepEqual(fields('pipes', '07'), ['width', 'height', 'wall', 'grade', 'standard']);
+  assert.deepEqual(fields('pipes', '04'), ['wall', 'grade', 'standard', 'diameter']);
+  assert.deepEqual(fields('pipes', '07'), ['height', 'wall', 'grade', 'standard']);
   assert.ok(!fields('mesh', '03').includes('panel'));
   assert.ok(fields('mesh', '03', { supply: 'Карта' }).includes('panel'));
   assert.ok(!fields('mesh', '03', { supply: 'Рулон' }).includes('panel'));

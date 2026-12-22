@@ -23,10 +23,12 @@ test('06Б: в каждом из 97 видов есть реальный выб�
         const selected = { [first.key]: option.value };
         const { matches, fields: next } = selection(range, id, selected, '');
         assert.ok(matches.length, `${id} ${first.key} ${option.value}`);
-        for (const field of next) for (const { value, disabled } of field.options) {
-          const parent = dependentFields(id, field.key).length;
-          const other = parent ? {} : selected;
-          const found = scope.some(row => fits(row, { ...other, [field.key]: value }));
+        for (const field of next) for (const { value, disabled, count } of field.options) {
+          const children = dependentFields(id, field.key);
+          const reset = children.length && (!range.multiSelect || children.includes(first.key));
+          const other = reset ? {} : selected;
+          const found = scope.filter(row => fits(row, { ...other, [field.key]: value })).length;
+          assert.equal(count, found, `${id} ${first.key} → ${field.key} ${value}`);
           assert.equal(disabled, !found, `${id} ${first.key} → ${field.key} ${value}`);
         }
       }

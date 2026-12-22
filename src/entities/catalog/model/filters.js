@@ -15,36 +15,47 @@ function compareValues(left, right) {
 }
 const switches = {
   'black-mesh-03': ['supply', { Карта: ['panel'], Рулон: ['roll'] }],
-  'black-pipes-05': ['pipeKind', { ВГП: ['nominal'], Электросварные: ['diameter'] }],
+  // With both branches in scope, distinguish Ду and Ø even for the same number.
+  'black-pipes-05': ['pipeKind', { '': ['legacySize'], ВГП: ['nominal'], Электросварные: ['diameter'] }],
   'black-fittings-06': ['tee', { Равнопроходной: ['diameter', 'wall'], Переходной: ['main', 'branch'] }],
   'black-fittings-07': ['plug', { Эллиптическая: ['diameter', 'wall'], Фланцевая: ['dn', 'pn'], Поворотная: ['dn', 'pn'] }],
 };
 
 // A SKU can be certified to two standards or have multiple resistance properties.
 function valuesOf(product, key) {
+  if (key === 'type') return [product.typeId];
   const value = key === 'legacySize' ? product.legacySize : Object.hasOwn(product.attrs, key) ? product.attrs[key] : null;
   if (value == null || value === '' || value === '—') return [];
-  return Array.isArray(value) ? value : [String(value)];
+  return Array.isArray(value) ? [...new Set(value.map(String))] : [String(value)];
 }
-export const fits = (product, selected) => Object.entries(selected).every(([key, value]) =>
-  key === 'type' || valuesOf(product, key).includes(value));
+
+// AND across fields, OR between the requested values of a single field.
+export const fits = (product, selected) => Object.entries(selected).every(([key, wanted]) => {
+  const values = valuesOf(product, key);
+  return Array.isArray(wanted) ? wanted.some(v => values.includes(v)) : values.includes(wanted);
+});
 
 export function dependentFields(typeId, key) {
   const [parent, modes] = switches[typeId] ?? [];
   return parent && parent === key ? Object.values(modes).flat() : [];
 }
 
+export function changeFacet(typeId, selected, key, values) {
+  const next = { ...selected };
+  for (const child of dependentFields(typeId, key)) delete next[child];
+  if (values.length) next[key] = values;
+  else delete next[key];
+  return next;
+}
+
 function scheme(range, typeId, selected) {
   const [parent, modes = {}] = switches[typeId] ?? [];
-  const mode = parent && Object.hasOwn(modes, selected[parent]) ? selected[parent] : '';
+  const choice = selected[parent];
+  const single = Array.isArray(choice) ? (choice.length === 1 ? choice[0] : '') : choice;
+  const mode = parent && Object.hasOwn(modes, single) ? single : '';
   const children = Object.values(modes).flat();
   const fields = typeId ? kindById.get(typeId).fields : range.fields;
   const keys = fields.filter(key => !children.includes(key) || modes[mode]?.includes(key));
-  if (range.id === 'black-pipes' && selected.legacySize) {
-    // Pilot 05 bookmarks and header suggestions used a combined size.
-    keys.unshift('legacySize');
-    if (!typeId) keys.push('wall', 'grade');
-  }
   return { keys, parent, mode };
 }
 
@@ -55,13 +66,16 @@ export function facets(range, typeId, selected = {}) {
   const { keys, parent, mode } = scheme(range, typeId, selected);
   const branch = mode ? rows.filter(p => p.attrs[parent] === mode) : rows;
   return keys.flatMap(key => {
-    const source = key === parent ? rows : branch;
+    const source = range.multiSelect || key === parent ? rows : branch;
     const values = [...new Set(source.flatMap(p => valuesOf(p, key)))];
-    if (values.length < 2) return [];
+    if (!range.multiSelect && values.length < 2) return [];
     values.sort(compareValues);
-    return [{ key, label: fieldLabel(key, range, typeId), options: values.map(value => ({
-      value, label: fieldValue(key, value, typeId),
-    })) }];
+    const label = fieldLabel(key, range, typeId);
+    const options = values.map(value => {
+      const text = fieldValue(key, value, typeId);
+      return { value, label: range.multiSelect && label.endsWith(', мм') ? text.replace(/ мм$/, '') : text };
+    });
+    return [{ key, label, options, switcher: key === parent }];
   });
 }
 
@@ -70,13 +84,18 @@ export function selection(range, typeId, selected, query) {
   const candidates = searchInventory(scope, query);
   const fields = facets(range, typeId, selected);
   for (const field of fields) {
-    const parent = dependentFields(typeId, field.key).length > 0;
-    const others = { ...selected };
-    delete others[field.key];
-    // A parent can start a new branch even if all current dimensions conflict.
-    const rows = parent ? candidates : candidates.filter(p => fits(p, others));
-    const available = new Set(rows.flatMap(p => valuesOf(p, field.key)));
-    for (const option of field.options) option.disabled = !available.has(option.value);
+    // Exclude this field (and any size reset by switching it), never the search.
+    // Legacy single-select parents can still start a new, incompatible branch.
+    const others = field.switcher && !range.multiSelect ? {} : changeFacet(typeId, selected, field.key, []);
+    const counts = new Map();
+    for (const product of candidates) {
+      if (!fits(product, others)) continue;
+      for (const value of valuesOf(product, field.key)) counts.set(value, (counts.get(value) ?? 0) + 1);
+    }
+    for (const option of field.options) {
+      option.count = counts.get(option.value) ?? 0;
+      option.disabled = option.count === 0;
+    }
   }
   const matches = candidates.filter(p => fits(p, selected));
   return { fields, scope, matches };
@@ -182,13 +201,22 @@ export function switchSelection(range, typeId, selected, query, parent, value) {
 
 export function readConditions(range, fixed, params) {
   const kind = params.get('type');
-  const typeId = fixed || range.kinds.find(k => k.id === kind)?.id || '';
+  // Old links may restrict a section to a kind. Keep that condition removable
+  // without replacing the section's filters with the kind's schema.
+  const typeId = fixed || (!range.multiSelect && range.kinds.find(k => k.id === kind)?.id) || '';
   const selected = Object.create(null);
   for (const [key, value] of params) {
     if (!value || ['view', 'limit', 'page', 'sort', 'q', 'type'].includes(key) || key.startsWith('utm_')) continue;
     const name = key === 'size' && range.id === 'black-pipes' ? 'legacySize' : key;
-    selected[name] = value.replace(/^(\d+),(\d+)$/, '$1.$2');
+    const normalized = value.replace(/^(\d+),(\d+)$/, '$1.$2');
+    if (range.multiSelect) {
+      const choices = selected[name] ??= [];
+      if (!choices.includes(normalized)) choices.push(normalized);
+    } else selected[name] = normalized;
   }
-  if (kind && kind !== typeId) selected.unknownKind = kind;
+  if (kind && kind !== typeId) {
+    if (!fixed && range.multiSelect && range.kinds.some(k => k.id === kind)) selected.type = [kind];
+    else selected.unknownKind = kind;
+  }
   return { typeId, selected };
 }

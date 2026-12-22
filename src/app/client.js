@@ -31,9 +31,10 @@ document.addEventListener('astro:before-preparation', ({ from, to }) => {
     // selected condition remains removable even without a select control.
     for (const field of document.querySelectorAll('[data-filter], [data-condition]'))
       fields.push(field.dataset.filter ?? field.dataset.condition);
-    for (const name of fields) {
-      const value = source.searchParams.get(name);
-      if (value) href.searchParams.set(name, value);
+    for (const name of new Set(fields)) {
+      for (const value of source.searchParams.getAll(name)) {
+        if (value) href.searchParams.append(name, value);
+      }
     }
     if (/^#([a-zA-Z]\d+|table|need)$/.test(source.hash)) href.hash = source.hash;
     back = { href: href.pathname + href.search + href.hash, y: window.scrollY };

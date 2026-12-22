@@ -1,0 +1,59 @@
+---
+import Glyph from '@/shared/ui/Glyph.astro';
+import type { facets } from '@/entities/catalog';
+
+interface Props { fields: ReturnType<typeof facets> }
+const { fields } = Astro.props;
+const fullRow = fields.length === 3 || fields[0]?.switcher ? 0 : 2;
+const columns = fields.length === 5 && fields[2].key === 'grade'
+  ? 'min-[1151px]:grid-cols-[216fr_216fr_284fr_212fr_224fr]'
+  : fields.length === 5 ? 'min-[1151px]:grid-cols-[256fr_228fr_236fr_216fr_216fr]'
+  : fields.length === 4 ? 'min-[1151px]:grid-cols-[272fr_344fr_272fr_280fr]'
+  : 'min-[1151px]:auto-cols-fr min-[1151px]:grid-flow-col';
+---
+
+<div id="filters" role="group" aria-label="Фильтры" class:list={[
+  'relative mt-6 grid gap-4 compact:grid-cols-3 mobile:mt-4 mobile:grid-cols-2 mobile:gap-2', columns,
+]}>
+  {fields.map(({ key, label, options }, index) => (
+    <div data-facet class:list={[
+      'relative min-w-0 mobile:static',
+      fields.length % 2 === 1 && index === fullRow && 'mobile:col-span-full',
+    ]}>
+      <div data-facet-control class="group/facet flex h-full min-h-12 border border-line font-bold text-muted-on-photo transition-colors hover:border-link has-[:disabled]:border-line has-[[aria-expanded=true]]:border-link data-[active=true]:border-link data-[active=true]:bg-link data-[active=true]:text-white mobile:text-sm">
+        <button
+          type="button" data-filter={key} id={`filter-${index}`} disabled={!options.length}
+          aria-controls={`options-${index}`} aria-expanded="false"
+          class="flex min-w-0 flex-1 items-center justify-between gap-1 py-1 pr-3.5 pl-[15px] text-left leading-5 hover:bg-mist active:bg-row-pressed disabled:bg-surface disabled:text-muted group-data-[active=true]/facet:pr-0 group-data-[active=true]/facet:hover:bg-hover group-data-[active=true]/facet:active:bg-pressed mobile:px-2"
+        >
+          <span class="min-w-0 wrap-anywhere"><span data-filter-label>{label}</span><span data-selected class="whitespace-nowrap tabular-nums"></span>
+            {!options.length && <span class="block text-xs font-medium">Нет данных</span>}
+          </span>
+          {!!options.length && <span class="shrink-0 text-link transition-transform group-has-[[aria-expanded=true]]/facet:rotate-180 group-data-[active=true]/facet:hidden"><Glyph name="chevron" size={18} /></span>}
+        </button>
+        <button type="button" data-clear-filter aria-label={`Очистить фильтр «${label}»`} hidden class="grid w-11 shrink-0 place-items-center hover:bg-hover active:bg-pressed">
+          <Glyph name="close" size={20} />
+        </button>
+      </div>
+      <div
+        id={`options-${index}`} data-facet-panel role="group" aria-labelledby={`filter-${index}`} hidden
+        class:list={[
+          'absolute top-full z-10 mt-1.5 w-full min-w-max scroll-mb-3 border border-line bg-white py-1 shadow-[0_5px_16px_#05131e1a] mobile:inset-x-0 mobile:w-auto mobile:min-w-0',
+          (index === fields.length - 1 || index % 3 === 2) ? 'right-0' : 'left-0',
+        ]}
+      >
+        <div data-options class="catalog-scroll max-h-[min(288px,max(72px,calc(100dvh-280px)))] mobile:max-h-[min(308px,max(88px,calc(100dvh-264px)))]"></div>
+        <div class="px-[11px] pt-1.5 pb-[7px]">
+          <button type="button" data-apply class="btn primary min-h-11 w-full border-link bg-link px-2" aria-live="polite"></button>
+        </div>
+      </div>
+    </div>
+  ))}
+</div>
+<template id="facet-option">
+  <label class="flex min-h-9 cursor-pointer items-center gap-3 px-[15px] py-1.5 leading-5 hover:bg-surface has-[:focus-visible]:bg-mist has-[:disabled]:cursor-not-allowed has-[:disabled]:text-muted/65 has-[:disabled]:hover:bg-white mobile:min-h-11">
+    <input type="checkbox" autocomplete="off" class="size-4 shrink-0 cursor-pointer accent-link disabled:cursor-not-allowed mobile:size-5" />
+    <span data-value class="min-w-0 wrap-anywhere"></span>
+    <span data-option-count class="ml-auto text-right text-sm tabular-nums text-muted"></span>
+  </label>
+</template>
