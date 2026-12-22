@@ -15,8 +15,6 @@ function compareValues(left, right) {
 }
 const switches = {
   'black-mesh-03': ['supply', { Карта: ['panel'], Рулон: ['roll'] }],
-  // With both branches in scope, distinguish Ду and Ø even for the same number.
-  'black-pipes-05': ['pipeKind', { '': ['legacySize'], ВГП: ['nominal'], Электросварные: ['diameter'] }],
   'black-fittings-06': ['tee', { Равнопроходной: ['diameter', 'wall'], Переходной: ['main', 'branch'] }],
   'black-fittings-07': ['plug', { Эллиптическая: ['diameter', 'wall'], Фланцевая: ['dn', 'pn'], Поворотная: ['dn', 'pn'] }],
 };
@@ -24,7 +22,8 @@ const switches = {
 // A SKU can be certified to two standards or have multiple resistance properties.
 function valuesOf(product, key) {
   if (key === 'type') return [product.typeId];
-  const value = key === 'legacySize' ? product.legacySize : Object.hasOwn(product.attrs, key) ? product.attrs[key] : null;
+  const source = product.facetValues && Object.hasOwn(product.facetValues, key) ? product.facetValues : product.attrs;
+  const value = key === 'legacySize' ? product.legacySize : Object.hasOwn(source, key) ? source[key] : null;
   if (value == null || value === '' || value === '—') return [];
   return Array.isArray(value) ? [...new Set(value.map(String))] : [String(value)];
 }
@@ -59,6 +58,28 @@ function scheme(range, typeId, selected) {
   return { keys, parent, mode };
 }
 
+// A single diameter facet allows OR across scales without equating Ø20 and DN 20.
+function diameterScale(value) {
+  return value.startsWith('DN ') ? 1 : value.startsWith('НКТ ') ? 2 : 0;
+}
+function pipeDiameters(values, typeId, selected) {
+  const kinds = typeId ? [selected.pipeKind].flat() : [];
+  const kind = kinds.length === 1 && kinds[0];
+  const label = kind === 'ВГП' ? 'Условный проход (Ду)' : kind === 'Электросварные' ? 'Наружный диаметр, мм' : 'Диаметр';
+  const groups = ['Наружный диаметр, мм', 'Условный проход (Ду / DN)', 'Условный диаметр НКТ, мм'];
+  values.sort((a, b) => diameterScale(a) - diameterScale(b) || compareValues(a, b));
+  const options = values.map(value => {
+    const scale = diameterScale(value);
+    const tag = scale ? value : `Ø ${value.replace('.', ',')}`;
+    if (!typeId) return { value, tag, group: groups[scale], label: scale === 2 ? value.slice(4) : tag };
+    // Galvanized pipes: selecting a kind narrows the scale, not the selection.
+    // A previously checked size with zero hits must remain reachable.
+    const hidden = (kind === 'ВГП' && scale !== 1) || (kind === 'Электросварные' && scale !== 0);
+    return { value, label: tag.replace(/^DN /, 'Ду '), hidden };
+  });
+  return { key: 'diameter', label, options };
+}
+
 // Determine the set of controls from the entire scope, not the current hits.
 // Only a structural choice changes that scope for its children.
 export function facets(range, typeId, selected = {}) {
@@ -66,11 +87,14 @@ export function facets(range, typeId, selected = {}) {
   const { keys, parent, mode } = scheme(range, typeId, selected);
   const branch = mode ? rows.filter(p => p.attrs[parent] === mode) : rows;
   return keys.flatMap(key => {
-    const source = range.multiSelect || key === parent ? rows : branch;
+    const source = key === parent ? rows : branch;
     const values = [...new Set(source.flatMap(p => valuesOf(p, key)))];
-    if (!range.multiSelect && values.length < 2) return [];
-    values.sort(compareValues);
+    if (values.length < 2 && (typeId || !range.multiSelect)) return [];
+    if (range.id === 'black-pipes' && key === 'diameter' && (!typeId || typeId === 'black-pipes-05')) {
+      return [pipeDiameters(values, typeId, selected)];
+    }
     const label = fieldLabel(key, range, typeId);
+    values.sort(compareValues);
     const options = values.map(value => {
       const text = fieldValue(key, value, typeId);
       return { value, label: range.multiSelect && label.endsWith(', мм') ? text.replace(/ мм$/, '') : text };
@@ -98,7 +122,7 @@ export function selection(range, typeId, selected, query) {
     }
   }
   const matches = candidates.filter(p => fits(p, selected));
-  return { fields, scope, matches };
+  return { fields, scope, matches, queryCount: candidates.length };
 }
 
 // Count before paging, ignoring only the current kind. Parent and child routes

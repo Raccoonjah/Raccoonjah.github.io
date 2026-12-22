@@ -1,6 +1,6 @@
 import {
   selection, kindOptions, switchSelection, readConditions, dependentFields, ranges, sections, productCount, plural,
-  conditionText, fieldLabel, pickRequest,
+  conditionText, fieldLabel, fieldValue, pickRequest,
 } from '@/entities/catalog';
 import { lines, memory } from '@/entities/draft';
 import { syncDraftControls } from '@/widgets/request/client';
@@ -36,7 +36,7 @@ function bindReturn(rows, input, signal, resume) {
       }
     }
     const search = from.pathname === location.pathname ? location.search : from.search;
-    previous = { text: input.value, search, edits, y: window.scrollY };
+    previous = { index, path: from.pathname, text: input.value, search, edits, y: window.scrollY };
     visits.set(index, previous);
     // Numeric edits survive a reload on the *next* page, too. Never put form
     // data, files or unsubmitted text into the history entry.
@@ -141,13 +141,22 @@ export function bindResults(table, signal, resume) {
   rows.forEach(bindDetails);
   let { typeId, selected } = readConditions(range, fixed, params);
   let query = params.get('q')?.trim() ?? '';
-  const evaluate = conditions => selection(range, typeId, conditions, query);
-  const filters = range.multiSelect && bindFacetFilters($('#filters'), typeId, signal, evaluate, next => {
+  const filters = range.multiSelect && bindFacetFilters($('#filters'), typeId, signal, next => {
     selected = next;
     refresh();
   });
   search.value = query;
   const saved = bindReturn(rows, search, signal, resume);
+  // The direct parent breadcrumb can reuse the original entry, including its
+  // scroll position. Direct visits and modified clicks keep the canonical URL.
+  const parent = fixed && filters && container.querySelector('[data-pipes-parent]');
+  if (parent && parent.pathname === previous?.path && previous.index + 1 === history.state?.index) {
+    parent.onclick = event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      history.back();
+    };
+  }
   const notice = $('#filter-notice');
   let page = Number(params.get('page')) || 1;
   const prompt = search.placeholder;
@@ -179,7 +188,20 @@ export function bindResults(table, signal, resume) {
     $('#pipes-title').focus({ preventScroll: true });
     table.scrollIntoView({ behavior: 'instant' });
   }
-  function showConditions(fields, noResults) {
+  function showEmptySearch(queryCount, descriptions) {
+    const retry = $('#no-results [data-reset]');
+    retry.hidden = !queryCount;
+    retry.textContent = query ? 'Сбросить фильтры и повторить поиск' : 'Сбросить фильтры';
+    $('#empty-clear').hidden = !!queryCount;
+    $('#ask').hidden = !!query;
+    $('#empty-title').textContent = query ? `По запросу «${query}» ничего не найдено` : 'Товаров с такими параметрами не найдено';
+    const scope = fixed ? 'среди труб этого вида' : 'по всем трубам';
+    const conditions = descriptions.length === 1 && selected.diameter?.length === 1
+      ? `Выбран диаметр ${fieldValue('diameter', selected.diameter, typeId)}` : descriptions.join(' · ');
+    $('#missing-conditions').textContent = !queryCount ? 'Измените или очистите запрос.'
+      : `${conditions}. Сбросьте фильтры, чтобы искать ${scope}.`;
+  }
+  function showConditions(fields, noResults, queryCount) {
     const extra = $('#extra-conditions');
     extra.replaceChildren();
     const descriptions = [];
@@ -207,23 +229,29 @@ export function bindResults(table, signal, resume) {
       $('#pipe-help').hidden = true;
       return;
     }
+    if (filters && noResults) {
+      showEmptySearch(queryCount, descriptions);
+      $('#pipe-help').hidden = true;
+      if (query) return;
+    }
     const pick = pickRequest(range, typeId, selected, query);
     $('#pipe-help').hidden = noResults || !pick.onlySize;
     if (!noResults && !pick.onlySize) return;
     const button = noResults ? $('#ask') : $('#fit');
     const known = [...descriptions, query && `Поиск: ${query}`].filter(Boolean).join(' · ');
-    if (noResults) $('#missing-conditions').textContent = [types.find(t => t.id === typeId)?.title, known].filter(Boolean).join(' · ');
-    else $('#fit-help').textContent = `Подобрать исполнение по размеру? ${known}`;
+    if (!noResults) $('#fit-help').textContent = `Подобрать исполнение по размеру? ${known}`;
+    else if (!filters) $('#missing-conditions').textContent = [types.find(t => t.id === typeId)?.title, known].filter(Boolean).join(' · ');
     const previousId = pick.note && [...memory.sizes].find(([id, text]) => id.startsWith(pick.id + ':') && text === pick.note)?.[0];
     button.dataset.add = pick.note ? previousId || `${pick.id}:${crypto.randomUUID()}` : pick.id;
     button.dataset.pickNote = pick.note;
     button.dataset.defaultUnit = ({ pipes: 'м', mesh: 'м²', hardware: 'кг', 'tool-steel': 'кг', sections: 'т' })[section.slug] ?? 'шт';
   }
   function refresh(requested = 1, initial = false, dropped = []) {
-    const evaluated = evaluate(selected);
-    const { scope: all, fields, matches } = evaluated;
-    if (filters) filters.sync(selected, evaluated);
-    else {
+    const { scope: all, fields, matches, queryCount } = selection(range, typeId, selected, query);
+    if (filters) {
+      filters(selected, fields);
+      $('#pipe-clear').hidden = !search.value;
+    } else {
       if (!fixed) fields.unshift({ key: 'type', label: range.typeLabel, options: kindOptions(range, types, selected, query) });
       renderFilters(table, fields, { ...selected, type: typeId });
     }
@@ -259,7 +287,7 @@ export function bindResults(table, signal, resume) {
       };
     }
     $('#no-results').hidden = !!result.total || !need.hidden;
-    showConditions(fields, !result.total);
+    showConditions(fields, !result.total, queryCount);
     syncDraftControls();
     renderPages($('#pipe-pages'), result, go);
     if (!initial) updateAddress();
@@ -293,12 +321,27 @@ export function bindResults(table, signal, resume) {
   $('#pipe-search').onsubmit = (event) => {
     event.preventDefault();
     query = search.value.trim();
-    if (filters) selected = filters.current();
     refresh();
   };
+  if (filters) {
+    const clear = $('#pipe-clear');
+    search.oninput = () => {
+      clear.hidden = !search.value;
+      if (!search.value && query) {
+        query = '';
+        refresh();
+      }
+    };
+    clear.onclick = $('#empty-clear').onclick = () => {
+      query = search.value = '';
+      refresh();
+      search.focus();
+    };
+  }
   for (const reset of table.querySelectorAll('[data-reset]')) {
     reset.onclick = () => {
-      search.value = query = '';
+      if (!filters) search.value = query = '';
+      else if (reset.closest('#no-results')) search.value = query;
       selected = {};
       typeId = fixed || '';
       refresh();

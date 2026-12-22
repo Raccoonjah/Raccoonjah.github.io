@@ -1,22 +1,22 @@
 import legacy from '../products.json' with { type: 'json' };
 import { item, mm, section } from './shared.js';
 
-const roundFields = 'wall grade standard diameter';
-const profileFields = 'height wall grade standard';
-export const pipes = section('pipes', 'Все трубы', 'Вид трубы', 'height wall grade standard diameter', [
+const roundFields = 'diameter wall grade standard';
+const profileFields = 'cross wall grade standard';
+export const pipes = section('pipes', 'Все трубы', 'Вид трубы', 'diameter cross wall material standard', [
   ['hot-rolled', roundFields],
   ['thick-wall', roundFields],
   ['cold-drawn', roundFields],
   ['welded', roundFields],
-  ['galvanized', 'pipeKind legacySize nominal diameter wall grade standard'],
+  ['galvanized', 'pipeKind diameter wall grade standard'],
   ['cast-iron', 'dn lining standard'],
   ['steel-profile', profileFields],
   ['galvanized-profile', profileFields],
-  ['water-gas', 'nominal wall coating grade standard'],
+  ['water-gas', 'nominal wall grade coating standard'],
   ['boiler', roundFields],
   ['tubing', 'conditional wall strength variant standard'],
   ['gas-lift', roundFields],
-  ['resistant', 'diameter wall resistance grade standard'],
+  ['resistant', 'diameter wall grade resistance standard'],
 ], { jump: 'Ко всем трубам', limit: 10, multiSelect: true });
 
 function pipe(id, kind, title, dims, grade, standard, price, extra = {}) {
@@ -33,7 +33,13 @@ function pipe(id, kind, title, dims, grade, standard, price, extra = {}) {
     ...section, wall: kind === 6 ? null : dims.at(-1), grade, standard, ...extra,
     material: kind === 6 ? 'Чугун' : 'Сталь', pipeKind,
   }, dims, price, 'т');
-  return { ...product, image: `${product.typeId}.png`, aliases: `${shape} сечение`,
+  // Composite facets are not product properties. Keep bare numbers for existing
+  // Ø links, qualify the two other scales, and never infer one from another.
+  const facetValues = {
+    diameter: nominal ? `DN ${a}` : kind === 11 ? `НКТ ${a}` : section.diameter,
+    material: [product.attrs.material, grade].filter(Boolean),
+  };
+  return { ...product, facetValues, image: `${product.typeId}.png`, aliases: `${shape} сечение`,
     legacySize: profile ? `${a}x${b}` : nominal ? `du${a}` : kind === 11 ? null : String(a) };
 }
 

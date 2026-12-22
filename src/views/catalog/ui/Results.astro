@@ -16,23 +16,26 @@ const pageButton = 'grid size-10 shrink-0 place-items-center font-bold text-link
 ---
 
 <section id="table" aria-labelledby="pipes-title" class:list={['anchor-gap-4', type ? 'mt-3.5' : 'mt-16 mobile:mt-10']} data-pipe-view="list" data-fixed-type={type?.id}>
-  <div class="flex flex-wrap items-center justify-between gap-4">
+  <div class:list={['flex flex-wrap gap-4', type && range.multiSelect ? 'flex-col items-start' : 'items-center justify-between']}>
     <div class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
       <Title class={type ? 'home-title mobile:text-[min(26px,7vw)]' : 'tracking-normal'} id="pipes-title" tabindex="-1">{type?.title ?? range.title}</Title>
       <span id="pipe-count" class="text-base/[22px] font-semibold text-muted" role="status">{productCount(products.length)}</span>
     </div>
-    <form id="pipe-search" role="search" aria-label={`Поиск: ${type?.title ?? section.title}`} class="flex h-12 w-[468px] max-w-full mobile:w-full" autocomplete="off">
+    <form id="pipe-search" role="search" aria-label={`Поиск: ${type?.title ?? section.title}`} class="relative flex h-12 w-[468px] max-w-full mobile:w-full" autocomplete="off">
       <input
         id="pipe-query" type="search" aria-label="Поиск по названию, размеру или ГОСТу"
-        class="field min-w-0 flex-1 border-r-0 bg-card font-normal mobile:px-2" enterkeyhint="search"
+        class:list={['field min-w-0 flex-1 border-r-0 bg-card font-normal mobile:px-2', range.multiSelect && 'not-placeholder-shown:pr-11']} enterkeyhint="search"
         placeholder="Поиск по названию, размеру или ГОСТу"
       />
-      <button type="submit" class="btn primary size-12 border-link bg-link px-0" aria-label="Найти товары">
+      {range.multiSelect && <button type="button" hidden id="pipe-clear" aria-label="Очистить поиск по товарам" class="absolute inset-y-0 right-12 grid w-11 place-items-center text-muted hover:text-link">
+        <Glyph name="close" />
+      </button>}
+      <button type="submit" class:list={['btn primary size-12 px-0', !range.multiSelect && 'border-link bg-link']} aria-label="Найти товары">
         <Glyph name="search" size={22} />
       </button>
     </form>
   </div>
-  {range.multiSelect ? <FacetFilters fields={facets(range, type?.id)} /> : <>
+  {range.multiSelect ? <FacetFilters fields={facets(range, type?.id)} common={!type} /> : <>
   <div id="filters" class:list={[
     'mt-6 grid min-w-0 gap-4 empty:hidden compact:grid-cols-3 mobile:mt-4 mobile:grid-cols-2 mobile:gap-2',
     type ? 'min-[1151px]:auto-cols-fr min-[1151px]:grid-flow-col' : 'min-[1151px]:grid-cols-[minmax(0,1.5fr)_repeat(var(--fields),minmax(0,1fr))]',
@@ -53,7 +56,7 @@ const pageButton = 'grid size-10 shrink-0 place-items-center font-bold text-link
   <p class="mt-3 text-sm text-link empty:hidden" id="filter-notice" role="status"></p>
   <div class="my-4 flex flex-wrap items-center justify-end gap-y-3 font-bold mobile:justify-between">
     <p class="mr-auto flex items-center gap-2.5 pr-3 text-sm/5 font-normal compact:w-full mobile:items-start">
-      <Glyph name="info" size={18} /> Демо-каталог. Наличие и стоимость подтвердит менеджер.
+      <Glyph name="info" size={18} /> {range.multiSelect ? 'Цены ориентировочные.' : 'Демо-каталог.'} Наличие и стоимость подтвердит менеджер.
     </p>
     <label class="relative flex min-h-10 items-center gap-2.5 px-2 text-link hover:underline active:text-pressed has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus mobile:px-0 mobile:text-sm">
       <span aria-hidden="true" data-sort-label>По умолчанию</span>
@@ -76,13 +79,19 @@ const pageButton = 'grid size-10 shrink-0 place-items-center font-bold text-link
   <div data-pipe-results class="grid pipe-photo:gap-4 pipe-list:border-b pipe-list:border-line">
     {products.map((p, i) => <ProductRow product={p} hidden={i >= range.limit} />)}
   </div>
-  <div id="no-results" class="border border-line p-6 mobile:p-4" hidden>
-    <strong class="text-lg" role="status">Товаров с такими параметрами не найдено</strong>
-    <p class="mt-2 wrap-anywhere" id="missing-conditions"></p>
-    <p class="mt-2">Измените условия или передайте их менеджеру для подбора.</p>
-    <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+  <div id="no-results" class:list={['mobile:p-4', range.multiSelect ? 'bg-surface px-7 pt-6 pb-5' : 'border border-line p-6']} hidden>
+    {range.multiSelect ? <>
+      <h3 id="empty-title" class="home-subtitle wrap-anywhere" aria-live="polite"></h3>
+      <p class="mt-4 wrap-anywhere" id="missing-conditions"></p>
+    </> : <>
+      <strong class="text-lg" role="status">Товаров с такими параметрами не найдено</strong>
+      <p class="mt-2 wrap-anywhere" id="missing-conditions"></p>
+      <p class="mt-2">Измените условия или передайте их менеджеру для подбора.</p>
+    </>}
+    <div class:list={['flex flex-wrap items-center gap-x-6 gap-y-3', range.multiSelect ? 'mt-2' : 'mt-4']}>
       <button class="btn" id="ask" data-add>Попросить подобрать</button>
-      <button class="text-action" data-reset>Сбросить фильтры</button>
+      <button class:list={['text-action', range.multiSelect && 'min-h-11 text-left']} data-reset>Сбросить фильтры</button>
+      {range.multiSelect && <button class="text-action min-h-11" id="empty-clear">Очистить запрос</button>}
     </div>
   </div>
   <section id="need" class="anchor-gap-4 bg-mist p-6 mobile:p-4" hidden>

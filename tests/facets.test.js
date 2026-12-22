@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { ranges } from '../src/entities/catalog/model/assortment.js';
 import { changeFacet, readConditions, selection } from '../src/entities/catalog/model/filters.js';
 import { conditionText, pickRequest } from '../src/entities/catalog/model/pick.js';
+import { optionText, optionSearch, selectionLabel } from '../src/views/catalog/model/facetDisplay.js';
 
 const pipes = ranges.find(r => r.id === 'black-pipes');
 const kind = path => pipes.kinds.find(k => k.path === path)?.id;
@@ -16,50 +17,75 @@ test('Все трубы: постоянные пять полей, без выб
   assert.deepEqual(ranges.filter(r => r.multiSelect), [pipes]);
   const all = select();
   assert.equal(all.matches.length, 64);
-  assert.deepEqual(all.fields.map(f => f.label), ['Высота, мм', 'Стенка, мм', 'Сплав / Марка стали', 'ГОСТ / ТУ', 'Диаметр, мм']);
-  assert.deepEqual(counts(all, 'height'), { 20: 6, 40: 2 });
+  assert.deepEqual(all.fields.map(f => f.label), ['Диаметр', 'Сечение профиля, мм', 'Стенка, мм', 'Материал', 'ГОСТ / ТУ']);
+  assert.deepEqual(counts(all, 'cross'), { '20 × 20 мм': 2, '40 × 20 мм': 4, '40 × 40 мм': 1, '60 × 40 мм': 1 });
   assert.equal(counts(all, 'diameter')[20], 2); // not Ду 20 or the side of a profile
   assert.equal(counts(all, 'diameter')[57], 19);
   assert.equal(options(all, 'wall')[0].label, '0,8');
-  assert.equal(keys(select({ height: ['40'] })), keys(all));
+  assert.equal(keys(select({ diameter: ['57'] })), keys(all));
   assert.equal(keys(select({}, undefined, 'нет такого размера')), keys(all));
 });
 
-test('13 схем показывают в том числе единственное известное значение, не придумывают недостающие', () => {
-  const round = 'wall grade standard diameter';
-  const profile = 'height wall grade standard';
-  assert.deepEqual(pipes.kinds.map(k => keys(select({}, k.path))), [
-    round, round, round, round, 'pipeKind legacySize wall grade standard', 'dn lining standard',
-    profile, profile, 'nominal wall coating grade standard', round, 'conditional wall strength variant standard',
-    round, 'diameter wall resistance grade standard',
-  ]);
-  assert.deepEqual(counts(select({}, 'galvanized-profile'), 'height'), { 20: 4 });
-  assert.deepEqual(counts(select({}, 'tubing'), 'wall'), { '5.5': 2 });
-  for (const [path, field] of [['cast-iron', 'standard'], ['water-gas', 'coating'], ['tubing', 'variant']]) {
-    assert.deepEqual(options(select({}, path), field), []);
+test('13 схем: только два разных заполненных значения и более, независимо от текущего запроса', () => {
+  const round = 'diameter wall grade';
+  const matrix = [
+    round, round, round, `${round} standard`, 'pipeKind diameter wall grade standard', 'dn lining',
+    'cross wall grade standard', 'cross wall', 'nominal wall grade', round, 'strength',
+    'standard', 'grade resistance standard',
+  ];
+  for (const query of ['', 'нет совпадений']) {
+    assert.deepEqual(pipes.kinds.map(k => keys(select({}, k.path, query))), matrix);
   }
+  assert.deepEqual(select({}, 'welded').fields.map(f => f.label), ['Наружный диаметр, мм', 'Стенка, мм', 'Марка стали', 'ГОСТ / ТУ']);
+  assert.deepEqual(counts(select({}, 'tubing'), 'strength'), { К: 1, Л: 1 });
+});
+
+test('Диаметр и поиск различают Ø, Ду / DN и НКТ, без преобразований и потери обозначения', () => {
+  const diameter = options(select(), 'diameter');
+  assert.deepEqual([...new Set(diameter.map(o => o.group))], ['Наружный диаметр, мм', 'Условный проход (Ду / DN)', 'Условный диаметр НКТ, мм']);
+  const values = text => diameter.filter(o => optionSearch('diameter', o).includes(optionText(text)));
+  for (const [value, queries, expected] of [
+    ['20', ['Ø20', 'Ø 20'], ['P06', 'E1']], ['DN 20', ['Ду 20', 'DN20'], ['P05']],
+    ['DN 100', ['ду100', 'DN 100'], ['P24', 'P25']], ['НКТ 73', ['НКТ 73', 'нкт73'], ['P37', 'P38']],
+  ]) {
+    assert.deepEqual(ids(select({ diameter: [value] })), expected);
+    for (const query of queries) {
+      assert.deepEqual(ids(select({}, undefined, query)), expected);
+      assert.deepEqual(values(query).map(o => o.value), [value]);
+    }
+  }
+  assert.equal(selectionLabel('diameter', values('НКТ')), 'НКТ 73');
+  assert.deepEqual(values('15').map(o => o.value), ['159', 'DN 15']);
+  assert.deepEqual(ids(select({ diameter: ['20', 'DN 20'] })), ['P05', 'P06', 'E1']);
+  for (const q of ['73×5,5', '73 x 5.5']) assert.deepEqual(ids(select({}, 'tubing', q)), ['P37', 'P38']);
+});
+
+test('Материал объединяет марки и материалы, не добавляет марки из примечаний и не дублирует SKU', () => {
+  assert.deepEqual(ids(select({ material: ['Чугун'] })), ['P24', 'P25', 'P26']);
+  assert.equal(select({ material: ['Сталь', '09Г2С'] }).matches.length, 61);
+  assert.deepEqual(ids(select({ material: ['10-20'] })), ['E9', 'E12', 'E13', 'E15', 'E17', 'E19']);
 });
 
 test('ИЛИ в поле, И между полями: счётчики исключают только своё условие, нули заблокированы', () => {
-  const height = ['20', '40'];
-  assert.equal(select({ height }).matches.length, 8);
-  const result = select({ height, wall: ['2', '3'] });
-  assert.deepEqual(ids(result), ['b04', 'b03', 'P07', 'b01', 'b02', 'P28']);
-  assert.deepEqual(counts(result, 'height'), { 20: 4, 40: 2 });
-  assert.equal(counts(result, 'wall')['1.5'], 2);
-  assert.equal(counts(result, 'wall')['2'], 5);
-  assert.equal(counts(result, 'grade')['Ст3сп'], 4);
+  const cross = ['40 × 20 мм', '40 × 40 мм'];
+  const selected = { cross, wall: ['2'] };
+  const result = select(selected);
+  assert.deepEqual(ids(result), ['b04', 'b03', 'b01', 'b02']);
+  assert.deepEqual(counts(result, 'cross'), { '20 × 20 мм': 1, '40 × 20 мм': 3, '40 × 40 мм': 1, '60 × 40 мм': 0 });
+  assert.equal(counts(result, 'wall')['1.5'], 1);
+  assert.equal(counts(result, 'wall')['2'], 4);
+  assert.equal(counts(result, 'material')['Ст3сп'], 3);
   assert.ok(options(result, 'diameter').every(o => o.disabled && o.count === 0));
-  const more = select({ height, wall: ['2', '3'], grade: ['09Г2С', 'Ст3сп'] });
-  assert.equal(more.matches.length, 5);
-  assert.equal(counts(more, 'wall')['1.5'], 0);
+  assert.deepEqual(ids(select(changeFacet('', selected, 'wall', []))), ['b04', 'b03', 'b01', 'b02', 'P29']);
+  assert.equal(select({ cross, wall: ['2', '1.5'], material: ['09Г2С', 'Ст3сп'] }).matches.length, 4);
 });
 
 test('Совместный поиск: запрос ограничивает и совпадения, и каждый счётчик, не меняя схему', () => {
   for (const path of [undefined, 'welded']) {
-    const result = select({ grade: ['09Г2С', '10-20'] }, path, 'Ø57 × 3,5');
+    const key = path ? 'grade' : 'material';
+    const result = select({ [key]: ['09Г2С', '10-20'] }, path, 'Ø57 × 3,5');
     assert.deepEqual(ids(result), ['E11', 'E12', 'E13']);
-    assert.equal(counts(result, 'grade')['Ст3сп'], 2);
+    assert.equal(counts(result, key)['Ст3сп'], 2);
     assert.equal(counts(result, 'diameter')['57'], 3);
     assert.equal(counts(result, 'wall')['4'], 0);
     assert.equal(counts(result, 'standard')['ГОСТ 10704-91'], 1);
@@ -79,20 +105,28 @@ test('Два ГОСТа или два свойства одного издели
   assert.deepEqual(counts(resistant, 'resistance'), { Хладостойкая: 2, Коррозионностойкая: 2 });
 });
 
-test('Оцинкованные трубы: при смене типа меняется только размер, Ду и Ø не смешиваются', () => {
+test('Оцинкованные: тип уточняет шкалу, сброс типа сохраняет диаметр и остальные поля', () => {
   const path = 'galvanized';
-  const vgp = { pipeKind: ['ВГП'], nominal: ['15'] };
+  const sizes = type => options(select({ pipeKind: [type] }, path), 'diameter').filter(o => !o.hidden).map(o => o.label);
+  assert.deepEqual(sizes('ВГП'), ['Ду 15', 'Ду 25']);
+  assert.deepEqual(sizes('Электросварные'), ['Ø 57', 'Ø 76']);
+  const vgp = { pipeKind: ['ВГП'], diameter: ['DN 15'] };
   const first = select(vgp, path);
-  assert.equal(keys(first), 'pipeKind nominal wall grade standard');
-  assert.equal(counts(first, 'pipeKind')['Электросварные'], 2);
+  assert.equal(counts(first, 'pipeKind')['Электросварные'], 0);
   assert.equal(counts(first, 'wall')['3.5'], 0);
-  const next = changeFacet(kind(path), vgp, 'pipeKind', ['Электросварные']);
-  assert.deepEqual(next, { pipeKind: ['Электросварные'] });
-  assert.equal(keys(select(next, path)), 'pipeKind diameter wall grade standard');
-  assert.deepEqual(ids(select({ ...next, diameter: ['76'] }, path)), ['P23']);
+  assert.deepEqual(ids(first), ['P21']);
+  assert.deepEqual(changeFacet(kind(path), vgp, 'pipeKind', []), { diameter: ['DN 15'] });
   assert.deepEqual(ids(select({ legacySize: ['du15', '57'] }, path)), ['P21', 'P22']);
-  assert.deepEqual(ids(first), ['P21']); // preview did not mutate the applied selection
-  assert.deepEqual(changeFacet(kind(path), { ...vgp, wall: ['2.5'] }, 'pipeKind', []), { wall: ['2.5'] });
+});
+
+test('Пустая выдача различает неподходящий запрос и ограничения, мешающие поиску', () => {
+  for (const query of ['40x20x2', '40х20х2', '40 × 20 × 2']) {
+    const empty = select({ diameter: ['57'] }, undefined, query);
+    assert.equal(empty.matches.length, 0);
+    assert.equal(empty.queryCount, 3);
+    assert.equal(select({}, 'welded', query).queryCount, 0);
+    assert.deepEqual(ids(select({}, undefined, query)), ['b03', 'b01', 'b02']);
+  }
 });
 
 test('Повторяющиеся параметры ссылки и заявки не теряются, старые закладки не подменяют общие фильтры', () => {

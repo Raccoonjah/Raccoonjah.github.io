@@ -9,6 +9,7 @@ function words(value) {
     // Keep qualifiers bound to the value they describe. PN 10 is not DN 10,
     // and «без покрытия» does not imply «без гайки».
     .replace(/(^|\s)(?:dn|ду)\s*(?=\d)/g, '$1dn')
+    .replace(/(^|\s)нкт(?=\d)/g, '$1нкт ')
     .replace(/(^|\s)(?:pn|ру)\s*(?=\d)/g, '$1pn')
     .replace(/(^|\s)(с|без)\s+(гайкой|гайки|покрытия|цпп|крепежом)(?=\s|$)/g, '$1$2-$3')
     .replace(/(^|\s)м\s+(?=\d)/g, '$1м').replace(/[ø⌀]\s*(?=\d)/g, ' ø').replace(/№/g, ' ')

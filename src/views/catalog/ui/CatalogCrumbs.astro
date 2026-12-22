@@ -16,7 +16,7 @@ if (subgroup) links.push({ title: section.title, href: sectionPath(section) });
   {links.map(({ title, href }) => (
     <span class="inline-flex items-center gap-3.5 mobile:gap-2">
       <span class="-rotate-90 text-muted"><Glyph name="chevron" size={16} /></span>
-      <a href={href}>{title}</a>
+      <a href={href} data-pipes-parent={section.id === 'black-pipes' && href === sectionPath(section) ? '' : undefined}>{title}</a>
     </span>
   ))}
   <span class="inline-flex items-center gap-3.5 font-bold text-muted mobile:gap-2">
