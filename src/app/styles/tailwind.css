@@ -41,6 +41,24 @@
     &:where([data-pipe-kind], [data-pipe-kind] *) { @slot; }
   }
 }
+/* Keep the native keyboard and phone picker. Supporting desktop browsers
+   can also paint the open unit list with the card's selected state. */
+@utility pipe-units {
+  @media (width > 700px) {
+    @supports (appearance: base-select) {
+      & [data-unit], & [data-unit]::picker(select) { @apply [appearance:base-select]; }
+      & [data-unit] { @apply items-center border-0 py-0 text-ink; }
+      & [data-unit]::picker-icon { @apply hidden; }
+      & [data-unit]:open + span { @apply rotate-180; }
+      & [data-unit]::picker(select) {
+        @apply my-1 min-w-[100px] border border-line bg-white text-ink shadow-[0_6px_16px_#05131e26] [position-try-order:normal];
+      }
+      & option { @apply flex min-h-11 cursor-pointer items-center justify-between px-3.5 font-medium hover:bg-surface; }
+      & option:checked { @apply bg-mist font-bold text-link; }
+      & option::checkmark { @apply order-last; }
+    }
+  }
+}
 @utility anchor-gap-* {
   scroll-margin-top: --spacing(--value(integer));
   @variant desktop {

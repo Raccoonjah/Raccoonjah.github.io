@@ -265,7 +265,9 @@ export function bindDraft(signal) {
       const id = button.dataset.add;
       const row = button.closest('[data-row], [data-size-row]');
       const input = row?.querySelector('[data-volume]');
-      if (row?.querySelector('[data-volume-error]') && !input.validity.valid) {
+      // On a card, “В заявке” opens the last saved line even if the latest edit was invalid.
+      const savedCard = lines.has(id) && row?.closest('[data-pipe-product]');
+      if (!savedCard && row?.querySelector('[data-volume-error]') && !input.validity.valid) {
         input.focus();
         return;
       }
@@ -287,6 +289,10 @@ export function bindDraft(signal) {
     };
   if ($('#draft')) bindEditor($('#draft'));
   render();
+  if (location.hash === '#attachment' && $('#attachment')) {
+    $('#attachment').scrollIntoView({ behavior: 'instant', block: 'center' });
+    $('#file').focus({ preventScroll: true });
+  }
   if (location.hash.startsWith('#line-')) {
     const target = document.getElementById(location.hash.slice(1));
     target?.scrollIntoView({ behavior: 'instant', block: 'center' });

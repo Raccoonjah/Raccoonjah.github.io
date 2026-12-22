@@ -1,0 +1,41 @@
+---
+import type { inventory } from '@/entities/catalog';
+import { requestUnits } from '@/entities/draft';
+import Quantity from '@/shared/ui/Quantity.astro';
+import Glyph from '@/shared/ui/Glyph.astro';
+import { url } from '@/shared/lib/routes';
+
+interface Props { product: (typeof inventory)[number]; main?: boolean }
+const { product: p, main } = Astro.props;
+const price = p.price ? `от ${p.price.toLocaleString('ru-RU')} ₽/${p.priceUnit}` : main ? 'Цена по запросу' : 'По запросу';
+const units = requestUnits(p.unit, p.sectionId);
+const errorId = `volume-error-${p.id}`;
+---
+
+<div id={p.id} data-row={p.id} class:list={[
+  'group/order pipe-units grid min-w-0 items-center [&_[data-quantity]>div]:max-w-[64px] [&_[data-quantity]:has(:invalid)]:border-red-700 [&_select]:font-bold',
+  main ? 'mt-6 grid-cols-[min(198px,42%)_1fr] gap-x-4 bg-mist p-6 compact:gap-x-3 compact:px-4 tablet:col-span-full mobile:order-2 mobile:mt-5 mobile:py-[23px] mobile:gap-x-2.5 max-[350px]:px-3 [&_[data-quantity]]:h-12'
+    : 'min-h-[76px] grid-cols-[614fr_262fr_144px_148px] border-b border-line px-[23px] py-[15px] compact:px-4 tablet:grid-cols-[1fr_104px_136px_128px] mobile:grid-cols-[42%_1fr] mobile:gap-x-3 mobile:px-0 mobile:py-3.5',
+]}>
+  <slot />
+  {main ? <div class="col-span-full mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+    <strong class:list={['font-display text-2xl/[32px] compact:text-xl/7 mobile:text-[18px]/6', !p.price && 'mobile:text-[17px]']}>{price}</strong>
+    <span class="font-normal text-muted mobile:text-[13px]">Наличие уточним</span>
+  </div> : <strong class="pr-2 mobile:col-span-full mobile:mt-1 mobile:mb-2">{price}</strong>}
+  <Quantity title={p.name} units={units} errorId={errorId} />
+  <button type="button" data-add={p.id} class:list={[
+    'btn primary px-2 [&>svg]:hidden data-[added=true]:[&>svg]:block data-[added=true]:bg-white data-[added=true]:text-primary data-[added=true]:hover:bg-surface',
+    main ? 'text-base' : 'ml-3 min-h-11 text-sm mobile:ml-0',
+  ]}>
+    <img src={url('icons/cart.svg')} width="24" height="24" class="brightness-0 invert" alt="" />
+    <Glyph name="check" size={18} /><span>В заявку</span>
+  </button>
+  <p data-volume-error id={errorId} class:list={['error col-span-full', main && 'mt-5 text-[15px]/[22px] mobile:mt-4 mobile:text-sm']} role="alert"></p>
+  {main && <p class="col-span-full mt-5 font-normal group-has-[[data-volume-error]:not(:empty)]/order:hidden mobile:mt-4 mobile:text-sm/[22px]">
+    <span class="group-has-[[data-added=true]]/order:hidden">
+      {p.price ? <>Объём можно указать позже<span class="hidden mobile:inline"> в заявке</span>.<span class="mobile:hidden"> Стоимость партии уточнит менеджер.</span></>
+        : p.attrs.grade === '10-20' ? 'Марку стали и цену уточнит менеджер.' : 'Стоимость партии уточнит менеджер.'}
+    </span>
+    <span class="hidden group-has-[[data-added=true]]/order:inline">Изменения<span class="mobile:hidden"> объёма</span> сохраняются автоматически.</span>
+  </p>}
+</div>

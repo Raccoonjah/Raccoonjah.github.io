@@ -1,0 +1,104 @@
+---
+import { type inventory, photo, pipeCard, types, typePath } from '@/entities/catalog';
+import { pipeCardPath, request } from '@/shared/lib/routes';
+import Glyph from '@/shared/ui/Glyph.astro';
+import CatalogCrumbs from './CatalogCrumbs.astro';
+import PipeOrder from './PipeOrder.astro';
+
+interface Props { product: (typeof inventory)[number] }
+const { product: p } = Astro.props;
+const card = pipeCard(p);
+const kind = types.find(t => t.id === p.typeId)!;
+const parent = { title: kind.title, href: typePath(kind.section, kind.id) };
+const more = parent.href + (card.query ? `?${card.query}#table` : '');
+const action = 'text-action gap-2 text-base text-link active:text-pressed';
+const longWord = card.title.split(/[ -]/).some(word => word.length > 20);
+// Keep the full dimension together rather than starting the next line with ×.
+const heading = card.title.replace(/((?:Ø|Ду |DN )?\d[\d, ×]*(?: мм)?)$/, size => size.replaceAll(' ', '\u00a0'));
+---
+
+<article data-pipe-product={p.id} data-current-section={p.sectionId} class="wrap pb-14 wrap-anywhere [--color-link:#285185] mobile:pb-7">
+  <div class="flex min-h-[60px] items-start justify-between gap-5 mobile:min-h-[62px] mobile:items-center mobile:py-2">
+    <div class="min-w-0 pb-3 mobile:hidden"><CatalogCrumbs subgroup={card.crumb} parent={parent} /></div>
+    <a href={parent.href} id="pipe-back" class:list={[action, 'mt-2 min-h-11 max-w-[36%] shrink-0 justify-end text-right mobile:mt-0 mobile:max-w-full mobile:justify-start mobile:text-left']}>
+      <span class="rotate-180"><Glyph name="arrow" size={24} /></span><span data-return-label class="min-w-0 text-pretty">{card.parent}</span>
+    </a>
+  </div>
+  <div class="grid grid-cols-[minmax(0,596fr)_minmax(0,588fr)] items-start gap-x-8 compact:gap-x-5 tablet:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] mobile:flex mobile:flex-col mobile:items-stretch">
+    <div class="col-span-full mb-4 flex items-start justify-between gap-6 tablet:contents">
+      <div class="min-w-0 tablet:col-span-full tablet:mb-4 mobile:mb-5">
+        <h1 class:list={[
+          'home-title text-pretty text-[clamp(28px,3.85vw-12.5px,40px)] mobile:leading-[1.28]',
+          longWord ? 'mobile:text-[min(24px,5vw)] mobile:tracking-[-0.03em]' : 'mobile:text-[min(24px,6vw)] mobile:tracking-[-0.01em]',
+        ]}>{heading}</h1>
+        {card.subtitle && <p class="text-xl/7 font-bold text-ink mobile:mt-2 mobile:text-[17px]/[26px]">{card.subtitle}</p>}
+      </div>
+      <a href={`${request}#attachment`} id="pipe-specification" class:list={[action, 'mt-1 min-h-11 shrink-0 compact:text-[15px] tablet:col-span-full tablet:row-start-4 tablet:mt-3.5 tablet:justify-self-start mobile:order-3 mobile:self-start mobile:text-base']}>
+        <Glyph name="clip" size={24} />Прикрепить спецификацию
+      </a>
+    </div>
+    <button id="pipe-photo" type="button" aria-label={`Увеличить фото: ${p.title}`} aria-haspopup="dialog" aria-controls="pipe-zoom"
+      class="relative grid aspect-[596/420] w-full cursor-zoom-in place-items-center border border-line/60 text-link hover:border-link desktop:row-span-2 mobile:order-1">
+      <img src={photo(p)} alt={p.title} class="absolute right-0 h-[84%] w-[89.5%] object-contain object-right" />
+      <span class="absolute top-6 right-6 compact:top-3 compact:right-3 compact:[&_svg]:size-4 tablet:top-2"><Glyph name="search" size={22} /></span>
+    </button>
+    <section aria-labelledby="pipe-specs-title" class="min-w-0 mobile:order-4 mobile:mt-5">
+      <div class="mb-2 flex flex-wrap items-center justify-between gap-x-2">
+        <h2 id="pipe-specs-title" class="text-[22px]/[30px] tracking-normal compact:text-xl mobile:text-[min(19px,5vw)]">Характеристики</h2>
+        <button type="button" id="pipe-copy" data-text={card.copy} aria-live="polite" class:list={[action, 'group/copy -my-1.5 min-h-[42px] compact:text-sm']}>
+          <span class="inline-flex group-data-[copied]/copy:hidden"><Glyph name="copy" /> </span>
+          <span class="hidden group-data-[copied]/copy:inline-flex"><Glyph name="check" /> </span>
+          <span data-copy-label>Скопировать</span>
+        </button>
+      </div>
+      <div id="pipe-manual" hidden>
+        <label class="block text-sm text-muted">Скопируйте выделенный текст вручную.
+          <textarea readonly class="my-2 block w-full border border-line p-2 text-base text-ink">{card.copy}</textarea>
+        </label>
+      </div>
+      <dl class="text-base tablet:text-[15px] mobile:text-base">
+        {card.specs.map(([key, value]) => (
+          <div class="flex min-h-[43px] items-center justify-between gap-3 border-b border-line py-2 mobile:min-h-11">
+            <dt class="font-normal text-muted">{key}</dt>
+            <dd class="max-w-[58%] text-right font-bold">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+    <PipeOrder product={p} main />
+  </div>
+  <div class="mt-14 flex flex-wrap items-center justify-between gap-x-4 gap-y-[21px] tablet:mt-8 tablet:gap-y-3 mobile:mt-11 mobile:gap-y-4">
+    {card.others.length > 0 && <h2 id="other-pipes" class="text-[clamp(21px,2vw,26.5px)]/9 tracking-normal mobile:text-xl/7">
+      Другие исполнения <span class="mobile:mt-1.5 mobile:block mobile:font-sans mobile:text-base mobile:font-normal mobile:text-muted">{card.size}</span>
+    </h2>}
+    <a href={more} id="pipe-more" class:list={[action, 'ml-auto min-h-10 justify-end text-right mobile:order-last mobile:min-h-11 mobile:text-[15px]']}>
+      {card.more.replace(/(\d) мм$/, '$1\u00a0мм')} <Glyph name="arrow" size={24} />
+    </a>
+    {card.others.length > 0 && <div class="w-full text-base compact:text-[15px] mobile:text-base">
+      <div aria-hidden="true" class="grid min-h-[52px] grid-cols-[257fr_357fr_262fr_292px] items-center bg-surface px-6 text-[15px] font-normal text-muted compact:px-[17px] tablet:grid-cols-[2fr_3fr_104px_264px] tablet:text-sm mobile:hidden">
+        {card.columns.map(column => <span class="pr-2">{column}</span>)}<span>Цена</span><span>Объём</span>
+      </div>
+      <ul aria-labelledby="other-pipes" class="border-x border-t border-line mobile:border-x-0">
+        {card.others.map(({ product, primary, secondary }) => (
+          <li>
+            <PipeOrder product={product}>
+              <a href={pipeCardPath(product.id)} data-product-link={product.id}
+                class="grid min-h-11 grid-cols-[257fr_357fr] items-center font-bold text-link hover:underline active:text-pressed tablet:grid-cols-[2fr_3fr] mobile:relative mobile:col-span-full mobile:block mobile:min-h-6 mobile:pr-8 mobile:before:absolute mobile:before:-inset-y-2 mobile:before:inset-x-0">
+                <span class="pr-2 mobile:pr-0">{primary}</span>
+                <span class="flex items-center gap-3 pr-4 mobile:inline mobile:pr-0">
+                  {primary && secondary && <span class="hidden mobile:inline"> · </span>}
+                  <span class="min-w-0 basis-[152px]">{secondary}</span>
+                  <span class="shrink-0 mobile:absolute mobile:top-0 mobile:right-0"><Glyph name="arrow" size={24} /></span>
+                </span>
+              </a>
+            </PipeOrder>
+          </li>
+        ))}
+      </ul>
+    </div>}
+  </div>
+  <dialog id="pipe-zoom" aria-label={p.title} class="m-auto w-[min(1100px,95vw)] max-w-none overscroll-contain bg-white text-link backdrop:bg-ink/60 mobile:w-full">
+    <button type="button" aria-label="Закрыть фото" class="ml-auto grid size-12 place-items-center hover:bg-mist focus-visible:-outline-offset-2"><Glyph name="close" size={24} /></button>
+    <div tabindex="0" class="overflow-auto pb-8 focus-visible:-outline-offset-2"><img src={photo(p)} alt={p.title} class="max-h-[75dvh] w-full max-w-none object-contain mobile:w-[max(100%,640px)]" /></div>
+  </dialog>
+</article>

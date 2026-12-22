@@ -196,8 +196,64 @@ async function changeKind({ page, $, click, ready }) {
   assert.equal(await $('[data-row]:visible').count(), 3);
 }
 
+async function pipeCard({ page, $, click, ready }) {
+  const start = new URL('welded/?diameter=57&wall=3.5&view=photo#table', root);
+  await page.goto(start.href);
+  await ready();
+  const card = async id => {
+    await page.waitForURL(new URL(`product/${id}/`, root).href);
+    await $(`[data-pipe-product="${id}"] #${id} [data-added]`).waitFor();
+    assert.equal(await $('#pipe-kinds, #pipe-help').count(), 0);
+  };
+  const volume = $('#P03 [data-volume]');
+  await volume.fill('21');
+  await click('#P03 a img');
+  await card('P03');
+  assert.equal(await volume.inputValue(), '21');
+  await $('#b05 [data-volume]').fill('7');
+  await click('#E12 a');
+  await card('E12');
+  assert.equal(await $('#b05 [data-volume]').inputValue(), '7');
+  await click('#pipe-back');
+  await page.waitForURL(start.href);
+  await ready();
+  assert.equal(await $('#b05 [data-volume]').inputValue(), '7');
+  assert.equal(await $('[data-count]').first().innerText(), '');
+  await click('#P03 h3 a');
+  await card('P03');
+  assert.deepEqual(await $('[data-product-link]').evaluateAll(links => links.map(a => a.dataset.productLink)),
+    ['b05', 'E11', 'E12', 'E13']);
+  await volume.fill('60');
+  await click('#P03 [data-add]');
+  await volume.fill('-5');
+  await volume.blur();
+  assert.equal(await $('#P03 [data-volume-error]').innerText(), 'Укажите объём больше нуля. Сохранено 60 м.');
+  await click('#E12 a');
+  await card('E12');
+  assert.equal(await volume.inputValue(), '60');
+  assert.equal(await $('#E12 strong').innerText(), 'Цена по запросу');
+  await click('#E12 [data-add]');
+  await page.reload();
+  await card('E12');
+  assert.equal(await $('#E12 [data-volume]').inputValue(), '');
+  assert.equal(await $('[data-count]').first().textContent(), '2');
+  await click('#pipe-back');
+  await page.waitForURL(start.href);
+  await ready();
+  assert.equal(await $('[data-row]:visible').count(), 5);
+  assert.equal(await volume.inputValue(), '60');
+  assert.equal(await $('#E12 [data-add]').innerText(), 'В заявке');
+  await click('#P03 h3 a');
+  await card('P03');
+  await click('#pipe-more');
+  await page.waitForURL(new URL('welded/?diameter=57&view=photo#table', root).href);
+  await ready();
+  assert.deepEqual(await $('#filters input:checked').evaluateAll(a => a.map(i => i.value)), ['57']);
+}
+
 try {
   for (const width of [1440, 768, 390]) {
+    await test(`${width}: карточка, другие исполнения и возврат к пяти товарам`, () => scenario(width, pipeCard));
     await test(`${width}: смена вида и возврат к ВГП`, () => scenario(width, changeKind));
     await test(`${width}: повтор глобального поиска после локального`, () => scenario(width, repeatSearch));
     await test(`${width}: размер и число исполнений до пагинации`, () => scenario(width, sizeBlock));

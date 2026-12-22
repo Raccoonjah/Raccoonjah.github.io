@@ -1,13 +1,17 @@
 ---
 import { inventory, photo, properties } from '@/entities/catalog';
 import { requestUnits } from '@/entities/draft';
-import { url } from '@/shared/lib/routes';
+import { pipeCardPath, url } from '@/shared/lib/routes';
 import Quantity from '@/shared/ui/Quantity.astro';
 
 interface Props { product: (typeof inventory)[number]; hidden: boolean }
 const { product: p, hidden } = Astro.props;
 const price = p.price ? `от ${p.price.toLocaleString('ru-RU')} ₽/${p.priceUnit}` : 'По запросу';
-const characteristics = properties(p);
+const card = p.sectionId === 'black-pipes' ? pipeCardPath(p.id) : undefined;
+const Detail = card ? 'a' : 'button';
+const detailProps = card ? { href: card, 'data-product-link': p.id } : {
+  type: 'button' as const, 'data-detail': '', 'aria-controls': `details-${p.id}`, 'aria-expanded': false,
+};
 const summary = properties(p, { summary: true }).slice(0, 4);
 const availableUnits = requestUnits(p.unit, p.sectionId);
 ---
@@ -26,14 +30,14 @@ const availableUnits = requestUnits(p.unit, p.sectionId);
     'pipe-photo:tablet:grid-cols-[minmax(0,1fr)_2fr] pipe-photo:tablet:py-5 pipe-list:tablet:grid-cols-1 pipe-photo:mobile:grid-cols-1',
   ]}
 >
-  <button type="button" data-detail tabindex="-1" aria-label={`Характеристики: ${p.name}`} aria-controls={`details-${p.id}`} aria-expanded="false" class="mx-auto pipe-list:hidden">
+  <Detail {...detailProps} tabindex="-1" aria-label={`Характеристики: ${p.name}`} class="mx-auto pipe-list:hidden">
     <img class="h-[136px] w-[224px] object-contain pipe-rail:w-44" src={photo(p)} width="224" height="136" loading="lazy" alt="" />
-  </button>
+  </Detail>
   <div class="min-w-0 pipe-list:contents">
     <h3 class="font-sans text-base/6 font-bold tracking-normal text-pretty text-link pipe-rail:text-balance" id={`name-${p.id}`}>
-      <button type="button" class="text-left hover:underline active:text-pressed aria-expanded:underline" data-detail aria-controls={`details-${p.id}`} aria-expanded="false">
-        {p.sectionId === 'black-pipes' ? <>{p.title.replace(/(\d) (мм?)(?= · |$)/g, '$1\u00a0$2')}<span class="pipe-photo:sr-only">{p.name.slice(p.title.length)}</span></> : p.name}
-      </button>
+      <Detail {...detailProps} class="text-left hover:underline active:text-pressed aria-expanded:underline">
+        {card ? <>{p.title.replace(/(\d) (мм?)(?= · |$)/g, '$1\u00a0$2').replace('Ду ', 'Ду\u00a0')}<span class="pipe-photo:sr-only">{p.name.slice(p.title.length)}</span></> : p.name}
+      </Detail>
     </h3>
     <dl class:list={[
       'grid gap-y-2 text-base/6',
@@ -72,15 +76,15 @@ const availableUnits = requestUnits(p.unit, p.sectionId);
       <span>В заявку</span>
     </button>
   </div>
-  <section id={`details-${p.id}`} hidden class="col-span-full flex flex-wrap items-center gap-6 bg-surface p-5 mobile:gap-3 mobile:p-3" aria-label="Характеристики позиции">
+  {!card && <section id={`details-${p.id}`} hidden class="col-span-full flex flex-wrap items-center gap-6 bg-surface p-5 mobile:gap-3 mobile:p-3" aria-label="Характеристики позиции">
     <img class="max-h-36 w-52 object-contain pipe-photo:hidden" src={photo(p)} width="224" height="136" loading="lazy" alt="" />
     <div class="min-w-0 flex-1 basis-64">
       <strong class="text-base">{p.name}</strong>
       <dl class="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 mobile:grid-cols-1">
-        {characteristics.map(([label, value]) => (
+        {properties(p).map(([label, value]) => (
           <div><dt class="text-sm text-muted">{label}</dt><dd class="font-bold">{value}</dd></div>
         ))}
       </dl>
     </div>
-  </section>
+  </section>}
 </article>

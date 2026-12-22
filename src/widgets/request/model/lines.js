@@ -62,7 +62,7 @@ export function bindQuantity(row, id) {
     const current = lines.get(id);
     const value = input.value.trim();
     const error = auto && current?.quantity && !value ? 'Укажите объём больше нуля.' : quantityError(value, unit.value);
-    const message = error && auto && current?.quantity ? `${error} Сохранено: ${amount(current)}.` : error;
+    const message = error && auto && current?.quantity ? `${error} Сохранено ${amount(current)}.` : error;
     input.setCustomValidity(message);
     input.setAttribute('aria-invalid', String(!!error));
     if (inlineError) inlineError.textContent = message;

@@ -3,12 +3,13 @@ import { catalogLocation, directionPath, sectionPath } from '@/entities/catalog'
 import { url } from '@/shared/lib/routes';
 import Glyph from '@/shared/ui/Glyph.astro';
 
-interface Props { subgroup?: string }
-const { subgroup } = Astro.props;
+interface Props { subgroup?: string; parent?: { title: string; href: string } }
+const { subgroup, parent } = Astro.props;
 const { direction, section } = catalogLocation(Astro.url);
 if (!direction || !section) throw new Error(`Не найден раздел каталога: ${Astro.url.pathname}`);
 const links = [{ title: `Весь каталог / ${direction.title}`, href: directionPath(direction.id) }];
 if (subgroup) links.push({ title: section.title, href: sectionPath(section) });
+if (parent) links.push(parent);
 ---
 
 <nav aria-label="Хлебные крошки" class="flex flex-wrap items-center gap-x-3.5 gap-y-1 pt-[18px] text-sm/5 font-normal wrap-anywhere text-link [--color-link:#285185] mobile:gap-x-2">

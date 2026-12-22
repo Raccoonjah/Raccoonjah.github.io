@@ -45,6 +45,10 @@ document.addEventListener('astro:before-preparation', ({ from, to }) => {
     } catch {
       /* memory only */
     }
+    // History indices are meaningful only in this document, never in storage.
+    if (document.querySelector('[data-pipe-product]') && to.pathname === request) {
+      back.cardIndex = history.state.index;
+    }
   }
   if (!to.pathname.startsWith(catalog) && to.pathname !== request) memory.search = '';
 });
@@ -75,7 +79,14 @@ function mount() {
   const link = document.querySelector('#continue');
   if (link) {
     link.href = back.href;
-    link.onclick = () => {
+    link.onclick = event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      // Returning to the actual product entry also retains its result origin.
+      if (back.cardIndex === history.state.index - 1) {
+        event.preventDefault();
+        history.back();
+        return;
+      }
       restorePosition = back.y;
     };
   }

@@ -11,38 +11,59 @@ import { bindPipeKinds } from './pipeKinds.js';
 // Preserve unsent edits only for this history entry. Lines edited in the request win.
 const visits = new Map();
 let previous;
+
+function restoreEdits(rows, edits) {
+  for (const [id, { quantity, unit, original }] of edits) {
+    const row = rows.get(id);
+    const line = lines.get(id);
+    if (!row || line?.quantity !== original?.quantity || line?.unit !== original?.unit) continue;
+    if (line) row.dataset.pendingEdit = 'true';
+    row.querySelector('[data-volume]').value = quantity;
+    row.querySelector('[data-unit]').value = unit;
+  }
+}
+
+function collectEdits(rows, edits) {
+  for (const [id, row] of rows) {
+    edits.delete(id);
+    const original = lines.get(id);
+    const input = row.querySelector('[data-volume]');
+    // Never resurrect an invalid edit over an autosaved line on return.
+    if (input.hasAttribute('data-autosave')) continue;
+    const quantity = input.value;
+    const unit = row.querySelector('[data-unit]');
+    if (original ? original.quantity !== quantity || original.unit !== unit.value : quantity || unit.selectedIndex) {
+      edits.set(id, { quantity, unit: unit.value, original });
+    }
+  }
+}
+
+// Cards share only the pending rows of the list they were opened from.
+// Editing one execution must not clear drafts on other result pages.
+export function bindCardVisit(card, signal) {
+  const visit = visits.get(history.state.pipeOrigin?.index);
+  if (!visit) return;
+  const rows = new Map([...card.querySelectorAll('[data-row]')].map(row => [row.id, row]));
+  restoreEdits(rows, visit.edits);
+  document.addEventListener('astro:before-preparation', () => collectEdits(rows, visit.edits), { signal });
+  return visit.search;
+}
+
 function bindReturn(rows, input, signal, resume) {
   const index = history.state?.index;
   const saved = resume ? previous : history.state?.resultsVisit && (visits.get(index) ?? history.state.resultEdits);
   history.replaceState({ ...history.state, resultsVisit: true }, '');
   if (saved) {
     input.value = saved.text ?? input.value;
-    for (const [id, { quantity, unit, original }] of saved.edits) {
-      const row = rows.get(id);
-      const line = lines.get(id);
-      if (!row || line?.quantity !== original?.quantity || line?.unit !== original?.unit) continue;
-      if (line) row.dataset.pendingEdit = 'true';
-      row.querySelector('[data-volume]').value = quantity;
-      row.querySelector('[data-unit]').value = unit;
-    }
+    restoreEdits(rows, saved.edits);
   }
   document.addEventListener('astro:before-preparation', ({ from, to, info }) => {
     if (info?.pipeAnchor) to.hash = info.pipeAnchor;
     const edits = new Map();
-    for (const [id, row] of rows) {
-      const original = lines.get(id);
-      const input = row.querySelector('[data-volume]');
-      // Already-added pipes are committed on exit. Never resurrect an invalid
-      // edit over the saved line after Back or a return from the request.
-      if (input.hasAttribute('data-autosave')) continue;
-      const quantity = input.value;
-      const unit = row.querySelector('[data-unit]');
-      if (original ? original.quantity !== quantity || original.unit !== unit.value : quantity || unit.selectedIndex) {
-        edits.set(id, { quantity, unit: unit.value, original });
-      }
-    }
+    collectEdits(rows, edits);
     const search = from.pathname === location.pathname ? location.search : from.search;
-    previous = { index, path: from.pathname, text: input.value, search, edits, y: window.scrollY };
+    const row = info?.pipeRow;
+    previous = { index, path: from.pathname, text: input.value, search, edits, row, y: window.scrollY };
     // A repeated search at the exact same URL reuses this history entry.
     // Keep pending quantities, but let the URL set the query and scroll target.
     visits.set(index, info?.pipeAnchor && to.href === location.href ? { edits } : previous);
@@ -50,7 +71,7 @@ function bindReturn(rows, input, signal, resume) {
     // data, files or unsubmitted text into the history entry.
     if (history.state?.index === index) {
       const numeric = new Map([...edits].filter(([, { quantity }]) => /^[\d.,]*$/.test(quantity)));
-      history.replaceState({ ...history.state, resultEdits: { edits: numeric, y: window.scrollY } }, '');
+      history.replaceState({ ...history.state, resultEdits: { edits: numeric, row, y: window.scrollY } }, '');
     }
   }, { signal });
   return saved;
@@ -388,7 +409,16 @@ export function bindResults(table, signal, resume) {
   }
   refresh(page, !resume);
   document.querySelector('#query').value = memory.searchPath === location.pathname + location.search ? memory.search : '';
-  if (saved?.y != null) scrollTo({ top: saved.y, behavior: 'instant' });
-  else if (['#need', '#table'].includes(location.hash)) table.scrollIntoView({ behavior: 'instant' });
+  if (saved?.y != null) {
+    scrollTo({ top: saved.y, behavior: 'instant' });
+    const link = rows.get(saved.row)?.querySelector('h3 [data-product-link]');
+    if (link) {
+      link.focus({ preventScroll: true });
+      // An orientation change can move the original row far from its saved Y.
+      const rect = link.getBoundingClientRect();
+      const header = document.querySelector('#header').getBoundingClientRect();
+      if (rect.bottom < header.bottom || rect.top >= innerHeight) link.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+  } else if (['#need', '#table'].includes(location.hash)) table.scrollIntoView({ behavior: 'instant' });
   else rows.get(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant', block: 'center' });
 }
