@@ -38,7 +38,7 @@ document.addEventListener('astro:before-preparation', ({ from, to }) => {
         if (value) href.searchParams.append(name, value);
       }
     }
-    if (/^#([a-zA-Z]\d+|table|need)$/.test(source.hash)) href.hash = source.hash;
+    if (/^#([a-zA-Z]\d+|D[\da-f]{12}|table|need)$/.test(source.hash)) href.hash = source.hash;
     back = { href: href.pathname + href.search + href.hash, y: window.scrollY };
     try {
       sessionStorage.setItem(backKey, JSON.stringify(back));

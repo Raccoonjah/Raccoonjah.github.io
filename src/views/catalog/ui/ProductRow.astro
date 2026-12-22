@@ -31,7 +31,7 @@ const availableUnits = requestUnits(p.unit, p.sectionId);
   <div class="min-w-0 pipe-list:contents">
     <h3 class="font-sans text-base/6 font-bold tracking-normal text-pretty text-link" id={`name-${p.id}`}>
       <button type="button" class="text-left hover:underline active:text-pressed aria-expanded:underline" data-detail aria-controls={`details-${p.id}`} aria-expanded="false">
-        {p.sectionId === 'black-pipes' ? <>{p.title}<span class="pipe-photo:sr-only">{p.name.slice(p.title.length)}</span></> : p.name}
+        {p.sectionId === 'black-pipes' ? <>{p.title.replace(/(\d) (мм?)(?= · |$)/g, '$1\u00a0$2')}<span class="pipe-photo:sr-only">{p.name.slice(p.title.length)}</span></> : p.name}
       </button>
     </h3>
     <dl class:list={[

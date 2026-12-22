@@ -1,10 +1,10 @@
 // Normalize a multiplication sign only in a numeric expression. In 9ХС and
 // 10Х23Н18 the Cyrillic letter is part of the grade, not an extra dimension.
-function words(value) {
+function words(value, pipe = false) {
   return String(value).toLowerCase().replaceAll('ё', 'е').replaceAll('m', 'м')
     .replace(/[‐‑–—]/g, '-').replace(/(\d),(?=\d)/g, '$1.')
     .replace(/(\d)мм(?=\s|$)/g, '$1').replace(/(гост|din|ral|атк|ост|ту)(?=\d)/g, '$1 ')
-    .replace(/(^|\s)ст(?:аль|\.)?\s*(?=\d)/g, '$1ст')
+    .replace(pipe ? /(^|\s)ст\.?\s*(?=\d)/g : /(^|\s)ст(?:аль|\.)?\s*(?=\d)/g, '$1ст')
     .replace(/(\d)\s*[×xх]\s*(?=\d+(?:\.\d+)?(?:\s|[×xх·;)]|$))/g, '$1×')
     // Keep qualifiers bound to the value they describe. PN 10 is not DN 10,
     // and «без покрытия» does not imply «без гайки».
@@ -35,22 +35,46 @@ function searchTerms(p) {
   if (!index.has(p)) {
     // Do not join adjacent fields into spurious marks, or treat supplier
     // notes listing possible grades as confirmed grades on this product.
-    const attrs = Object.entries(p.attrs).filter(([key]) => key !== 'note').flatMap(([, value]) => value);
+    const attrs = Object.entries(p.attrs).filter(([key]) => !['note', 'features'].includes(key)).flatMap(([, value]) => value);
     const specs = [p.attrs.standard].flat().filter(Boolean);
     const grade = /^\d+$/.test(p.attrs.grade) ? `ст${p.attrs.grade}` : p.attrs.grade?.match(/^Сталь (\d+)$/)?.[1];
     const tokens = [p.name, p.typeTitle, p.aliases, grade, ...attrs,
-      ...specs.map(s => s.match(/\d+(?=-)/)?.[0])].filter(Boolean).flatMap(words);
+      ...specs.map(s => s.match(/\d+(?=-)/)?.[0])].filter(Boolean).flatMap(text => words(text, p.sectionId === 'black-pipes'));
     index.set(p, [...new Set(tokens)]);
   }
   return index.get(p);
 }
 
+// Bind short values to the named property instead of doing a prefix search:
+// К must not match «компрессорная», and «сталь 20» is not a diameter of 20.
+function pipeQuery(query) {
+  const terms = words(query, true);
+  const group = terms.includes('группа');
+  const variant = t => t === 'исп.' || t === 'исполнение';
+  return terms.map((term, i) => {
+    const prev = terms[i - 1];
+    const next = terms[i + 1];
+    if (term === 'сталь') return p => p.attrs.material === 'Сталь';
+    if (term === 'группа' || (group && term === 'прочности')) return p => !!p.attrs.strength;
+    if (variant(term)) return p => !!p.attrs.variant;
+    if (variant(prev)) return p => p.attrs.variant?.toLowerCase() === term;
+    if (group && /^[а-я]$/.test(term)) return p => p.attrs.strength?.toLowerCase() === term;
+    if (prev === 'нкт' && number.test(term)) return p => p.attrs.conditional === Number(term);
+    if ((prev === 'сталь' || next === 'сталь') && /^\d{1,2}(?:-\d+)?$/.test(term) && !prev?.endsWith(',')) {
+      return p => p.attrs.grade === term;
+    }
+    return term;
+  });
+}
+
 export function searchInventory(rows, query = '') {
   const terms = words(query);
   if (!terms.length) return query.trim() ? [] : rows;
+  const pipes = pipeQuery(query);
   return rows.filter(p => {
     const tokens = searchTerms(p);
-    return terms.every(term => {
+    return (p.sectionId === 'black-pipes' ? pipes : terms).every(term => {
+      if (typeof term === 'function') return term(p);
       if (/^ø\d/.test(term)) return hasDiameter(p.attrs, term);
       if (/^м\d+$/.test(term)) return p.attrs.thread === Number(term.slice(1));
       if (/^dn\d+$/.test(term)) return tokens.includes(term) || p.attrs.nominal === Number(term.slice(2));

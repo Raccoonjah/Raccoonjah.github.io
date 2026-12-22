@@ -82,9 +82,10 @@ test('Контекст чисел и уточнений не теряется п
   assert.deepEqual(find('fittings', 'DN 10'), ['F12', 'F13', 'F42', 'F60', 'F61', 'F62', 'F81', 'F116', 'F125']);
   assert.deepEqual(find('fittings', 'Ру 10'), ['F02', 'F25', 'F29', 'F128']);
   assert.deepEqual(find('fittings', 'Ду15 PN10'), ['F02', 'F29']);
-  assert.deepEqual(find('pipes', 'Ду 20'), ['P05']);
-  assert.deepEqual(find('pipes', 'Ø 20'), ['P06', 'E1']);
-  assert.deepEqual(find('pipes', 'Ø57х3.5'), ['P03', 'b05', 'E11', 'E12', 'E13', 'P22']);
+  const pipes = assortment('black-pipes');
+  assert.deepEqual(find('pipes', 'Ду 20'), ids(pipes.filter(p => p.attrs.nominal === 20)));
+  assert.deepEqual(find('pipes', 'Ø 20'), ids(pipes.filter(p => p.attrs.diameter === 20)));
+  assert.deepEqual(find('pipes', 'Ø57х3.5'), ids(pipes.filter(p => p.attrs.diameter === 57 && p.attrs.wall === 3.5)));
   assert.deepEqual(find('tool-steel', '⌀40 Х12МФ'), ['T10']);
   assert.deepEqual(find('fittings', 'Ø25'), ['F06', 'F07', 'F56', 'F57', 'F58', 'F59', 'F67', 'F68']);
   assert.deepEqual(find('fittings', 'Ø25 × 1,6'), ['F06', 'F56', 'F58', 'F59']);

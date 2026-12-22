@@ -37,7 +37,7 @@ test('06Б: в каждом из 97 видов есть реальный выб�
 });
 
 test('03.2: четыре эталонных сочетания и отдельная b05, независимая смена ГОСТа, стенки и марки', () => {
-  assert.equal(select(pipes, 4).matches.length, 22);
+  assert.equal(select(pipes, 4).matches.length, 45);
   const d = { diameter: '57' };
   assert.equal(select(pipes, 4, d).matches.length, 14);
   assert.deepEqual(enabled(select(pipes, 4, d), 'wall'), ['3', '3.5', '4', '4.5', '5']);
@@ -48,10 +48,11 @@ test('03.2: четыре эталонных сочетания и отдельн
   assert.deepEqual(ids(select(pipes, 4, { ...size, grade: '10-20', standard: standards[0] })), ['E13']);
   assert.deepEqual(enabled(select(pipes, 4, { ...size, grade: '09Г2С' }), 'standard'), [standards[1]]);
   assert.deepEqual(enabled(select(pipes, 4, { ...d, wall: '4.5' }), 'grade'), ['10-20']);
-  assert.deepEqual(ids(select(pipes, 5, { standard: standards[1] })), ['P23']);
-  assert.deepEqual(ids(select(pipes, 5, { standard: standards[0] })), ['P22', 'P23']);
+  const original = result => ids(result).filter(id => !id.startsWith('D'));
+  assert.deepEqual(original(select(pipes, 5, { standard: standards[1] })), ['P23']);
+  assert.deepEqual(original(select(pipes, 5, { standard: standards[0] })), ['P22', 'P23']);
   for (const resistance of ['Хладостойкая', 'Коррозионностойкая']) {
-    assert.deepEqual(ids(select(pipes, 13, { resistance })), ['P41', 'P42']);
+    assert.deepEqual(original(select(pipes, 13, { resistance })), ['P41', 'P42']);
   }
 });
 
@@ -118,8 +119,9 @@ test('Ветка меняется и при выбранном размере, �
 
 test('Поиск не разбивает маркировку, номера стандартов, примечания и обозначения профилей', () => {
   const find = (range, q) => searchInventory(assortment(range.id), q).map(p => p.id);
-  assert.deepEqual(find(pipes, 'с ЦПП'), ['P24', 'P26']);
-  assert.deepEqual(find(pipes, '10-20'), ['E9', 'E12', 'E13', 'E15', 'E17', 'E19']);
+  const rows = assortment(pipes.id);
+  assert.deepEqual(find(pipes, 'с ЦПП'), rows.filter(p => p.attrs.lining === 'С ЦПП').map(p => p.id));
+  assert.deepEqual(find(pipes, '10-20'), rows.filter(p => p.attrs.grade?.split(', ').includes('10-20')).map(p => p.id));
   assert.deepEqual(find(pipes, '8645-68'), ['b03', 'P07', 'b01', 'b02']);
   assert.deepEqual(find(fittings, 'свм'), ['F123']);
   assert.deepEqual(find(fittings, 'СППК'), ['F30', 'F122']);

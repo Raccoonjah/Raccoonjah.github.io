@@ -1,4 +1,5 @@
 import legacy from '../products.json' with { type: 'json' };
+import demo from './pipe-demo.json' with { type: 'json' };
 import { item, mm, section } from './shared.js';
 
 const roundFields = 'diameter wall grade standard';
@@ -28,18 +29,22 @@ function pipe(id, kind, title, dims, grade, standard, price, extra = {}) {
   const section = profile ? { cross: mm(a, b), width: a, height: b } : kind === 6 ? { dn: a } :
     kind === 11 ? { conditional: a } : nominal ? { nominal: a } : { diameter: a };
   const shape = profile ? (a === b ? 'Квадратные трубы' : 'Прямоугольные трубы') : 'Круглые трубы';
-  const suffix = extra.lining ? ` · ${extra.lining}` : extra.strength ? ` · группа ${extra.strength}` : '';
-  const product = item(pipes, id, kind, `${title} ${prefix}${kind === 6 ? a : mm(...dims)}${suffix}`, 'м', {
+  const size = `${prefix}${kind === 6 ? a : mm(...dims)}`;
+  const heading = [`${title} ${size}`, extra.lining, extra.strength && `группа ${extra.strength}`,
+    extra.variant && `исп. ${extra.variant}`, extra.lengthText].filter(Boolean).join(' · ');
+  const product = item(pipes, id, kind, heading, 'м', {
     ...section, wall: kind === 6 ? null : dims.at(-1), grade, standard, ...extra,
     material: kind === 6 ? 'Чугун' : 'Сталь', pipeKind,
   }, dims, price, 'т');
+  // The execution is already labelled in the heading, including in photo mode.
+  const name = [heading, grade, standard].flat().filter(Boolean).join(' · ');
   // Composite facets are not product properties. Keep bare numbers for existing
   // Ø links, qualify the two other scales, and never infer one from another.
   const facetValues = {
     diameter: nominal ? `DN ${a}` : kind === 11 ? `НКТ ${a}` : section.diameter,
-    material: [product.attrs.material, grade].filter(Boolean),
+    material: [product.attrs.material, grade, extra.iron].filter(Boolean),
   };
-  return { ...product, facetValues, image: `${product.typeId}.png`, aliases: `${shape} сечение`,
+  return { ...product, name, facetValues, image: `${product.typeId}.png`, aliases: `${shape} сечение`,
     legacySize: profile ? `${a}x${b}` : nominal ? `du${a}` : kind === 11 ? null : String(a) };
 }
 
@@ -49,7 +54,7 @@ const original = legacy.map(p => ({
     [p.widthMm ?? p.diameterMm, p.heightMm, p.wallMm].filter(Boolean), p.grade, p.standard), image: p.image,
 }));
 const [b01, b02, b03, b04, b05] = original;
-export const pipeInventory = [
+export const basePipes = [
   b04, b03,
   pipe('P03', 4, 'Труба электросварная', [57, 3.5], 'Ст3сп', 'ГОСТ 10705-80', 62900),
   pipe('P04', 1, 'Труба горячекатаная стальная', [89, 5], '20', 'ГОСТ 8732-78'),
@@ -91,9 +96,10 @@ function additionalPipes() {
       ['P23', 76, 3.5, 'Ст3', ['ГОСТ 10704-91', 'ГОСТ 10705-80'], zinc],
     ]),
     ...[[100, 'С ЦПП'], [100, 'Без ЦПП'], [125, 'С ЦПП']].map(([dn, lining], i) =>
-      pipe(`P${24+i}`, 6, 'Труба чугунная ВЧШГ', [dn], null, null, null, { lining, metres: 6 })),
+      pipe(`P${24+i}`, 6, 'Труба чугунная ВЧШГ', [dn], null, null, null, { lining, iron: 'ВЧШГ', lengthText: '6 м' })),
+    // The CSV confirms the complete compound grade in the former note on P27–29.
     ...[[20, 20, 1.5], [20, 20, 2], [40, 20, 1.5]].map((dims, i) =>
-      pipe(`P${27+i}`, 8, 'Труба профильная оцинкованная', dims, null, null, null, { note: '3СП/ПС, 10-20' })),
+      pipe(`P${27+i}`, 8, 'Труба профильная оцинкованная', dims, '3сп/пс, 10-20', null, null, { coating: 'Оцинковка' })),
     ...round(9, 'Труба водогазопроводная (ВГП)', [['P30', 15, 2.5, '10'], ['P31', 15, 2.5, '20'], ['P32', 15, 3.2, '10']]),
     ...round(10, 'Труба котельная', [
       ['P33', 14, 3, '12Х1МФ'], ['P34', 16, 2, '12Х1МФ'],
@@ -106,3 +112,18 @@ function additionalPipes() {
     ]),
   ];
 }
+
+// Only reviewed catalogue attributes are shipped. No supplier IDs, copy or links.
+const names = {
+  'hot-rolled': 'Труба горячекатаная стальная', 'thick-wall': 'Труба горячекатаная толстостенная',
+  'cold-drawn': 'Труба холоднодеформированная', welded: 'Труба электросварная',
+  galvanized: 'Труба оцинкованная', 'cast-iron': 'Труба чугунная ВЧШГ',
+  'steel-profile': 'Труба профильная стальная', 'galvanized-profile': 'Труба профильная оцинкованная',
+  'water-gas': 'Труба водогазопроводная (ВГП)', boiler: 'Труба котельная', tubing: 'Труба НКТ',
+  'gas-lift': 'Труба газлифтная', resistant: 'Труба хладостойкая и коррозионностойкая',
+};
+export function demoPipe({ id, path, dims, grade, standard, ...extra }) {
+  const kind = pipes.kinds.findIndex(k => k.path === path) + 1;
+  return pipe(id, kind, names[path], dims, grade, standard, undefined, extra);
+}
+export const pipeInventory = [...basePipes, ...demo.map(demoPipe)];

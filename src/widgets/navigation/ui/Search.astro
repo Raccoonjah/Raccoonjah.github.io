@@ -50,10 +50,10 @@ const iconButton = 'grid size-10 shrink-0 place-items-center text-muted/78 hover
       <div id="pipe-suggestions"></div>
       <template id="pipe-suggestion">
         <a class="flex min-h-[74px] items-center gap-4 border-b border-disabled px-[25px] py-2.5 hover:bg-surface focus-visible:bg-surface mobile:gap-3 mobile:px-3">
-          <img class="w-14 shrink-0 mobile:w-12" width="56" height="34" alt="" />
+          <img data-photo class="w-14 shrink-0 mobile:w-12" width="56" height="34" alt="" />
           <span>
-            <b class="block text-link"></b>
-            <small class="mt-0.5 block text-sm text-muted mobile:text-[13px] empty:hidden"></small>
+            <b data-title class="block text-link"></b>
+            <small data-spec class="mt-0.5 block text-sm text-muted mobile:text-[13px] empty:hidden"></small>
           </span>
         </a>
       </template>

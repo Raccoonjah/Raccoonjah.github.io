@@ -39,7 +39,7 @@ const labels = {
   marking: 'Маркировка', control: 'Управление', productKind: 'Вид изделия', instrument: 'Тип прибора',
   equipment: 'Тип оборудования', gearbox: 'Тип редуктора', valveDn: 'DN вентиля', number: 'Номер типоразмера',
   packaging: 'Упаковка', weight: 'Масса, кг', frame: 'Рамка', note: 'Примечание поставщика',
-  legacySize: 'Размер, мм',
+  legacySize: 'Размер, мм', lengthText: 'Длина', features: 'Особенности',
 };
 export function fieldLabel(key, range, typeId) {
   if (key === 'thread') return !typeId ? 'Диаметр, мм' : typeId === 'black-hardware-05' ? 'Под крепёж' : 'Резьба';

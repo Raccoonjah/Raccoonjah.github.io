@@ -10,9 +10,9 @@ function suggestion(template, product) {
   const link = template.cloneNode(true);
   link.dataset.suggestion = product.id;
   link.href = pipeProductPath(pipes, product);
-  link.querySelector('img').src = photo(product);
-  link.querySelector('b').textContent = product.title;
-  link.querySelector('small').textContent = product.name.slice(product.title.length).replace(/^ · /, '');
+  link.querySelector('[data-photo]').src = photo(product);
+  link.querySelector('[data-title]').textContent = product.title;
+  link.querySelector('[data-spec]').textContent = product.name.slice(product.title.length).replace(/^ · /, '');
   return link;
 }
 
