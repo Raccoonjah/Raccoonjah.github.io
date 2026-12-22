@@ -1,5 +1,5 @@
 import { navigate } from 'astro:transitions/client';
-import { memory, lines, changeLine, forget } from '@/entities/draft';
+import { memory, lines, changeLine, forget, watchLines } from '@/entities/draft';
 import { request } from '@/shared/lib/routes';
 import { bindQuantity, describe, amount, compose } from './model/lines';
 
@@ -47,7 +47,7 @@ function addPhoto(container, src) {
   img.src = src;
   container.prepend(img);
 }
-function render() {
+function render(changed) {
   syncDraftControls();
   if (!$('#draft')) return;
   attachment();
@@ -100,8 +100,19 @@ function render() {
       ? 'flex flex-col gap-6 min-[1151px]:gap-[54px]'
       : 'flex flex-col gap-9 mobile:gap-5';
   const list = $('#lines');
-  list.replaceChildren();
+  // Do not discard the focused control or a pending edit in an unrelated row.
+  for (const row of [...list.children]) {
+    if (!lines.has(row.dataset.line)) row.remove();
+  }
+  let index = 0;
   for (const { id } of lines.values()) {
+    const existing = document.getElementById(`line-${id}`);
+    const position = list.children[index++];
+    if (existing) {
+      if (position !== existing) list.insertBefore(existing, position ?? null);
+      if (changed?.has(id)) bindQuantity(existing, id);
+      continue;
+    }
     const row = $('#line-template').content.firstElementChild.cloneNode(true);
     row.id = `line-${id}`;
     row.dataset.line = id;
@@ -119,7 +130,7 @@ function render() {
     row.querySelector('[data-volume]').setAttribute('aria-label', `Количество: ${title} ${description}`);
     row.querySelector('[data-unit]').setAttribute('aria-label', `Единица: ${title} ${description}`);
     bindQuantity(row, id);
-    list.append(row);
+    list.insertBefore(row, position ?? null);
   }
 }
 function bindEditor(form) {
@@ -188,6 +199,11 @@ function bindEditor(form) {
       $('#spec').focus();
       return;
     }
+    renderPreview();
+    $('#preview-title').focus();
+    $('#preview-title').scrollIntoView({ block: 'center' });
+  }
+  function renderPreview() {
     const list = $('#preview-lines');
     list.replaceChildren();
     for (const line of lines.values()) {
@@ -216,8 +232,6 @@ function bindEditor(form) {
     $('#preview-comment').textContent = memory.comment;
     $('#preview-file').textContent = memory.file ? `Файл: ${memory.file.name}` : '';
     $('#preview [data-copy]').hidden = !lines.size && !memory.comment.trim();
-    $('#preview-title').focus();
-    $('#preview-title').scrollIntoView({ block: 'center' });
   }
   $('#edit').onclick = () => preview(false);
   for (const link of document.querySelectorAll('a[href="#quote"], a[href="#destination"]')) {
@@ -253,6 +267,7 @@ function bindEditor(form) {
     preview(true);
   };
   $('#check').disabled = false;
+  return renderPreview;
 }
 export function bindDraft(signal) {
   // Browser Back and reload need not move focus before replacing the page.
@@ -287,7 +302,20 @@ export function bindDraft(signal) {
       $('#feedback').textContent = editing ? 'Количество сохранено.' : `Добавлено в заявку. Позиций: ${lines.size}`;
       if (id.startsWith('pick:') || id.startsWith('fit:')) navigate(`${request}#line-${id}`);
     };
-  if ($('#draft')) bindEditor($('#draft'));
+  const renderPreview = $('#draft') && bindEditor($('#draft'));
+  watchLines(changed => {
+    for (const row of document.querySelectorAll('[data-row], [data-size-row]')) {
+      const id = row.dataset.row ?? row.dataset.sizeRow;
+      if (!changed.has(id)) continue;
+      if (!lines.has(id)) {
+        row.querySelector('[data-volume]').value = '';
+        row.querySelector('[data-unit]').selectedIndex = 0;
+      }
+      bindQuantity(row, id);
+    }
+    render(changed);
+    if (renderPreview && !$('#preview').hidden) renderPreview();
+  }, signal);
   render();
   if (location.hash === '#attachment' && $('#attachment')) {
     $('#attachment').scrollIntoView({ behavior: 'instant', block: 'center' });

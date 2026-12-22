@@ -25,7 +25,7 @@ const availableUnits = requestUnits(p.unit, p.sectionId);
     'grid min-w-0 items-center gap-y-3 border border-line px-[23px] wrap-anywhere target:bg-mist compact:px-4 mobile:gap-y-4',
     'pipe-list:min-h-36 pipe-list:grid-cols-[minmax(0,1fr)_452px] pipe-list:gap-x-4 pipe-list:border-b-0 pipe-list:pt-[15px] pipe-list:pb-5',
     'pipe-photo:min-h-56 pipe-photo:grid-cols-[224px_minmax(0,1fr)_321px] pipe-photo:gap-x-9 pipe-photo:py-[27px] pipe-photo:pr-[31px]',
-    'pipe-list:pipe-rail:grid-cols-[minmax(0,1fr)_418px] pipe-photo:pipe-rail:grid-cols-[176px_minmax(0,1fr)_248px] pipe-photo:pipe-rail:gap-x-6 pipe-photo:pipe-rail:pr-[23px]',
+    'pipe-list:pipe-rail:grid-cols-[minmax(0,1fr)_452px] pipe-photo:pipe-rail:grid-cols-[176px_minmax(0,1fr)_248px] pipe-photo:pipe-rail:gap-x-6 pipe-photo:pipe-rail:pr-[23px]',
     'pipe-photo:compact:grid-cols-[180px_minmax(0,1fr)_240px] pipe-photo:compact:gap-x-5 pipe-photo:compact:pr-4',
     'pipe-photo:tablet:grid-cols-[minmax(0,1fr)_2fr] pipe-photo:tablet:py-5 pipe-list:tablet:grid-cols-1 pipe-photo:mobile:grid-cols-1',
   ]}
@@ -35,7 +35,7 @@ const availableUnits = requestUnits(p.unit, p.sectionId);
   </Detail>
   <div class="min-w-0 pipe-list:contents">
     <h3 class="font-sans text-base/6 font-bold tracking-normal text-pretty text-link pipe-rail:text-balance" id={`name-${p.id}`}>
-      <Detail {...detailProps} class="text-left hover:underline active:text-pressed aria-expanded:underline">
+      <Detail {...detailProps} class:list={['text-left hover:underline active:text-pressed aria-expanded:underline', card && 'block w-fit']}>
         {card ? <>{p.title.replace(/(\d) (мм?)(?= · |$)/g, '$1\u00a0$2').replace('Ду ', 'Ду\u00a0')}<span class="pipe-photo:sr-only">{p.name.slice(p.title.length)}</span></> : p.name}
       </Detail>
     </h3>
@@ -60,7 +60,7 @@ const availableUnits = requestUnits(p.unit, p.sectionId);
     '[[data-pipe-kind]_&]:mobile:[&_[data-quantity]]:h-12 [[data-pipe-kind]_&]:mobile:[&>[data-add]]:min-h-12',
   ]}>
     <div class="pipe-list:desktop:relative pipe-list:desktop:top-1 mobile:col-span-full [[data-pipe-kind]_&]:mobile:flex [[data-pipe-kind]_&]:mobile:flex-wrap [[data-pipe-kind]_&]:mobile:items-center [[data-pipe-kind]_&]:mobile:justify-between">
-      <strong class="block text-lg/6 pipe-photo:desktop:text-[22px]/[30px]">{price}</strong>
+      <strong class:list={['block text-lg/6 pipe-photo:desktop:text-[22px]/[30px]', card && 'whitespace-nowrap']}>{price}</strong>
       <span class="mt-1 block text-[13px]/[18px] font-normal text-muted pipe-photo:desktop:text-sm">Наличие уточним</span>
     </div>
     <div class="min-w-0 self-start pipe-list:desktop:mt-0.5 pipe-photo:desktop:[&_input]:pl-4 pipe-photo:desktop:[&_input]:text-left [&_select]:font-bold desktop:[&_select]:pl-4 [&_[data-quantity]>div]:max-w-[77px] [&_[data-quantity]:has(:invalid)]:border-red-700">

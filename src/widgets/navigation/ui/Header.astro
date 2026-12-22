@@ -34,7 +34,7 @@ import Search from './Search.astro';
       </button>
     </nav>
   </div>
-  <div class="wrap grid min-h-[83px] grid-cols-[164px_132px_minmax(0,1fr)_213px_210px] items-center gap-x-5 pr-[9px] min-[901px]:pb-px min-[901px]:group-data-[search=true]/head:grid-cols-[164px_132px_minmax(0,1fr)_103px_136px] compact:grid-cols-[132px_116px_minmax(0,1fr)_auto_175px] compact:gap-x-3 compact:pr-0 min-[901px]:compact:group-data-[search=true]/head:grid-cols-[132px_116px_minmax(0,1fr)_103px_136px] tablet:grid-cols-[124px_120px_minmax(0,1fr)_auto] tablet:gap-y-3 tablet:py-3 mobile:min-h-[183px] mobile:grid-cols-[34%_1fr_41%] mobile:gap-x-1 mobile:py-[14px] mobile:pb-[18px]">
+  <div class="wrap grid min-h-[83px] grid-cols-[164px_132px_minmax(0,1fr)_213px_210px] items-center gap-x-5 pr-[9px] min-[901px]:pb-px min-[901px]:group-data-[search=true]/head:grid-cols-[164px_132px_minmax(0,1fr)_103px_136px] compact:grid-cols-[132px_116px_minmax(0,1fr)_auto_175px] compact:gap-x-3 compact:pr-0 min-[901px]:compact:group-data-[search=true]/head:grid-cols-[132px_116px_minmax(0,1fr)_103px_136px] tablet:grid-cols-[124px_120px_minmax(0,1fr)_auto] tablet:min-[701px]:max-[761px]:gap-x-2 tablet:gap-y-3 tablet:py-3 mobile:min-h-[183px] mobile:grid-cols-[34%_1fr_41%] mobile:gap-x-1 mobile:py-[14px] mobile:pb-[18px]">
     <a class="mobile:col-start-1" href={url()} aria-label="Полар Метал — главная">
       <img class="mobile:w-[112px]" width="164" height="52" alt="Полар Метал" src={url('brand/header.png')} />
     </a>
@@ -55,15 +55,15 @@ import Search from './Search.astro';
       Меню <Glyph name="chevron" size={15} />
     </button>
     <Search />
-    <div class="flex items-center justify-center gap-2 whitespace-nowrap min-[901px]:group-data-[search=true]/head:justify-between tablet:col-start-3 tablet:row-start-1 tablet:justify-end mobile:col-span-2 mobile:col-start-2 mobile:gap-4 max-[370px]:gap-1">
+    <div class="flex items-center justify-center gap-2 whitespace-nowrap min-[901px]:group-data-[search=true]/head:justify-between tablet:col-start-3 tablet:row-start-1 tablet:justify-end mobile:col-span-2 mobile:col-start-2 mobile:gap-4 mobile:max-[391px]:gap-1.5 mobile:max-[351px]:gap-1">
       <Messengers />
-      <button class="text-base font-bold hover:underline compact:text-[15px] max-[370px]:text-[13px]" data-notice="Телефон" title="Тестовый телефон" aria-label="Телефон: +7 (495) 325-22-77">
+      <button class="text-base font-bold hover:underline compact:text-[15px] mobile:max-[391px]:text-[13px] mobile:max-[351px]:text-xs" data-notice="Телефон" title="Тестовый телефон" aria-label="Телефон: +7 (495) 325-22-77">
         <span class="min-[901px]:group-data-[search=true]/head:hidden">+7 (495) 325-22-77</span>
         <span class="hidden text-primary min-[901px]:group-data-[search=true]/head:block"><Glyph name="phone" /></span>
       </button>
     </div>
     <a
-      class="group/request btn primary whitespace-nowrap px-2 compact:text-sm tablet:col-start-4 tablet:row-start-1 tablet:px-3 mobile:col-start-3 mobile:row-start-2 mobile:min-h-11 mobile:px-1 mobile:text-[15px] max-[370px]:gap-1 max-[370px]:text-sm"
+      class="group/request btn primary whitespace-nowrap px-2 compact:text-sm tablet:col-start-4 tablet:row-start-1 tablet:px-3 mobile:col-start-3 mobile:row-start-2 mobile:min-h-11 mobile:px-1 mobile:text-[15px] mobile:max-[371px]:gap-1 mobile:max-[371px]:text-sm"
       href={request}
       data-request
     >
@@ -74,8 +74,8 @@ import Search from './Search.astro';
         width="22"
         height="22"
       />
-      <span class="min-[901px]:group-data-[search=true]/head:hidden mobile:hidden" data-label>Заявка на расчёт</span>
-      <span class="hidden min-[901px]:group-data-[search=true]/head:inline mobile:inline">Заявка</span>
+      <span class="min-[901px]:group-data-[search=true]/head:hidden max-[761px]:hidden" data-label>Заявка на расчёт</span>
+      <span class="hidden min-[901px]:group-data-[search=true]/head:inline max-[761px]:inline">Заявка</span>
       <b data-count hidden class="min-w-[22px] rounded-full bg-white px-1 text-sm leading-[22px] text-primary"></b>
     </a>
   </div>

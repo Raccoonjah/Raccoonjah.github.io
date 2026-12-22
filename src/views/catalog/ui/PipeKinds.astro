@@ -12,13 +12,13 @@ const short = current.title.match(/\((ВГП|НКТ)\)/)?.[1] ?? current.title.r
   <div class="hidden min-h-14 items-center gap-3 bg-surface px-4 text-xl font-bold pipe-rail:flex">
     <img src={icon} width="36" height="36" alt="" />Виды труб
   </div>
-  <div id="kinds-bar" class="group/bar flex items-center justify-between gap-3 pipe-rail:hidden mobile:data-[floating]:fixed mobile:data-[floating]:inset-x-0 mobile:data-[floating]:top-0 mobile:data-[floating]:z-20 mobile:data-[floating]:border-b mobile:data-[floating]:border-line mobile:data-[floating]:bg-white mobile:data-[floating]:px-4 mobile:data-[floating]:py-2.5 mobile:data-[floating]:shadow-md">
+  <div id="kinds-bar" class="group/bar flex items-center justify-between gap-3 pipe-rail:hidden mobile:data-[floating]:fixed mobile:data-[floating]:inset-x-0 mobile:data-[floating]:top-0 mobile:data-[floating]:z-20 mobile:data-[floating]:border-b mobile:data-[floating]:border-line mobile:data-[floating]:bg-white mobile:data-[floating]:px-4 mobile:data-[floating]:py-2.5 mobile:data-[floating]:shadow-md mobile:data-[floating]:flex-wrap mobile:data-[floating]:gap-y-1">
     <button id="kinds-button" type="button" aria-expanded="false" aria-controls="kind-links" class="flex min-h-12 w-full shrink-0 items-center gap-3 border border-line bg-surface px-4 text-xl font-bold hover:border-link aria-expanded:border-link aria-expanded:bg-mist mobile:w-[166px] mobile:gap-2 mobile:px-2 mobile:text-base mobile:text-link max-[350px]:w-[145px] max-[350px]:gap-1 aria-expanded:[&>svg]:rotate-180">
       <img src={icon} width="36" height="36" class="mobile:w-6" alt="" />
       <span class="mr-auto">Виды труб</span><Glyph name="chevron" size={18} />
     </button>
-    <div class="hidden min-w-0 text-right text-sm text-muted mobile:group-data-[floating]/bar:block" aria-hidden="true">
-      <strong class="block text-base/5 wrap-anywhere text-ink max-[370px]:text-sm">{short}</strong>
+    <div class="hidden flex-1 text-right text-sm text-muted mobile:group-data-[floating]/bar:block" aria-hidden="true">
+      <strong class="block text-base/5 text-ink max-[370px]:text-sm">{short}</strong>
       <span id="kinds-count"></span>
     </div>
   </div>

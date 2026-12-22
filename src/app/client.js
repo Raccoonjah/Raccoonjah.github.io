@@ -5,11 +5,14 @@ import { bindCatalog } from '@/views/catalog/client';
 import { bindDraft } from '@/widgets/request/client';
 import { hasPrivateData, memory, loadLines } from '@/entities/draft';
 
-let listeners, restorePosition, currentMetal;
+let listeners, restorePosition, currentMetal, requestSource;
 const backKey = 'polar:pilot:back';
 let back = { href: catalog, y: 0 };
 try {
+  // Read the old, tab-local bookmark once. New return paths belong to
+  // the request history entry, so F5 retains them but a new tab does not.
   const saved = JSON.parse(sessionStorage.getItem(backKey));
+  sessionStorage.removeItem(backKey);
   if (saved?.href.startsWith(catalog) && new URL(saved.href, location.href).origin === location.origin) {
     const source = new URL(saved.href, location.href);
     if (source.pathname === profile) saved.href = profileDestination(pipes, source);
@@ -20,8 +23,10 @@ try {
   /* use the overview */
 }
 
-// Only retain catalogue navigation, never a search string or a form field.
+// Only catalogue navigation belongs in history, never a contact, attachment
+// or unsubmitted text. Keep the actual history entry for pipe results/cards.
 document.addEventListener('astro:before-preparation', ({ from, to }) => {
+  requestSource = undefined;
   if (from.pathname.startsWith(catalog) && !to.pathname.startsWith(catalog)) {
     // In-place filters may be newer than Astro's `from`.
     const source = from.pathname === location.pathname ? new URL(location.href) : from;
@@ -40,14 +45,8 @@ document.addEventListener('astro:before-preparation', ({ from, to }) => {
     }
     if (/^#([a-zA-Z]\d+|D[\da-f]{12}|table|need)$/.test(source.hash)) href.hash = source.hash;
     back = { href: href.pathname + href.search + href.hash, y: window.scrollY };
-    try {
-      sessionStorage.setItem(backKey, JSON.stringify(back));
-    } catch {
-      /* memory only */
-    }
-    // History indices are meaningful only in this document, never in storage.
-    if (document.querySelector('[data-pipe-product]') && to.pathname === request) {
-      back.cardIndex = history.state.index;
+    if (to.pathname === request && source.pathname.startsWith(pipes) && location.pathname === source.pathname) {
+      requestSource = { href: source.pathname + source.search + source.hash, y: window.scrollY, index: history.state.index };
     }
   }
   if (!to.pathname.startsWith(catalog) && to.pathname !== request) memory.search = '';
@@ -61,8 +60,14 @@ function hideMissingPhoto(image) {
 document.addEventListener('error', (event) => hideMissingPhoto(event.target), true);
 function mount() {
   listeners?.abort();
+  loadLines();
   document.querySelectorAll('img[alt=""]').forEach(hideMissingPhoto);
   listeners = new AbortController();
+  if (location.pathname === request) {
+    back = history.state?.requestBack ?? requestSource ?? back;
+    if (!history.state?.requestBack) history.replaceState({ ...history.state, requestBack: back }, '');
+  }
+  requestSource = undefined;
   const source = location.pathname === request ? new URL(back.href, location.href) : new URL(location.href);
   const { direction, section } = catalogLocation(source);
   const setMenuMetal = bindNavigation(listeners.signal, section?.id);
@@ -81,8 +86,7 @@ function mount() {
     link.href = back.href;
     link.onclick = event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      // Returning to the actual product entry also retains its result origin.
-      if (back.cardIndex === history.state.index - 1) {
+      if (back.index === history.state.index - 1) {
         event.preventDefault();
         history.back();
         return;
@@ -98,10 +102,7 @@ function mount() {
 }
 document.addEventListener('astro:page-load', mount);
 window.addEventListener('pageshow', (e) => {
-  if (e.persisted) {
-    loadLines();
-    mount();
-  }
+  if (e.persisted) mount();
 });
 window.addEventListener('beforeunload', (event) => {
   if (hasPrivateData()) {

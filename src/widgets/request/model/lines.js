@@ -53,6 +53,10 @@ export function bindQuantity(row, id) {
     const options = requestUnits(product?.unit ?? 'м', product?.sectionId ?? 'black-pipes');
     unit.replaceChildren(...options.map(u => new Option(u, u)));
   }
+  if (!line && input.hasAttribute('data-autosave')) {
+    input.value = '';
+    unit.selectedIndex = 0;
+  }
   if (!row.hasAttribute('data-pending-edit')) {
     input.value = line?.quantity ?? (inlineError ? input.value : '');
     unit.value = line?.unit ?? (inlineError ? unit.value : 'м');
@@ -82,7 +86,7 @@ export function bindQuantity(row, id) {
       const add = row.querySelector('[data-add]');
       add.dataset.editing = String(dirty);
       if (current) (add.querySelector('span') ?? add).textContent = dirty ? 'Сохранить' : 'В заявке';
-    } else if (current && !error) changeLine(id, value, unit.value);
+    } else if (dirty && !error) changeLine(id, value, unit.value);
   };
   if (auto) {
     // Commit the pair atomically. Intermediate keystrokes (e.g. “1,”) and
