@@ -110,10 +110,16 @@ export function bindSearch(signal, show, close) {
     }
     render();
   }
-  function remember(href) {
+  function visit(href, event) {
     const link = new URL(href, location.href);
     memory.searchPath = link.pathname + link.search;
     memory.search = query.value;
+    // After local replaceState, Astro may treat the original search URL as
+    // a hash jump. Defer the anchor to the catalog's before-preparation hook.
+    if (link.pathname === location.pathname && link.pathname.startsWith(pipes) && link.hash) {
+      event?.preventDefault();
+      navigate(memory.searchPath, { info: { pipeAnchor: link.hash } });
+    } else if (!event) navigate(href);
   }
   query.onfocus = () => { if (!opened) open(); };
   query.onclick = () => { if (!opened) open(); };
@@ -138,16 +144,16 @@ export function bindSearch(signal, show, close) {
     item.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   };
   panel.onclick = (event) => {
+    if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const link = event.target.closest('a');
-    if (link) remember(link.href);
+    if (link) visit(link.href, event);
   };
   box.querySelector('#search').onsubmit = (event) => {
     event.preventDefault();
     open();
     if (!target) return query.focus();
-    remember(target);
     close();
-    navigate(target);
+    visit(target);
   };
   return function dismiss(restore) {
     // Restore while still open: focus must not activate a second search.

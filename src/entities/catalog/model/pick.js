@@ -28,8 +28,9 @@ function pipePick(typeId, selected, query, matches) {
   const axes = ['diameter', 'cross', 'nominal', 'dn', 'conditional'];
   const chosen = axes.filter(key => selected[key] != null);
   const multiple = chosen.length > 1 || [...chosen, 'wall'].some(key => [selected[key]].flat().length > 1);
+  // With a single matching SKU only its own request button is needed.
+  if (multiple || matches.length < 2) return { typeId, selected, onlySize: false, multiple };
   const first = matches[0];
-  if (multiple || !first) return { typeId, selected, onlySize: false, multiple };
   const { attrs, facetValues } = first;
   const numbers = pipeMeasurement.test(query) ? query.replaceAll(',', '.').match(/\d+(?:\.\d+)?/g).map(Number) : [];
   const [a, b] = numbers;

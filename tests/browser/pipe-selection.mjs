@@ -1,0 +1,177 @@
+// Requires Chrome and playwright-core (npm install --no-save playwright-core).
+// node tests/browser/pipe-selection.mjs http://127.0.0.1:4321/
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+const { chromium } = await import(process.env.PLAYWRIGHT_CORE || 'playwright-core');
+const root = new URL('catalog/black/pipes/', process.argv[2] || 'http://127.0.0.1:4321/');
+const browser = await chromium.launch({ channel: 'chrome' });
+
+async function scenario(width, check) {
+  const mobile = width < 700;
+  const page = await browser.newPage({
+    viewport: { width, height: mobile ? 844 : 900 }, isMobile: mobile, hasTouch: mobile, reducedMotion: 'reduce',
+  });
+  page.setDefaultTimeout(15000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const $ = selector => page.locator(selector);
+  const click = selector => mobile ? $(selector).tap() : $(selector).click();
+  const ready = () => page.waitForFunction(() => document.querySelector('[data-option-count]')?.textContent && document.querySelector('#check:enabled'));
+  const local = async text => {
+    await $('#pipe-query').fill(text);
+    await $('#pipe-query').press('Enter');
+  };
+  try {
+    await page.goto(root.href);
+    await ready();
+    await check({ page, $, click, ready, local });
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+}
+
+async function repeatSearch({ page, $, click, ready, local }) {
+  // The URL alone used to be correct even when the rows were stale.
+  const snapshot = () => page.evaluate(() => ({
+    // A client-side transition must keep the same document time origin.
+    timeOrigin: performance.timeOrigin, url: location.href, query: document.querySelector('#pipe-query').value,
+    total: document.querySelector('#pipe-count').textContent,
+    ids: [...document.querySelectorAll('[data-row]:not([hidden])')].map(row => row.id),
+    fields: [...document.querySelectorAll('[data-filter]')].map(field => field.textContent.trim()),
+    options: [...document.querySelectorAll('[data-option] input')].map(input => [
+      input.value, input.checked, input.disabled, input.closest('label').querySelector('[data-option-count]').textContent,
+    ]),
+  }));
+  async function global(text, id) {
+    await $('#query').fill(text);
+    const link = id ? `[data-suggestion="${id}"]` : '#compare';
+    const href = await $(link).evaluate(a => a.href);
+    if (id) await click(link);
+    else await $('#query').press('Enter');
+    await page.waitForURL(href);
+    await ready();
+    await $('#suggestions').waitFor({ state: 'hidden' });
+  }
+  for (const [text, id, other] of [
+    ['ВГП 20×2,8', 'P05', 'Ду 80'], ['Ø57×3,5 Ст3сп', 'P03', '159×4,5'],
+    ['20×40×2', 'b02', '60×40×3'], ['40×20×2', 'b03', '20×20×1,5'],
+    ['40×20×2', null, 'Ду 80'],
+  ]) {
+    await global(text, id);
+    const first = await snapshot();
+    assert.equal(first.query, id ? '' : text);
+    if (id) assert.deepEqual(first.ids, [id]);
+    else assert.equal(first.ids.length, 5);
+    if (id === 'P05') {
+      assert.deepEqual(first.fields, ['Ду 20', 'Стенка 2,8 мм', 'Ст3сп', 'ГОСТ 3262-75']);
+      await $('#P05 [data-volume]').fill('60');
+      await click('#P05 [data-add]');
+      await $('#P05 [data-volume]').fill('65');
+    }
+    await click('#table [data-reset]:visible');
+    await local(other);
+    if (id !== 'P05') {
+      await click('[data-filter=wall]');
+      await click('[data-facet-panel]:visible input[type=checkbox]:enabled >> nth=0');
+      await click('[data-filter=wall]');
+    }
+    const before = await snapshot();
+    assert.notDeepEqual(before.ids, first.ids);
+    await global(text, id);
+    assert.deepEqual(await snapshot(), first, `Повторный переход: ${id ?? text}`);
+    if (id) assert.ok(await $(`#${id}:target`).isVisible());
+    assert.equal(await $('[data-count]').first().textContent(), '1');
+    if (id === 'P05') {
+      assert.equal(await $('#P05 [data-volume]').inputValue(), '65');
+      await page.goBack();
+      await page.waitForURL(before.url);
+      // On history traversal the address changes before Astro swaps the DOM.
+      await page.waitForFunction(q => document.querySelector('#pipe-query')?.value === q, other);
+      await ready();
+      assert.deepEqual(await snapshot(), before);
+      await page.goForward();
+      await page.waitForURL(first.url);
+      await $('#P05').waitFor();
+      await ready();
+      assert.deepEqual(await snapshot(), first);
+      // The same URL can also have an unsubmitted local edit.
+      await $('#pipe-query').fill(other);
+      await global(text, id);
+      await page.waitForFunction(() => document.querySelector('#pipe-query')?.value === '');
+      await ready();
+      assert.deepEqual(await snapshot(), first);
+    }
+    if (id === 'P03') {
+      // Select a different execution from an empty local result, without a reset.
+      await local(other);
+      assert.equal(await $('#no-results').isVisible(), true);
+      await global(text, 'b05');
+      const next = await snapshot();
+      assert.deepEqual(next.ids, ['b05']);
+      assert.equal(next.query, '');
+      assert.equal(next.fields.at(-1), 'ГОСТ 10704-91');
+    }
+  }
+  await click('[data-request]');
+  assert.equal(await $('#line-P05 [data-volume]').inputValue(), '65');
+  assert.equal(await $('#line-P05 [data-unit]').inputValue(), 'м');
+}
+
+async function sizeBlock({ page, $, click, ready, local }) {
+  const check = async (total, visible) => {
+    assert.equal(parseInt(await $('#pipe-count').innerText()), total);
+    assert.equal(await $('#pipe-help').isVisible(), visible);
+    if (!visible) assert.equal(await $('#pipe-help').boundingBox(), null);
+    if (total === 1) {
+      const bottom = selector => $(selector).evaluate(el => el.getBoundingClientRect().bottom);
+      assert.equal(await bottom('#table'), await bottom('#pipe-pages'), 'Нет пустого места под пагинацией');
+    }
+    assert.equal(await $('[data-row]:visible [data-add]:visible').count(), await $('[data-row]:visible').count());
+  };
+  const toggle = async (key, value) => {
+    await click(`[data-filter=${key}]`);
+    const box = await $('[data-facet-panel]:visible').boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= page.viewportSize().width, `Список ${key} целиком на экране`);
+    await click(`[data-facet-panel]:visible input[value="${value}"]`);
+    await click(`[data-filter=${key}]`);
+  };
+  for (const mode of ['list', 'photo']) {
+    await page.goto(new URL(`welded/?view=${mode}&limit=2#table`, root).href);
+    await ready();
+    assert.equal(await $('#table').getAttribute('data-pipe-view'), mode);
+    await check(45, false);
+    await toggle('diameter', '57');
+    await check(14, false);
+    await toggle('wall', '3.5');
+    await check(5, true);
+    await click('#pipe-numbers [aria-label="Страница 3"]');
+    assert.equal(await $('[data-row]:visible').count(), 1);
+    await check(5, true);
+    await toggle('grade', 'Ст3сп');
+    await check(2, true);
+    await toggle('standard', 'ГОСТ 10705-80');
+    await check(1, false);
+    assert.ok(await $('#P03 [data-add]').isVisible());
+    await toggle('standard', 'ГОСТ 10705-80');
+    await check(2, true);
+    await local('ГОСТ 10705-80');
+    await check(1, false);
+    await local('Ду 80');
+    await check(0, false);
+    await click('#pipe-clear');
+    await check(2, true);
+    await toggle('wall', '3');
+    await check(3, false);
+  }
+}
+
+try {
+  for (const width of [1440, 768, 390]) {
+    await test(`${width}: повтор глобального поиска после локального`, () => scenario(width, repeatSearch));
+    await test(`${width}: размер и число исполнений до пагинации`, () => scenario(width, sizeBlock));
+  }
+} finally {
+  await browser.close();
+}

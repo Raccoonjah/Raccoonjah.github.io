@@ -97,7 +97,7 @@ test('Стандарты: поиск по базе, точное обознач�
   }
 });
 
-test('Размер: без неполных параметров и нескольких размеров, независимо от числа исполнений', () => {
+test('Размер: требуется один полный размер и минимум два исполнения', () => {
   for (const selected of [{}, {wall:['3']}, {diameter:['57']}, {cross:['40 × 20 мм']},
     {diameter:['57','76'],wall:['3','3.5']}, {diameter:['57','76'],wall:['3']},
     {diameter:['57'],wall:['3','3.5']}, {cross:['40 × 20 мм','40 × 40 мм'],wall:['2']}]) {
@@ -109,7 +109,7 @@ test('Размер: без неполных параметров и нескол
   assert.equal(pick('cast-iron', {dn:['80','100']}).onlySize, false);
   assert.equal(pick('', {}, '40×20').onlySize, false);
   assert.equal(pick('', {}, '57').onlySize, false);
-  for (const [path, selected, q] of [['cast-iron',{dn:['80'],lining:['С ЦПП']}], ['water-gas',{nominal:['20'],wall:['2.8']}],
+  for (const [path, selected, q] of [['cast-iron',{dn:['80']}], ['water-gas',{nominal:['20'],wall:['2.8']}],
     ['galvanized',{diameter:['DN 20'],wall:['2.8'],pipeKind:['ВГП']}], ['tubing',{conditional:['73'],wall:['5.5'],strength:['К']}],
     ['steel-profile',{cross:['40 × 20 мм'],wall:['2']}], ['', {}, '20 40 2'], ['', {}, 'ВГП 20×2,8'], ['', {}, 'Ø57×3,5']]) {
     assert.equal(pick(path, selected, q).onlySize, true, path || q);
@@ -118,17 +118,34 @@ test('Размер: без неполных параметров и нескол
     const p = assortment(pipes.id, id)[0];
     const keys = pipes.kinds.find(k => k.id === id).fields.filter(k => ['cross','diameter','dn','nominal','conditional','wall'].includes(k));
     const selected = Object.fromEntries(keys.map(k => [k,[String(p.facetValues[k] ?? p.attrs[k])]]));
-    assert.equal(pick(path, selected).onlySize, true, path);
+    assert.equal(pick(path, selected).onlySize, select(selected, path).matches.length >= 2, path);
   }
+});
+
+test('Блок подбора учитывает и фильтры, и локальный запрос до разбивки на страницы', () => {
+  const size = { diameter: ['57'], wall: ['3.5'] };
+  const steel = { ...size, grade: ['Ст3сп'] };
+  const exact = { ...steel, standard: ['ГОСТ 10705-80'] };
+  for (const [filters, q, total, visible] of [
+    [size, '', 5, true], [steel, '', 2, true], [exact, '', 1, false],
+    [steel, 'ГОСТ 10705-80', 1, false], [steel, 'Ду 80', 0, false], [steel, '', 2, true],
+  ]) {
+    const { matches } = select(filters, 'welded', q);
+    assert.equal(matches.length, total);
+    assert.equal(pickRequest(pipes, kind('welded'), filters, q, matches).onlySize, visible);
+  }
+  assert.equal(pick('cast-iron', {dn:['80'], lining:['С ЦПП']}).onlySize, false);
+  assert.equal(pick('', {cross:['40 × 20 мм'], wall:['2']}, '09Г2С').onlySize, false);
 });
 
 test('Размер хранит только подтверждённые параметры, общий вид не подменяется первым SKU', () => {
   const general = pick('', { diameter:['DN 20'], wall:['2.8'] });
   assert.equal(general.id, 'pick:black-pipes:diameter=DN+20&wall=2.8');
-  const exact = pick('', { diameter:['57'], wall:['3.5'], material:['Сталь','Ст3сп'], standard:['ГОСТ 10705-80'] });
+  const exact = pick('', { diameter:['57'], wall:['3.5'], material:['Сталь','Ст3сп','09Г2С'], standard:['ГОСТ 10705-80'] });
   assert.equal(exact.onlySize, true);
   const [,scope,encoded] = exact.id.split(':');
   assert.equal(scope, kind('welded'));
+  assert.deepEqual(new URLSearchParams(encoded).getAll('grade'), ['09Г2С', 'Ст3сп']);
   assert.deepEqual(Object.fromEntries(new URLSearchParams(encoded)), {
     diameter:'57',wall:'3.5',material:'Сталь',grade:'Ст3сп',standard:'ГОСТ 10705-80',
   });

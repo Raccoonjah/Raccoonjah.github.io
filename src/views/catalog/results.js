@@ -25,7 +25,8 @@ function bindReturn(rows, input, signal, resume) {
       row.querySelector('[data-unit]').value = unit;
     }
   }
-  document.addEventListener('astro:before-preparation', ({ from }) => {
+  document.addEventListener('astro:before-preparation', ({ from, to, info }) => {
+    if (info?.pipeAnchor) to.hash = info.pipeAnchor;
     const edits = new Map();
     for (const [id, row] of rows) {
       const original = lines.get(id);
@@ -41,7 +42,9 @@ function bindReturn(rows, input, signal, resume) {
     }
     const search = from.pathname === location.pathname ? location.search : from.search;
     previous = { index, path: from.pathname, text: input.value, search, edits, y: window.scrollY };
-    visits.set(index, previous);
+    // A repeated search at the exact same URL reuses this history entry.
+    // Keep pending quantities, but let the URL set the query and scroll target.
+    visits.set(index, info?.pipeAnchor && to.href === location.href ? { edits } : previous);
     // Numeric edits survive a reload on the *next* page, too. Never put form
     // data, files or unsubmitted text into the history entry.
     if (history.state?.index === index) {
@@ -380,7 +383,7 @@ export function bindResults(table, signal, resume) {
   }
   refresh(page, !resume);
   document.querySelector('#query').value = memory.searchPath === location.pathname + location.search ? memory.search : '';
-  if (saved) scrollTo({ top: saved.y, behavior: 'instant' });
+  if (saved?.y != null) scrollTo({ top: saved.y, behavior: 'instant' });
   else if (['#need', '#table'].includes(location.hash)) table.scrollIntoView({ behavior: 'instant' });
   else rows.get(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant', block: 'center' });
 }

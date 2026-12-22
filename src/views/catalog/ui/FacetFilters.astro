@@ -58,7 +58,9 @@ const reasons: Record<string, string> = {
         </div>
         <div id={`options-${index}`} data-facet-panel role="group" aria-label={label} hidden class:list={[
           ...overlay, 'top-full z-10 mt-2 w-full min-w-[324px] scroll-mb-3 border border-line bg-white pt-[11px] shadow-[0_5px_16px_#05131e1a]',
-          alignEnd ? 'min-[701px]:right-0' : 'min-[701px]:left-0',
+          alignEnd ? 'min-[1151px]:right-0' : 'min-[1151px]:left-0',
+          // In the three-column grid the fourth filter starts a new row.
+          alignEnd && index % 3 !== 0 ? 'min-[701px]:compact:right-0' : 'min-[701px]:compact:left-0',
         ]}>
           {options.length > 8 && (
             <div class="mx-[11px] mb-2 flex h-10 items-center gap-2.5 border border-line pl-2.5 text-muted focus-within:border-primary mobile:h-11">
