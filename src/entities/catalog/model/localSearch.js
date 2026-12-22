@@ -17,7 +17,8 @@ function words(value) {
 }
 const number = /^\d+(?:\.\d+)?$/;
 const stem = word => word.replace(/(н|кругл|профильн|еющ)(ая|ые|ый|ое|ую|ой|ых|ого|ому|ом|ыми|ым)$/u, '$1')
-  .replace(/^(лист|болт|труб|гайк|шайб|шпильк|сетк|полос|круг)(а|и|ы|у|е|ой|ам|ах)$/, '$1');
+  .replace(/^(лист|болт|труб|гайк|шайб|шпильк|сетк|полос|круг)(а|и|ы|у|е|ой|ам|ах)$/, '$1')
+  .replace(/^сечени[еяюи]$/, 'сечени');
 
 // Ø denotes a physical diameter, not a nominal DN, profile side or steel grade.
 function hasDiameter(attrs, term) {

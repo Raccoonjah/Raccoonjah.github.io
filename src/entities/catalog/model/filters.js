@@ -1,5 +1,6 @@
 import { assortment, fieldLabel, fieldValue, kindById } from './assortment.js';
 import { searchInventory } from './localSearch.js';
+import { pipeParams } from './pipeLinks.js';
 
 const collate = new Intl.Collator('ru', { numeric: true });
 function compareValues(left, right) {
@@ -224,6 +225,7 @@ export function switchSelection(range, typeId, selected, query, parent, value) {
 }
 
 export function readConditions(range, fixed, params) {
+  if (range.id === 'black-pipes') params = pipeParams(params, fixed);
   const kind = params.get('type');
   // Old links may restrict a section to a kind. Keep that condition removable
   // without replacing the section's filters with the kind's schema.

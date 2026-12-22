@@ -1,5 +1,5 @@
-import { catalog, request } from '@/shared/lib/routes';
-import { catalogLocation, directionPath } from '@/entities/catalog';
+import { catalog, pipes, profile, request } from '@/shared/lib/routes';
+import { catalogLocation, directionPath, profileDestination } from '@/entities/catalog';
 import { bindNavigation } from '@/widgets/navigation/client';
 import { bindCatalog } from '@/views/catalog/client';
 import { bindDraft } from '@/widgets/request/client';
@@ -11,7 +11,9 @@ let back = { href: catalog, y: 0 };
 try {
   const saved = JSON.parse(sessionStorage.getItem(backKey));
   if (saved?.href.startsWith(catalog) && new URL(saved.href, location.href).origin === location.origin) {
-    const { direction, legacy } = catalogLocation(new URL(saved.href, location.href));
+    const source = new URL(saved.href, location.href);
+    if (source.pathname === profile) saved.href = profileDestination(pipes, source);
+    const { direction, legacy } = catalogLocation(source);
     back = legacy ? { href: directionPath(direction.id), y: 0 } : saved;
   }
 } catch {

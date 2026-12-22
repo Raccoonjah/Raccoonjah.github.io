@@ -1,11 +1,6 @@
 ---
 import Glyph from '@/shared/ui/Glyph.astro';
 import { catalog } from '@/shared/lib/routes';
-import { products, dimension, photo, productPath, type Product } from '@/entities/catalog';
-const suggestionName = (p: Product) => {
-  const name = p.title.replace(' профильная оцинкованная', ' оцинкованная').replace(' стальная', '');
-  return `${name}, сталь ${p.grade}`;
-};
 const iconButton = 'grid size-10 shrink-0 place-items-center text-muted/78 hover:text-primary active:text-pressed focus-visible:outline-offset-0';
 ---
 
@@ -52,21 +47,16 @@ const iconButton = 'grid size-10 shrink-0 place-items-center text-muted/78 hover
         </span>
         <span class="text-primary"><Glyph name="arrow" /></span>
       </a>
-      {products.map((p) => (
-        <a
-          class="flex min-h-[74px] items-center gap-4 border-b border-disabled px-[25px] py-2.5 hover:bg-surface focus-visible:bg-surface mobile:gap-3 mobile:px-3"
-          href={productPath(p)}
-          data-suggestion={p.id}
-        >
-          <img class="w-14 shrink-0 mobile:w-12" src={photo(p)} width="56" height="34" alt="" />
+      <div id="pipe-suggestions"></div>
+      <template id="pipe-suggestion">
+        <a class="flex min-h-[74px] items-center gap-4 border-b border-disabled px-[25px] py-2.5 hover:bg-surface focus-visible:bg-surface mobile:gap-3 mobile:px-3">
+          <img class="w-14 shrink-0 mobile:w-12" width="56" height="34" alt="" />
           <span>
-            <b class="block text-link">{suggestionName(p)}</b>
-            <small class="mt-0.5 block text-sm text-muted mobile:text-[13px]">
-              {dimension(p)} мм <span class="mx-[5px]">·</span> {p.standard}
-            </small>
+            <b class="block text-link"></b>
+            <small class="mt-0.5 block text-sm text-muted mobile:text-[13px] empty:hidden"></small>
           </span>
         </a>
-      ))}
+      </template>
       <a id="compare" class="flex min-h-[61px] items-center justify-center gap-2 bg-surface px-3 text-center font-bold text-primary hover:bg-mist mobile:text-sm">
         <span></span> <Glyph name="arrow" />
       </a>

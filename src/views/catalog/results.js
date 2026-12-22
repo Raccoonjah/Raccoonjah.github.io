@@ -169,7 +169,7 @@ export function bindResults(table, signal, resume) {
     table.dataset.pipeView = view;
     for (const button of views) button.setAttribute('aria-pressed', String(button.dataset.view === view));
   }
-  function updateAddress() {
+  function updateAddress(hash = 'table') {
     const url = new URL(location.pathname, location.href);
     if (!fixed && typeId) url.searchParams.set('type', typeId);
     for (const [key, choices] of Object.entries(selected)) {
@@ -181,7 +181,7 @@ export function bindResults(table, signal, resume) {
     if (Number(limit.value) !== range.limit) url.searchParams.set('limit', limit.value);
     if (page > 1) url.searchParams.set('page', String(page));
     if (sort.value) url.searchParams.set('sort', sort.value);
-    url.hash = 'table';
+    url.hash = hash;
     history.replaceState(history.state, '', url);
   }
   function start() {
@@ -291,6 +291,7 @@ export function bindResults(table, signal, resume) {
     syncDraftControls();
     renderPages($('#pipe-pages'), result, go);
     if (!initial) updateAddress();
+    else if (filters && params.has('size')) updateAddress(location.hash || 'table');
   }
   function go(n) {
     refresh(n);

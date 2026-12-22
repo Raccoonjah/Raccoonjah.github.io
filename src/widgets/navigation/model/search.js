@@ -1,56 +1,32 @@
 import { navigate } from 'astro:transitions/client';
-import { profile, pipes } from '@/shared/lib/routes';
+import { pipes } from '@/shared/lib/routes';
 import {
-  products, directions, sections, types, plural, isProfile, cross, coating,
-  sectionPath, typePath, matchProducts, matchesText, normalize, pipeShape, inventory, searchInventory,
+  sections, types, plural, photo, pipeProductPath,
+  sectionPath, typePath, matchesText, normalize, inventory, searchInventory,
 } from '@/entities/catalog';
 import { memory } from '@/entities/draft';
 
-// Express the result with the same filters as the selection page. Keep exact
-// dimensions, then only add a common attribute if it narrows the table.
-function selection(records, query) {
-  const first = records[0];
-  const profiles = records.every(isProfile);
-  let candidates = profiles ? products.filter(isProfile) : products;
-  const params = new URLSearchParams();
-  function common(name, read, required = false) {
-    const value = read(first);
-    if (!records.every((p) => read(p) === value)) return;
-    const subset = candidates.filter((p) => read(p) === value);
-    if (required || subset.length < candidates.length) params.set(name, value);
-    candidates = subset;
-  }
-  common('size', cross, true);
-  common('wall', (p) => p.wallMm, params.has('size'));
-  if (normalize(query).includes(normalize(first.grade))) common('grade', (p) => p.grade);
-  if (profiles) common('coating', coating);
-  else common('type', (p) => p.typeId);
-  // A welded size in the legacy suggestions now has a second standard in the section.
-  common('standard', (p) => p.standard, !profiles);
-  const section = types.find((t) => t.id === first.typeId).section;
-  const path = [directions.find((d) => d.id === section.parentId).title, section.title];
-  const shape = pipeShape(first);
-  const sameShape = records.every((p) => pipeShape(p) === shape);
-  if (profiles && sameShape) path.push('Профильные трубы');
-  return {
-    href: (profiles ? profile : pipes) + (params.size ? '?' + params : '') + (profiles ? '' : '#table'),
-    heading: sameShape ? shape : profiles ? 'Профильные трубы' : section.title,
-    path: path.join('   /   '),
-  };
+function suggestion(template, product) {
+  const link = template.cloneNode(true);
+  link.dataset.suggestion = product.id;
+  link.href = pipeProductPath(pipes, product);
+  link.querySelector('img').src = photo(product);
+  link.querySelector('b').textContent = product.title;
+  link.querySelector('small').textContent = product.name.slice(product.title.length).replace(/^ · /, '');
+  return link;
 }
 
-const originalIds = new Set(products.map(p => p.id));
 const resultHref = (path, query) => `${path}?q=${encodeURIComponent(query)}#table`;
 function findLinks(query, matches) {
   const links = [];
   for (const section of sections) {
+    if (section.id === 'black-pipes') continue;
     const group = matches.filter(p => p.sectionId === section.id);
-    if (!group.some(p => !originalIds.has(p.id))) continue;
+    if (!group.length) continue;
     const href = resultHref(sectionPath(section), query);
     links.push([group.length === 1 ? group[0].name : `${section.title} · ${plural(group.length, 'вариант', 'варианта', 'вариантов')}`, href]);
   }
   if (/\dx\d/.test(normalize(query))) return links;
-  if (matchesText('Профильные трубы', query)) links.push(['Профильные трубы', profile]);
   for (const s of sections) if (matchesText(s.title, query)) links.push([s.title, sectionPath(s)]);
   for (const t of types) if (matchesText(t.title, query)) links.push([t.title, typePath(t.section, t.id)]);
   return links;
@@ -64,7 +40,8 @@ export function bindSearch(signal, show, close) {
   const match = box.querySelector('#match');
   const compare = box.querySelector('#compare');
   const status = box.querySelector('#match-count');
-  const results = [...box.querySelectorAll('[data-suggestion]')];
+  const results = box.querySelector('#pipe-suggestions');
+  const template = box.querySelector('#pipe-suggestion').content.firstElementChild;
   const placeholder = query.placeholder;
   const observer = new ResizeObserver(([entry]) => {
     const width = entry.contentRect.width;
@@ -95,30 +72,26 @@ export function bindSearch(signal, show, close) {
     status.textContent = '';
     if (!text) return;
 
-    const records = matchProducts(products, text);
     const matches = searchInventory(inventory, text);
     const links = findLinks(text, matches);
-    // The legacy profile table still has its own assortment. A mixed or round
-    // pipe comparison opens the expanded section, so count what it will show.
     const pipeRows = matches.filter(p => p.sectionId === 'black-pipes');
-    const expanded = records.some(p => !isProfile(p)) && pipeRows.some(p => !originalIds.has(p.id));
-    const total = expanded ? pipeRows.length : records.length;
-    const count = plural(total, 'вариант', 'варианта', 'вариантов');
-    match.hidden = compare.hidden = !records.length;
-    if (records.length) {
-      const { href, heading, path } = selection(records, text);
-      target = expanded ? resultHref(pipes, text) : href;
+    const count = plural(pipeRows.length, 'вариант', 'варианта', 'вариантов');
+    // Enter and the comparison link always open the full result set. Only an
+    // explicit suggestion click selects a particular execution and its anchor.
+    match.hidden = compare.hidden = !pipeRows.length;
+    results.replaceChildren(...pipeRows.slice(0, 5).map(row => suggestion(template, row)));
+    if (pipeRows.length) {
+      target = resultHref(pipes, text);
       match.href = compare.href = target;
-      match.querySelector('[data-match]').textContent = heading;
-      match.querySelector('[data-path]').textContent = path;
-      compare.querySelector('span').textContent = total === 1
+      match.querySelector('[data-match]').textContent = pipeRows.every(p => p.attrs.cross) ? 'Профильные трубы' : 'Все трубы';
+      match.querySelector('[data-path]').textContent = 'Чёрный металлопрокат   /   Трубный прокат';
+      compare.querySelector('span').textContent = pipeRows.length === 1
         ? 'Показать 1 вариант в таблице' : `Сравнить ${count} в таблице`;
     } else target = links[0]?.[1];
-    for (const el of results) el.hidden = !records.some((p) => p.id === el.dataset.suggestion);
     const list = box.querySelector('#found-types');
     list.replaceChildren();
     for (const [title, href] of links) {
-      if (href === compare.getAttribute('href') && records.length) continue;
+      if (href === target && pipeRows.length) continue;
       const a = document.createElement('a');
       a.textContent = title;
       a.href = href;
@@ -126,7 +99,7 @@ export function bindSearch(signal, show, close) {
       list.append(a);
     }
     box.querySelector('#no-matches').hidden = !!target;
-    status.textContent = records.length ? count : target ? 'Разделы и виды' : 'Точных совпадений нет';
+    status.textContent = pipeRows.length ? count : target ? 'Разделы и виды' : 'Точных совпадений нет';
     panel.scrollTop = 0;
   }
   function open() {

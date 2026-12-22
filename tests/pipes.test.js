@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import products from '../src/entities/catalog/model/products.json' with { type: 'json' };
-import { matchProducts } from '../src/entities/catalog/model/search.js';
+import { assortment } from '../src/entities/catalog/model/assortment.js';
+import { searchInventory } from '../src/entities/catalog/model/localSearch.js';
 import { defaultSize, pageNumbers, resultPage as pipePage } from '../src/views/catalog/model/pages.js';
 
+const products = assortment('black-pipes').filter(p => p.id.startsWith('b')).sort((a, b) => a.id.localeCompare(b.id));
 const ids = (result) => result.rows.map((p) => p.id);
 
 test('Первая страница не дополняется отсутствующими товарами', () => {
@@ -14,7 +15,7 @@ test('Первая страница не дополняется отсутств
 });
 
 test('Поиск в разделе по номеру ГОСТа без года, но не с произвольным годом', () => {
-  const find = (query) => matchProducts(products, query, { standardNumber: true }).map((p) => p.id);
+  const find = (query) => searchInventory(products, query).map((p) => p.id);
   assert.deepEqual(find('ГОСТ 8645'), ['b01', 'b02', 'b03']);
   assert.deepEqual(find('10704'), ['b05']);
   assert.deepEqual(find('ГОСТ 8645-6'), []);
@@ -34,7 +35,7 @@ test('Сортировка предшествует разбиению на ст
   const result = pipePage(products, 'large', 1, 2);
   assert.deepEqual(ids(result), ['b05', 'b04']);
   assert.deepEqual(products, before);
-  const matches = matchProducts(products, '40×20×2 ГОСТ 8645-68');
+  const matches = searchInventory(products, '40×20×2 ГОСТ 8645-68');
   assert.equal(pipePage(matches, 'name', 1, 2).total, 3);
   assert.equal(pipePage(matches, 'reverse', 2, 2).rows.length, 1);
 });

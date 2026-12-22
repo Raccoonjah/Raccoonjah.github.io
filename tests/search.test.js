@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { matchProducts } from '../src/entities/catalog/model/search.js';
-import products from '../src/entities/catalog/model/products.json' with { type: 'json' };
+import { searchInventory } from '../src/entities/catalog/model/localSearch.js';
+import { assortment } from '../src/entities/catalog/model/assortment.js';
+
+const products = assortment('black-pipes').filter(p => p.id.startsWith('b')).sort((a, b) => a.id.localeCompare(b.id));
 
 const rectangular = ['b01', 'b02', 'b03'];
 for (const [query, expected] of [
@@ -25,5 +27,5 @@ for (const [query, expected] of [
   ['40×20×2 09Г2С оцинкованная', []],
   ['40×20×2 ГОСТ 8645-6', []],
 ]) {
-  test(query, () => assert.deepEqual(matchProducts(products, query).map((p) => p.id), expected));
+  test(query, () => assert.deepEqual(searchInventory(products, query).map((p) => p.id), expected));
 }
