@@ -126,7 +126,7 @@ async function sizeBlock({ page, $, click, ready, local }) {
     if (!visible) assert.equal(await $('#pipe-help').boundingBox(), null);
     if (total === 1) {
       const bottom = selector => $(selector).evaluate(el => el.getBoundingClientRect().bottom);
-      assert.equal(await bottom('#table'), await bottom('#pipe-pages'), 'Нет пустого места под пагинацией');
+      assert.equal(await bottom('[data-result-body]'), await bottom('#pipe-pages'), 'Нет пустого места под пагинацией');
     }
     assert.equal(await $('[data-row]:visible [data-add]:visible').count(), await $('[data-row]:visible').count());
   };
@@ -167,8 +167,38 @@ async function sizeBlock({ page, $, click, ready, local }) {
   }
 }
 
+async function changeKind({ page, $, click, ready }) {
+  assert.equal(await $('#pipe-kinds').count(), 0);
+  const start = new URL('water-gas/?nominal=20&wall=2.8&view=photo#table', root);
+  await page.goto(start.href);
+  await ready();
+  const open = async () => {
+    if (await $('#kinds-button').isVisible()) await click('#kinds-button');
+    assert.equal(await $('#kind-links [data-kind]:visible').count(), 13);
+  };
+  await $('#P05 [data-volume]').fill('12');
+  await open();
+  await click('#kind-links [aria-current=page]');
+  assert.equal(page.url(), start.href);
+  assert.equal(await $('[data-row]:visible').count(), 3);
+  await open();
+  await click('[data-kind][href*="/welded/"]');
+  await page.waitForURL(new URL('welded/?view=photo', root).href);
+  await ready();
+  assert.equal(await $('#filters input:checked').count(), 0);
+  assert.equal(await $('#table').getAttribute('data-pipe-view'), 'photo');
+  assert.equal(await $('#pipe-count').innerText(), '45 товаров');
+  await page.goBack();
+  await $('#P05').waitFor();
+  await ready();
+  assert.equal(page.url(), start.href);
+  assert.equal(await $('#P05 [data-volume]').inputValue(), '12');
+  assert.equal(await $('[data-row]:visible').count(), 3);
+}
+
 try {
   for (const width of [1440, 768, 390]) {
+    await test(`${width}: смена вида и возврат к ВГП`, () => scenario(width, changeKind));
     await test(`${width}: повтор глобального поиска после локального`, () => scenario(width, repeatSearch));
     await test(`${width}: размер и число исполнений до пагинации`, () => scenario(width, sizeBlock));
   }

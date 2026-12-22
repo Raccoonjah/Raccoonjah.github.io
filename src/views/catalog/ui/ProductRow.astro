@@ -21,22 +21,23 @@ const availableUnits = requestUnits(p.unit, p.sectionId);
     'grid min-w-0 items-center gap-y-3 border border-line px-[23px] wrap-anywhere target:bg-mist compact:px-4 mobile:gap-y-4',
     'pipe-list:min-h-36 pipe-list:grid-cols-[minmax(0,1fr)_452px] pipe-list:gap-x-4 pipe-list:border-b-0 pipe-list:pt-[15px] pipe-list:pb-5',
     'pipe-photo:min-h-56 pipe-photo:grid-cols-[224px_minmax(0,1fr)_321px] pipe-photo:gap-x-9 pipe-photo:py-[27px] pipe-photo:pr-[31px]',
+    'pipe-list:pipe-rail:grid-cols-[minmax(0,1fr)_418px] pipe-photo:pipe-rail:grid-cols-[176px_minmax(0,1fr)_248px] pipe-photo:pipe-rail:gap-x-6 pipe-photo:pipe-rail:pr-[23px]',
     'pipe-photo:compact:grid-cols-[180px_minmax(0,1fr)_240px] pipe-photo:compact:gap-x-5 pipe-photo:compact:pr-4',
     'pipe-photo:tablet:grid-cols-[minmax(0,1fr)_2fr] pipe-photo:tablet:py-5 pipe-list:tablet:grid-cols-1 pipe-photo:mobile:grid-cols-1',
   ]}
 >
   <button type="button" data-detail tabindex="-1" aria-label={`Характеристики: ${p.name}`} aria-controls={`details-${p.id}`} aria-expanded="false" class="mx-auto pipe-list:hidden">
-    <img class="h-[136px] w-[224px] object-contain" src={photo(p)} width="224" height="136" loading="lazy" alt="" />
+    <img class="h-[136px] w-[224px] object-contain pipe-rail:w-44" src={photo(p)} width="224" height="136" loading="lazy" alt="" />
   </button>
   <div class="min-w-0 pipe-list:contents">
-    <h3 class="font-sans text-base/6 font-bold tracking-normal text-pretty text-link" id={`name-${p.id}`}>
+    <h3 class="font-sans text-base/6 font-bold tracking-normal text-pretty text-link pipe-rail:text-balance" id={`name-${p.id}`}>
       <button type="button" class="text-left hover:underline active:text-pressed aria-expanded:underline" data-detail aria-controls={`details-${p.id}`} aria-expanded="false">
         {p.sectionId === 'black-pipes' ? <>{p.title.replace(/(\d) (мм?)(?= · |$)/g, '$1\u00a0$2')}<span class="pipe-photo:sr-only">{p.name.slice(p.title.length)}</span></> : p.name}
       </button>
     </h3>
     <dl class:list={[
       'grid gap-y-2 text-base/6',
-      'pipe-list:col-span-full pipe-list:row-start-2 pipe-list:grid-cols-[224fr_224fr_268fr_452fr] pipe-list:compact:grid-cols-4 pipe-list:mobile:grid-cols-2 pipe-list:mobile:gap-y-3',
+      'pipe-list:col-span-full pipe-list:row-start-2 pipe-list:grid-cols-[224fr_224fr_268fr_452fr] pipe-list:pipe-rail:grid-cols-[208fr_190fr_194fr_224fr] pipe-list:compact:grid-cols-4 pipe-list:mobile:grid-cols-2 pipe-list:mobile:gap-y-3',
       'pipe-photo:mt-5 pipe-photo:mobile:mt-4',
     ]}>
       {summary.map(([label, value]) => (
@@ -50,10 +51,11 @@ const availableUnits = requestUnits(p.unit, p.sectionId);
   <div class:list={[
     'grid min-w-0 items-center gap-3 border-line',
     'pipe-list:desktop:col-start-2 pipe-list:desktop:row-start-1 pipe-list:desktop:min-h-12 pipe-list:desktop:grid-cols-[1fr_144px_136px]',
-    'pipe-photo:desktop:min-h-[168px] pipe-photo:desktop:border-l pipe-photo:desktop:pl-8 pipe-photo:compact:desktop:pl-5',
+    'pipe-photo:desktop:min-h-[168px] pipe-photo:desktop:border-l pipe-photo:desktop:pl-8 pipe-photo:compact:desktop:pl-5 pipe-photo:pipe-rail:pl-6',
     'tablet:col-span-full tablet:grid-cols-[1fr_30%_30%] tablet:border-t tablet:pt-4 mobile:grid-cols-2 mobile:gap-x-2 max-[370px]:grid-cols-1',
+    '[[data-pipe-kind]_&]:mobile:[&_[data-quantity]]:h-12 [[data-pipe-kind]_&]:mobile:[&>[data-add]]:min-h-12',
   ]}>
-    <div class="pipe-list:desktop:relative pipe-list:desktop:top-1 mobile:col-span-full">
+    <div class="pipe-list:desktop:relative pipe-list:desktop:top-1 mobile:col-span-full [[data-pipe-kind]_&]:mobile:flex [[data-pipe-kind]_&]:mobile:flex-wrap [[data-pipe-kind]_&]:mobile:items-center [[data-pipe-kind]_&]:mobile:justify-between">
       <strong class="block text-lg/6 pipe-photo:desktop:text-[22px]/[30px]">{price}</strong>
       <span class="mt-1 block text-[13px]/[18px] font-normal text-muted pipe-photo:desktop:text-sm">Наличие уточним</span>
     </div>

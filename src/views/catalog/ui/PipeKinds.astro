@@ -1,0 +1,50 @@
+---
+import { sectionIcon, sectionPath, typePath, type Section } from '@/entities/catalog';
+import Glyph from '@/shared/ui/Glyph.astro';
+
+interface Props { section: Section; current: { id: string; title: string } }
+const { section, current } = Astro.props;
+const icon = sectionIcon(section);
+const short = current.title.match(/\((ВГП|НКТ)\)/)?.[1] ?? current.title.replace(/ трубы$/, '');
+---
+
+<div id="pipe-kinds" class="relative col-start-1 row-start-2 min-w-0 self-start pipe-rail:row-span-2 mobile:h-12">
+  <div class="hidden min-h-14 items-center gap-3 bg-surface px-4 text-xl font-bold pipe-rail:flex">
+    <img src={icon} width="36" height="36" alt="" />Виды труб
+  </div>
+  <div id="kinds-bar" class="group/bar flex items-center justify-between gap-3 pipe-rail:hidden mobile:data-[floating]:fixed mobile:data-[floating]:inset-x-0 mobile:data-[floating]:top-0 mobile:data-[floating]:z-20 mobile:data-[floating]:border-b mobile:data-[floating]:border-line mobile:data-[floating]:bg-white mobile:data-[floating]:px-4 mobile:data-[floating]:py-2.5 mobile:data-[floating]:shadow-md">
+    <button id="kinds-button" type="button" aria-expanded="false" aria-controls="kind-links" class="flex min-h-12 w-full shrink-0 items-center gap-3 border border-line bg-surface px-4 text-xl font-bold hover:border-link aria-expanded:border-link aria-expanded:bg-mist mobile:w-[166px] mobile:gap-2 mobile:px-2 mobile:text-base mobile:text-link max-[350px]:w-[145px] max-[350px]:gap-1 aria-expanded:[&>svg]:rotate-180">
+      <img src={icon} width="36" height="36" class="mobile:w-6" alt="" />
+      <span class="mr-auto">Виды труб</span><Glyph name="chevron" size={18} />
+    </button>
+    <div class="hidden min-w-0 text-right text-sm text-muted mobile:group-data-[floating]/bar:block" aria-hidden="true">
+      <strong class="block text-base/5 wrap-anywhere text-ink max-[370px]:text-sm">{short}</strong>
+      <span id="kinds-count"></span>
+    </div>
+  </div>
+  <dialog id="kinds-dialog" aria-label="Виды труб" class="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-white text-ink"></dialog>
+  <nav id="kind-links" aria-label="Виды труб" class="absolute top-full left-0 z-20 mt-2 flex w-80 flex-col border border-line bg-white shadow-[0_6px_18px_#05131e29] pipe-rail:static pipe-rail:m-0 pipe-rail:border-0 pipe-rail:shadow-none mobile:static mobile:m-0 mobile:h-full mobile:w-full mobile:border-0 mobile:shadow-none" hidden>
+    <div id="kind-list" class="catalog-scroll">
+      {section.groups.map(group => (
+        <div class="border-line pt-4 pb-3 not-first:border-t">
+          <strong class="mb-1 block px-4 text-[17px]/6">{group.title}</strong>
+          {group.types.map(t => (
+            <a data-kind={t.id} href={typePath(section, t.id)} aria-current={current.id === t.id ? 'page' : undefined}
+              class="block px-4 py-1.5 text-base/[22px] font-normal text-balance text-link hover:bg-surface focus-visible:-outline-offset-2 active:bg-row-pressed aria-[current]:bg-mist aria-[current]:font-bold aria-[current]:shadow-[inset_3px_0_var(--color-link)] mobile:py-[11px] mobile:text-wrap">
+              {t.title}
+            </a>
+          ))}
+        </div>
+      ))}
+      <a data-all-pipes class="text-action flex min-h-[54px] justify-between border-t border-line bg-surface px-4 text-base text-link mobile:hidden" href={`${sectionPath(section)}#table`}>
+        Все трубы <Glyph name="arrow" size={24} />
+      </a>
+    </div>
+    <div class="order-first hidden min-h-16 shrink-0 items-center gap-2 border-b border-line bg-surface pr-2 pl-4 mobile:flex max-[350px]:gap-1 max-[350px]:pl-2">
+      <img src={icon} width="28" height="28" alt="" /><strong class="text-lg max-[350px]:text-base">Виды труб</strong>
+      <a data-all-pipes class="text-action ml-auto min-h-11 gap-2 text-link" href={`${sectionPath(section)}#table`}>Все трубы <Glyph name="arrow" size={22} /></a>
+      <span class="mx-1 h-8 w-px bg-line"></span>
+      <button id="close-kinds" class="grid size-11 place-items-center text-link" type="button" aria-label="Закрыть список видов труб"><Glyph name="close" /></button>
+    </div>
+  </nav>
+</div>

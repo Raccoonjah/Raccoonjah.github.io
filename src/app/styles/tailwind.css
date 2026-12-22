@@ -36,6 +36,11 @@
 @custom-variant card-narrow (@container (width <= 255px));
 @custom-variant pipe-photo (&:where([data-pipe-view='photo'] *));
 @custom-variant pipe-list (&:where([data-pipe-view='list'] *));
+@custom-variant pipe-rail {
+  @media (width >= 1352px) {
+    &:where([data-pipe-kind], [data-pipe-kind] *) { @slot; }
+  }
+}
 @utility anchor-gap-* {
   scroll-margin-top: --spacing(--value(integer));
   @variant desktop {
