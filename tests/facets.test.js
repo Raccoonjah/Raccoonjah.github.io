@@ -70,7 +70,7 @@ test('Диаметр и поиск различают Ø, Ду / DN и НКТ, �
 
 test('Материал объединяет марки и материалы, не добавляет марки из примечаний и не дублирует SKU', () => {
   assert.deepEqual(ids(select({ material: ['Чугун'] })), expectedIds(a => a.material === 'Чугун'));
-  assert.equal(select({ material: ['Сталь', '09Г2С'] }).matches.length, 367);
+  assert.deepEqual(ids(select({ material: ['Сталь', '09Г2С'] })), expectedIds(a => a.grade === '09Г2С'));
   assert.deepEqual(ids(select({ material: ['10-20'] })), expectedIds(a => a.grade === '10-20'));
   assert.equal(select({ material: ['3сп/пс, 10-20'] }).matches.length, 30);
 });
@@ -142,14 +142,15 @@ test('Пустая выдача различает неподходящий за
   }
 });
 
-test('Повторяющиеся параметры ссылки и заявки не теряются, старые закладки не подменяют общие фильтры', () => {
+test('Ссылка сохраняет несколько размеров без общей строки заявки, закладки не подменяют фильтры', () => {
   const params = new URLSearchParams('wall=3,5&wall=4&wall=3.5&diameter=57&limit=5&sort=name&view=photo');
   const { selected } = readConditions(pipes, '', params);
   assert.deepEqual(selected.wall, ['3.5', '4']);
   assert.equal(select(selected).matches.length, 20);
   const pick = pickRequest(pipes, '', selected, '');
-  assert.equal(pick.id, 'pick:black-pipes:diameter=57&wall=3.5&wall=4');
-  assert.equal(pick.id, pickRequest(pipes, '', { diameter: ['57'], wall: ['4', '3.5'] }, '').id);
+  assert.equal(pick.onlySize, false);
+  assert.equal(pick.id, '');
+  assert.equal(pickRequest(pipes, '', { diameter: ['57'], wall: ['4', '3.5'] }, '').onlySize, false);
   assert.equal(conditionText(pipes, '', 'wall', selected.wall), 'Стенка: 3,5 мм или 4 мм');
   const legacy = readConditions(pipes, '', new URLSearchParams('type=black-pipes-04&size=57&wall=3,5'));
   assert.equal(legacy.typeId, '');

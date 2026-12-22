@@ -10,6 +10,17 @@ export function syncDraftControls() {
   $('[data-label]').textContent = count || memory.file ? 'Моя заявка' : 'Заявка на расчёт';
   $('[data-count]').hidden = !count && !memory.file;
   $('[data-count]').textContent = count ? String(count) : memory.file ? '1 файл' : '';
+  const picker = $('[data-size-row]:not([hidden])');
+  if (picker) {
+    const { add, defaultUnit } = picker.querySelector('[data-add]').dataset;
+    if (picker.dataset.sizeRow !== add) {
+      // A newly selected size must not inherit the quantity of another size.
+      picker.dataset.sizeRow = add;
+      picker.querySelector('[data-volume]').value = '';
+      picker.querySelector('[data-unit]').value = defaultUnit;
+      bindQuantity(picker, add);
+    }
+  }
   for (const button of document.querySelectorAll('[data-add]')) {
     const added = lines.has(button.dataset.add);
     button.dataset.added = String(added);
@@ -243,12 +254,16 @@ function bindEditor(form) {
   };
   $('#check').disabled = false;
 }
-export function bindDraft() {
+export function bindDraft(signal) {
+  // Browser Back and reload need not move focus before replacing the page.
+  const commitFocused = () => document.querySelector('[data-autosave]:focus')?.blur();
+  document.addEventListener('astro:before-preparation', commitFocused, { signal });
+  window.addEventListener('pagehide', commitFocused, { signal });
   for (const row of document.querySelectorAll('[data-row]')) bindQuantity(row, row.dataset.row);
   for (const button of document.querySelectorAll('[data-add]'))
     button.onclick = () => {
       const id = button.dataset.add;
-      const row = button.closest('[data-row]');
+      const row = button.closest('[data-row], [data-size-row]');
       const input = row?.querySelector('[data-volume]');
       if (row?.querySelector('[data-volume-error]') && !input.validity.valid) {
         input.focus();

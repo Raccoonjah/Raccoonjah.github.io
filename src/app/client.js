@@ -71,7 +71,7 @@ function mount() {
   }
   setMetal(direction?.id);
   bindCatalog(listeners.signal, restorePosition != null, { metal: currentMetal, onMetalChange: setMetal });
-  bindDraft();
+  bindDraft(listeners.signal);
   const link = document.querySelector('#continue');
   if (link) {
     link.href = back.href;

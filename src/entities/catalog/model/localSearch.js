@@ -1,3 +1,6 @@
+import { pipeText } from './pipeText.js';
+import { pipeGrade } from './ranges/pipes.js';
+
 // Normalize a multiplication sign only in a numeric expression. In 9ХС and
 // 10Х23Н18 the Cyrillic letter is part of the grade, not an extra dimension.
 function words(value, pipe = false) {
@@ -45,24 +48,76 @@ function searchTerms(p) {
   return index.get(p);
 }
 
+// Bare runs of numbers are dimensions, not independent hits anywhere in the
+// name. Do not consume a number already qualified as a grade or standard.
+function pipeTerms(query) {
+  const parts = words(pipeText(query).replace(/(вгп|сталь)(?=\d)/gi, '$1 '), true);
+  const terms = [];
+  for (let i = 0; i < parts.length; i++) {
+    let term = parts[i];
+    if (/^(?:dn|ø)?\d+(?:\.\d+)?$/.test(term) && !['гост', 'ту', 'сталь'].includes(parts[i - 1])) {
+      while (number.test(parts[i + 1])) term += `×${parts[++i]}`;
+    }
+    terms.push(term);
+  }
+  return terms;
+}
+
+function pipeDimensions(term) {
+  const parts = term.replace(/^(dn|ø)/, '').split('×').map(Number);
+  const [a, b, wall] = parts;
+  return ({ attrs, dimensions }) => {
+    if (term.startsWith('dn')) return parts.length <= 2 && (attrs.nominal ?? attrs.dn) === a && (b == null || attrs.wall === b);
+    if (term.startsWith('ø')) return hasDiameter(attrs, term);
+    if (!attrs.cross) return parts.every((n, i) => n === dimensions[i]);
+    const sameSides = (a === attrs.width && b === attrs.height) || (b === attrs.width && a === attrs.height);
+    return parts.length <= 3 && sameSides && (wall == null || attrs.wall === wall);
+  };
+}
+
+// Bind a number to the same standard, not to an unrelated token in a row
+// carrying several standards. Only a bare ГОСТ number also matches its years.
+function standardQuery(prefix, code) {
+  const value = `${prefix} ${code}`;
+  const base = prefix.startsWith('гост') && /^\d+$/.test(code);
+  return p => [p.attrs.standard].flat().some(spec => {
+    const text = spec?.toLowerCase().replace(/(\d),(?=\d)/g, '$1.');
+    return text === value || text?.startsWith(value + ' ') || (base && text?.startsWith(value + '-'));
+  });
+}
+
 // Bind short values to the named property instead of doing a prefix search:
 // К must not match «компрессорная», and «сталь 20» is not a diameter of 20.
 function pipeQuery(query) {
-  const terms = words(query, true);
+  const terms = pipeTerms(query);
   const group = terms.includes('группа');
   const variant = t => t === 'исп.' || t === 'исполнение';
   return terms.map((term, i) => {
     const prev = terms[i - 1];
     const next = terms[i + 1];
+    if (term === 'вгп') return p => p.attrs.nominal != null;
+    if (term === 'нкт') return p => p.attrs.conditional != null;
     if (term === 'сталь') return p => p.attrs.material === 'Сталь';
+    if (/^\d/.test(term) && (prev === 'гост' || prev === 'ту')) return standardQuery(prev, term);
+    if (/^\d/.test(term) && prev === 'р' && terms[i - 2] === 'гост') return standardQuery('гост р', term);
     if (term === 'группа' || (group && term === 'прочности')) return p => !!p.attrs.strength;
     if (variant(term)) return p => !!p.attrs.variant;
     if (variant(prev)) return p => p.attrs.variant?.toLowerCase() === term;
     if (group && /^[а-я]$/.test(term)) return p => p.attrs.strength?.toLowerCase() === term;
+    if (prev === 'вгп' && number.test(term)) return p => p.attrs.nominal === Number(term);
     if (prev === 'нкт' && number.test(term)) return p => p.attrs.conditional === Number(term);
     if ((prev === 'сталь' || next === 'сталь') && /^\d{1,2}(?:-\d+)?$/.test(term) && !prev?.endsWith(',')) {
       return p => p.attrs.grade === term;
     }
+    if (number.test(term) && next === 'вгп') return p => p.attrs.nominal === Number(term);
+    if (number.test(term) && next === 'нкт') return p => p.attrs.conditional === Number(term);
+    // Prefer an actual mark (Ст3, 9Х1) to a synthetic numeric alias, but do
+    // not interpret a literal multiplication sign as a letter in a grade.
+    const mark = pipeGrade(term.replaceAll('×', 'х'));
+    if (mark && (term.startsWith('ст') || (term.includes('×') && query.toLowerCase().includes(mark.toLowerCase())))) {
+      return p => p.attrs.grade === mark;
+    }
+    if (/^(?:dn|ø)\d/.test(term) || /^\d+(?:\.\d+)?(?:×\d+(?:\.\d+)?)+$/.test(term)) return pipeDimensions(term);
     return term;
   });
 }

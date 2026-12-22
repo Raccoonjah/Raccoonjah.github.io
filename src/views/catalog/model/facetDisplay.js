@@ -1,12 +1,15 @@
 // List queries match parts of printed values, not product names or group titles.
-export function optionText(text) {
+export function optionText(text, key) {
+  if (key === 'cross') text = text.replace(/(\d)\s+(?=\d)/g, '$1×').split(/[хx×]/i, 2).join('×');
   return text.toLowerCase().replace(/\s+/g, '').replace(/^ду/, 'dn').replace(/^⌀/, 'ø')
+    .replace(/[‐‑‒–—−]/g, '-').replace(/^ст\.(?=\d)/, 'ст')
     .replaceAll(',', '.').replace(/(\d)[хx](?=\d)/g, '$1×');
 }
 
 export function optionSearch(key, option) {
   const text = option.tag ?? option.label;
-  return optionText(key === 'diameter' && /^\d/.test(text) ? `Ø${text}` : text);
+  const value = optionText(key === 'diameter' && /^\d/.test(text) ? `Ø${text}` : text);
+  return key === 'cross' ? `${value} ${value.split('×').reverse().join('×')}` : value;
 }
 
 export function selectionLabel(key, options) {

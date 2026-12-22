@@ -29,7 +29,11 @@ function bindReturn(rows, input, signal, resume) {
     const edits = new Map();
     for (const [id, row] of rows) {
       const original = lines.get(id);
-      const quantity = row.querySelector('[data-volume]').value;
+      const input = row.querySelector('[data-volume]');
+      // Already-added pipes are committed on exit. Never resurrect an invalid
+      // edit over the saved line after Back or a return from the request.
+      if (input.hasAttribute('data-autosave')) continue;
+      const quantity = input.value;
       const unit = row.querySelector('[data-unit]');
       if (original ? original.quantity !== quantity || original.unit !== unit.value : quantity || unit.selectedIndex) {
         edits.set(id, { quantity, unit: unit.value, original });
@@ -201,7 +205,8 @@ export function bindResults(table, signal, resume) {
     $('#missing-conditions').textContent = !queryCount ? 'Измените или очистите запрос.'
       : `${conditions}. Сбросьте фильтры, чтобы искать ${scope}.`;
   }
-  function showConditions(fields, noResults, queryCount) {
+  function showConditions(fields, matches, queryCount) {
+    const noResults = !matches.length;
     const extra = $('#extra-conditions');
     extra.replaceChildren();
     const descriptions = [];
@@ -234,7 +239,11 @@ export function bindResults(table, signal, resume) {
       $('#pipe-help').hidden = true;
       if (query) return;
     }
-    const pick = pickRequest(range, typeId, selected, query);
+    const pick = pickRequest(range, typeId, selected, query, matches);
+    if (noResults && pick.multiple) {
+      $('#ask').hidden = true;
+      return;
+    }
     $('#pipe-help').hidden = noResults || !pick.onlySize;
     if (!noResults && !pick.onlySize) return;
     const button = noResults ? $('#ask') : $('#fit');
@@ -287,7 +296,7 @@ export function bindResults(table, signal, resume) {
       };
     }
     $('#no-results').hidden = !!result.total || !need.hidden;
-    showConditions(fields, !result.total, queryCount);
+    showConditions(fields, matches, queryCount);
     syncDraftControls();
     renderPages($('#pipe-pages'), result, go);
     if (!initial) updateAddress();

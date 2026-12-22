@@ -2,6 +2,7 @@
 import { assortment, facets, productCount, ranges, type Section } from '@/entities/catalog';
 import { request } from '@/shared/lib/routes';
 import Glyph from '@/shared/ui/Glyph.astro';
+import Quantity from '@/shared/ui/Quantity.astro';
 import ProductRow from './ProductRow.astro';
 import FacetFilters from './FacetFilters.astro';
 import { pageSizes } from '../model/pages.js';
@@ -11,6 +12,10 @@ const { section, type } = Astro.props;
 const range = ranges.find((r) => r.id === section.id)!;
 const products = assortment(section.id, type?.id);
 const Title = type ? 'h1' : 'h2';
+// Fit the longest unbreakable part in Unbounded without orphaning a letter.
+const longest = type && range.id === 'black-pipes' ? Math.max(...type.title.split(/[\s-]/).map(word => word.length)) : 0;
+const mobileTitle = longest > 20 ? 'mobile:text-[min(26px,5vw)] mobile:tracking-[-0.035em]'
+  : longest >= 17 ? 'mobile:text-[min(26px,6.5vw)] mobile:tracking-[-0.03em]' : 'mobile:text-[min(26px,7vw)]';
 const viewButton = 'inline-flex min-h-10 items-center justify-center gap-2 border border-line px-3 text-link hover:bg-mist active:bg-row-pressed focus-visible:relative aria-pressed:border-link aria-pressed:bg-link aria-pressed:text-white aria-pressed:hover:bg-hover aria-pressed:active:bg-pressed mobile:min-h-11';
 const pageButton = 'grid size-10 shrink-0 place-items-center font-bold text-link hover:bg-mist active:bg-row-pressed disabled:bg-white disabled:text-muted/50 aria-[current=page]:bg-link aria-[current=page]:text-white';
 ---
@@ -18,7 +23,7 @@ const pageButton = 'grid size-10 shrink-0 place-items-center font-bold text-link
 <section id="table" aria-labelledby="pipes-title" class:list={['anchor-gap-4', type ? 'mt-3.5' : 'mt-16 mobile:mt-10']} data-pipe-view="list" data-fixed-type={type?.id}>
   <div class:list={['flex flex-wrap gap-4', type && range.multiSelect ? 'flex-col items-start' : 'items-center justify-between']}>
     <div class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
-      <Title class={type ? 'home-title mobile:text-[min(26px,7vw)]' : 'tracking-normal'} id="pipes-title" tabindex="-1">{type?.title ?? range.title}</Title>
+      <Title class:list={type ? ['home-title', mobileTitle] : ['tracking-normal']} id="pipes-title" tabindex="-1">{type?.title ?? range.title}</Title>
       <span id="pipe-count" class="text-base/[22px] font-semibold text-muted" role="status">{productCount(products.length)}</span>
     </div>
     <form id="pipe-search" role="search" aria-label={`Поиск: ${type?.title ?? section.title}`} class="relative flex h-12 w-[468px] max-w-full mobile:w-full" autocomplete="off">
@@ -125,8 +130,12 @@ const pageButton = 'grid size-10 shrink-0 place-items-center font-bold text-link
       </span>
     </label>
   </nav>
-  <aside id="pipe-help" class="mt-6 flex flex-wrap items-center justify-between gap-4 bg-mist px-6 py-4 mobile:px-4" hidden>
-    <p id="fit-help" class="min-w-0 wrap-anywhere"></p>
-    <button id="fit" data-add class="btn">Добавить размер в заявку</button>
+  <aside id="pipe-help" data-size-row={range.id === 'black-pipes' || undefined} class="mt-6 flex flex-wrap items-center justify-between gap-4 bg-mist px-6 py-4 mobile:px-4" hidden>
+    <p id="fit-help" class:list={['min-w-0 wrap-anywhere', range.id === 'black-pipes' && 'flex-[1_1_280px] text-pretty tablet:basis-full']}></p>
+    {range.id === 'black-pipes' && <div class="w-40 mobile:w-full [&_[data-quantity]]:h-12 [&_[data-quantity]:has(:invalid)]:border-red-700">
+      <Quantity title="подбора по размеру" errorId="size-volume-error" />
+      <p data-volume-error id="size-volume-error" class="error" role="alert"></p>
+    </div>}
+    <button id="fit" data-add class:list={['btn', range.id === 'black-pipes' && 'tablet:flex-1 mobile:w-full']}>Добавить размер в заявку</button>
   </aside>
 </section>

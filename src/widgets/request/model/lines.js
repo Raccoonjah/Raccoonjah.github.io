@@ -46,30 +46,63 @@ export function bindQuantity(row, id) {
   const save = row.querySelector('[data-save-line]');
   const inlineError = row.querySelector('[data-volume-error]');
   const line = lines.get(id);
-  if (row.hasAttribute('data-line')) {
-    const product = inventory.find(p => p.id === id);
-    if (product) unit.replaceChildren(...requestUnits(product.unit, product.sectionId).map(u => new Option(u, u)));
+  const product = row.hasAttribute('data-line') ? inventory.find(p => p.id === id) : null;
+  const pipeSize = id.startsWith('pick:black-pipes:') || id.startsWith('pick:black-pipes-');
+  const auto = !!line && (product?.sectionId === 'black-pipes' || pipeSize || !!row.closest('[data-current-section="black-pipes"]'));
+  if (row.hasAttribute('data-line') && (product || pipeSize)) {
+    const options = requestUnits(product?.unit ?? 'м', product?.sectionId ?? 'black-pipes');
+    unit.replaceChildren(...options.map(u => new Option(u, u)));
   }
   if (!row.hasAttribute('data-pending-edit')) {
     input.value = line?.quantity ?? (inlineError ? input.value : '');
     unit.value = line?.unit ?? (inlineError ? unit.value : 'м');
   }
   row.removeAttribute('data-pending-edit');
-  const update = () => {
-    const value = input.value.trim();
-    const error = quantityError(value, unit.value);
-    input.setCustomValidity(error);
-    input.setAttribute('aria-invalid', String(!!error));
-    if (inlineError) inlineError.textContent = error;
-    if (hint) hint.hidden = !!value;
+  const update = (commit = false) => {
     const current = lines.get(id);
+    const value = input.value.trim();
+    const error = auto && current?.quantity && !value ? 'Укажите объём больше нуля.' : quantityError(value, unit.value);
+    const message = error && auto && current?.quantity ? `${error} Сохранено: ${amount(current)}.` : error;
+    input.setCustomValidity(message);
+    input.setAttribute('aria-invalid', String(!!error));
+    if (inlineError) inlineError.textContent = message;
+    if (hint && auto) {
+      hint.textContent = message || 'Количество уточнить';
+      hint.dataset.error = String(!!error);
+      hint.hidden = !!value && !error;
+    } else if (hint) hint.hidden = !!value;
     const dirty = !!current && (value !== current.quantity || unit.value !== current.unit);
+    if (auto) {
+      if (commit && dirty && !error && changeLine(id, value, unit.value)) {
+        document.querySelector('#feedback').textContent = 'Количество сохранено.';
+      }
+      return;
+    }
     if (inlineError) {
       const add = row.querySelector('[data-add]');
       add.dataset.editing = String(dirty);
-      if (current) add.querySelector('span').textContent = dirty ? 'Сохранить' : 'В заявке';
+      if (current) (add.querySelector('span') ?? add).textContent = dirty ? 'Сохранить' : 'В заявке';
     } else if (current && !error) changeLine(id, value, unit.value);
   };
+  if (auto) {
+    // Commit the pair atomically. Intermediate keystrokes (e.g. “1,”) and
+    // incompatible units must never replace the last valid quantity.
+    input.dataset.autosave = '';
+    input.oninput = () => update();
+    input.onchange = null;
+    input.onblur = unit.onchange = () => update(true);
+    input.onkeydown = event => {
+      if (event.key !== 'Enter' || event.isComposing) return;
+      event.preventDefault();
+      update(true);
+      input.reportValidity();
+    };
+    update();
+    return;
+  }
+  // The size control can be rebound from an existing pick to a new one.
+  input.removeAttribute('data-autosave');
+  input.onblur = input.onkeydown = null;
   input.oninput = () => {
     update();
     if (save) save.hidden = false;

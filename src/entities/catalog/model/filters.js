@@ -1,6 +1,7 @@
 import { assortment, fieldLabel, fieldValue, kindById } from './assortment.js';
 import { searchInventory } from './localSearch.js';
 import { pipeParams } from './pipeLinks.js';
+import { pipeConditions } from './ranges/pipes.js';
 
 const collate = new Intl.Collator('ru', { numeric: true });
 function compareValues(left, right) {
@@ -30,10 +31,14 @@ function valuesOf(product, key) {
 }
 
 // AND across fields, OR between the requested values of a single field.
-export const fits = (product, selected) => Object.entries(selected).every(([key, wanted]) => {
+const matchesConditions = (product, selected) => Object.entries(selected).every(([key, wanted]) => {
   const values = valuesOf(product, key);
   return Array.isArray(wanted) ? wanted.some(v => values.includes(v)) : values.includes(wanted);
 });
+
+export function fits(product, selected) {
+  return matchesConditions(product, product.sectionId === 'black-pipes' ? pipeConditions(selected) : selected);
+}
 
 export function dependentFields(typeId, key) {
   const [parent, modes] = switches[typeId] ?? [];
@@ -81,6 +86,17 @@ function pipeDiameters(values, typeId, selected) {
   return { key: 'diameter', label, options };
 }
 
+function pipeMaterials(rows) {
+  const first = ['Ст3сп', '09Г2С', '10', '20'];
+  const options = ['material', 'grade'].flatMap(key => {
+    const values = [...new Set(rows.flatMap(p => valuesOf(p, key)))];
+    const rank = value => first.includes(value) ? first.indexOf(value) : first.length;
+    values.sort((a, b) => rank(a) - rank(b) || compareValues(a, b));
+    return values.map(value => ({ key, value, label: value, group: fieldLabel(key) }));
+  });
+  return { key: 'material', label: fieldLabel('material'), options };
+}
+
 // Determine the set of controls from the entire scope, not the current hits.
 // Only a structural choice changes that scope for its children.
 export function facets(range, typeId, selected = {}) {
@@ -89,6 +105,7 @@ export function facets(range, typeId, selected = {}) {
   const branch = mode ? rows.filter(p => p.attrs[parent] === mode) : rows;
   return keys.flatMap(key => {
     const source = key === parent ? rows : branch;
+    if (range.id === 'black-pipes' && key === 'material' && !typeId) return [pipeMaterials(source)];
     const values = [...new Set(source.flatMap(p => valuesOf(p, key)))];
     if (values.length < 2 && (typeId || !range.multiSelect)) return [];
     if (range.id === 'black-pipes' && key === 'diameter' && (!typeId || typeId === 'black-pipes-05')) {
@@ -108,21 +125,24 @@ export function selection(range, typeId, selected, query) {
   const scope = assortment(range.id, typeId);
   const candidates = searchInventory(scope, query);
   const fields = facets(range, typeId, selected);
+  const conditions = range.id === 'black-pipes' ? pipeConditions(selected) : selected;
   for (const field of fields) {
-    // Exclude this field (and any size reset by switching it), never the search.
-    // Legacy single-select parents can still start a new, incompatible branch.
-    const others = field.switcher && !range.multiSelect ? {} : changeFacet(typeId, selected, field.key, []);
-    const counts = new Map();
-    for (const product of candidates) {
-      if (!fits(product, others)) continue;
-      for (const value of valuesOf(product, field.key)) counts.set(value, (counts.get(value) ?? 0) + 1);
-    }
-    for (const option of field.options) {
-      option.count = counts.get(option.value) ?? 0;
-      option.disabled = option.count === 0;
+    // Exclude only the counted property. Diameter scales share one property,
+    // whereas steel grades still constrain the material counts and vice versa.
+    for (const [key, options] of Map.groupBy(field.options, o => o.key ?? field.key)) {
+      const others = field.switcher && !range.multiSelect ? {} : changeFacet(typeId, conditions, key, []);
+      const counts = new Map();
+      for (const product of candidates) {
+        if (!matchesConditions(product, others)) continue;
+        for (const value of valuesOf(product, key)) counts.set(value, (counts.get(value) ?? 0) + 1);
+      }
+      for (const option of options) {
+        option.count = counts.get(option.value) ?? 0;
+        option.disabled = option.count === 0;
+      }
     }
   }
-  const matches = candidates.filter(p => fits(p, selected));
+  const matches = candidates.filter(p => matchesConditions(p, conditions));
   return { fields, scope, matches, queryCount: candidates.length };
 }
 

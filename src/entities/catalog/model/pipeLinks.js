@@ -1,5 +1,13 @@
 import { pipes, pipeInventory } from './ranges/pipes.js';
 import { mm } from './ranges/shared.js';
+import { pipeText, profileSides } from './pipeText.js';
+
+const codes = new Map();
+for (const { attrs } of pipeInventory) {
+  for (const code of [attrs.grade, attrs.material, attrs.standard, attrs.iron].flat().filter(Boolean)) {
+    codes.set(code.toLowerCase(), code);
+  }
+}
 
 // Replace, rather than supplement, a legacy size. Clearing the visible facet
 // must also clear the constraint that originally came from the bookmark.
@@ -18,11 +26,21 @@ export function pipeParams(source, typeId) {
     else if (/^[Ø⌀]?\d+(?:\.\d+)?$/i.test(size)) params.append('diameter', size.replace(/^[Ø⌀]/i, ''));
     else params.append('size', value); // unknown sizes remain visible and removable
   }
-  if (!typeId && !params.has('material') && params.has('grade')) {
-    for (const grade of params.getAll('grade')) params.append('material', grade);
-    params.delete('grade');
+  const result = new URLSearchParams();
+  for (let [key, value] of params) {
+    if (key === 'cross') {
+      const sides = profileSides(value);
+      if (sides) value = mm(...sides);
+    }
+    if (['material', 'grade', 'standard'].includes(key)) {
+      value = codes.get(pipeText(value).toLowerCase()) ?? value;
+      if (!typeId && key === 'grade') key = 'material';
+      // Formerly offered as a material, ВЧШГ is not a steel grade.
+      if (key === 'material' && value === 'ВЧШГ') key = 'iron';
+    }
+    result.append(key, value);
   }
-  return params;
+  return result;
 }
 
 function destination(root, kind, params, product) {

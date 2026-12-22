@@ -21,8 +21,8 @@ function controlFor(root) {
 }
 
 // The list query only changes visibility. Hidden checks still contribute to OR.
-function narrow({ rows, list, search, erase, empty }) {
-  const query = optionText(search?.value ?? '');
+function narrow({ trigger, rows, list, search, erase, empty }) {
+  const query = optionText(search?.value ?? '', trigger.dataset.filter);
   if (erase) erase.hidden = !search.value;
   for (const { row } of rows) row.hidden = row.hasAttribute('data-other-scale') || !row.dataset.option.includes(query);
   for (const group of list.children) group.hidden = !group.querySelector('[data-option]:not([hidden])');

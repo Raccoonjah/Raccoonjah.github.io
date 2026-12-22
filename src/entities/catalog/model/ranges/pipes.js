@@ -1,6 +1,7 @@
 import legacy from '../products.json' with { type: 'json' };
 import demo from './pipe-demo.json' with { type: 'json' };
 import { item, mm, section } from './shared.js';
+import { pipeText } from '../pipeText.js';
 
 const roundFields = 'diameter wall grade standard';
 const profileFields = 'cross wall grade standard';
@@ -21,6 +22,8 @@ export const pipes = section('pipes', 'Все трубы', 'Вид трубы', 
 ], { jump: 'Ко всем трубам', limit: 10, multiSelect: true });
 
 function pipe(id, kind, title, dims, grade, standard, price, extra = {}) {
+  if (grade) grade = pipeText(grade);
+  if (standard) standard = Array.isArray(standard) ? standard.map(pipeText) : pipeText(standard);
   const [a, b] = dims;
   const profile = kind === 7 || kind === 8;
   const pipeKind = kind === 5 ? extra.pipeKind ?? 'ВГП' : null;
@@ -42,7 +45,6 @@ function pipe(id, kind, title, dims, grade, standard, price, extra = {}) {
   // Ø links, qualify the two other scales, and never infer one from another.
   const facetValues = {
     diameter: nominal ? `DN ${a}` : kind === 11 ? `НКТ ${a}` : section.diameter,
-    material: [product.attrs.material, grade, extra.iron].filter(Boolean),
   };
   return { ...product, name, facetValues, image: `${product.typeId}.png`, aliases: `${shape} сечение`,
     legacySize: profile ? `${a}x${b}` : nominal ? `du${a}` : kind === 11 ? null : String(a) };
@@ -127,3 +129,17 @@ export function demoPipe({ id, path, dims, grade, standard, ...extra }) {
   return pipe(id, kind, names[path], dims, grade, standard, undefined, extra);
 }
 export const pipeInventory = [...basePipes, ...demo.map(demoPipe)];
+
+// One dropdown (and the original ?material= links), two independent conditions.
+const grades = new Map(pipeInventory.filter(p => p.attrs.grade).map(({ attrs }) => [attrs.grade.toLowerCase(), attrs.grade]));
+export const pipeGrade = text => grades.get(text.toLowerCase());
+export function pipeConditions(selected) {
+  if (!selected.material) return selected;
+  const { material, ...rest } = selected;
+  const choices = [material].flat();
+  const metals = choices.filter(v => !pipeGrade(v));
+  const marks = choices.map(pipeGrade).filter(Boolean);
+  if (metals.length) rest.material = metals;
+  if (marks.length) rest.grade = [...new Set([rest.grade ?? [], ...marks].flat())];
+  return rest;
+}
