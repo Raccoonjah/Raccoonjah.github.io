@@ -4,6 +4,7 @@ import { pipeCardPath, request } from '@/shared/lib/routes';
 import Glyph from '@/shared/ui/Glyph.astro';
 import CatalogCrumbs from './CatalogCrumbs.astro';
 import PipeOrder from './PipeOrder.astro';
+import { pipeHeading } from '../model/pipeHeading.js';
 
 interface Props { product: (typeof inventory)[number] }
 const { product: p } = Astro.props;
@@ -13,8 +14,7 @@ const parent = { title: kind.title, href: typePath(kind.section, kind.id) };
 const more = parent.href + (card.query ? `?${card.query}#table` : '');
 const action = 'text-action gap-2 text-base text-link active:text-pressed';
 const longWord = card.title.split(/[ -]/).some(word => word.length > 20);
-// Keep the full dimension together rather than starting the next line with ×.
-const heading = card.title.replace(/((?:Ø|Ду |DN )?\d[\d, ×]*(?: мм)?)$/, size => size.replaceAll(' ', '\u00a0'));
+const heading = pipeHeading(card.title);
 ---
 
 <article data-pipe-product={p.id} data-current-section={p.sectionId} class="wrap pb-14 wrap-anywhere [--color-link:#285185] mobile:pb-7">

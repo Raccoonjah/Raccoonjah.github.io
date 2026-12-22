@@ -158,8 +158,8 @@ export function bindResults(table, signal, resume) {
   const range = ranges.find(r => r.id === section.id);
   const types = section.groups.flatMap(g => g.types);
   const fixed = table.dataset.fixedType;
-  const kinds = $('#pipe-kinds');
-  const setKindLinks = kinds && bindPipeKinds(kinds, signal);
+  const kinds = container.querySelector('#pipe-kinds');
+  const setKindLinks = kinds && bindPipeKinds(kinds, container.querySelectorAll('[data-pipe-card]'), signal);
   // A return from the request can also have an applied query or retired
   // constraints. Those live only in this document, not session storage.
   const params = new URLSearchParams(resume && previous ? previous.search : location.search);
@@ -302,7 +302,7 @@ export function bindResults(table, signal, resume) {
     const result = resultPage(matches, sort.value, requested, Number(limit.value));
     page = result.page;
     $('#pipe-count').textContent = productCount(result.total);
-    if (kinds) $('#kinds-count').textContent = productCount(result.total);
+    if (fixed && kinds) $('#kinds-count').textContent = productCount(result.total);
     list.hidden = !result.total;
     for (const row of rows.values()) row.hidden = true;
     for (const product of result.rows) {
@@ -400,6 +400,8 @@ export function bindResults(table, signal, resume) {
       menu.dataset.open = String(menu.dataset.open !== 'true');
       toggle.setAttribute('aria-expanded', menu.dataset.open);
     };
+  }
+  if (!fixed) {
     container.querySelector('a[href="#table"]').onclick = event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();

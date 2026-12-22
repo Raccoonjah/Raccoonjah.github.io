@@ -11,6 +11,7 @@ export { conditionText, pickRequest } from './model/pick.js';
 export { matchesText, normalize } from './model/search.js';
 export { pipeProductPath, profileDestination } from './model/pipeLinks.js';
 export { pipeCard } from './model/pipeCard.js';
+export { pipeRow } from './model/pipeRow.js';
 export const directions = tree;
 export { defaultMetal, directionId } from './model/routes';
 export type { Direction, Section };

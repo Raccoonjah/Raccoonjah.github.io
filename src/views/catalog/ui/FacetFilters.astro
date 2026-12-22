@@ -10,7 +10,7 @@ interface Props {
 const { fields, common } = Astro.props;
 const columns = common ? 'min-[1151px]:grid-cols-[232fr_260fr_196fr_248fr_216fr]'
   : fields.length === 5 ? 'min-[1151px]:grid-cols-[276fr_184fr_236fr_236fr_220fr]'
-  : fields.length === 4 ? 'min-[1151px]:grid-cols-[328fr_240fr_292fr_308fr]'
+  : fields.length === 4 ? 'min-[1151px]:grid-cols-[328fr_240fr_292fr_308fr] pipe-rail:grid-cols-[232fr_166fr_212fr_206fr]'
   : fields.length === 1 ? 'max-w-[328px] mobile:max-w-none'
   : 'min-[1151px]:auto-cols-fr min-[1151px]:grid-flow-col';
 const reasons: Record<string, string> = {

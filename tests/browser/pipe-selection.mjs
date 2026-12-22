@@ -168,14 +168,21 @@ async function sizeBlock({ page, $, click, ready, local }) {
 }
 
 async function changeKind({ page, $, click, ready }) {
-  assert.equal(await $('#pipe-kinds').count(), 0);
-  const start = new URL('water-gas/?nominal=20&wall=2.8&view=photo#table', root);
-  await page.goto(start.href);
-  await ready();
   const open = async () => {
     if (await $('#kinds-button').isVisible()) await click('#kinds-button');
     assert.equal(await $('#kind-links [data-kind]:visible').count(), 13);
   };
+  await click('[data-view=photo]');
+  await open();
+  assert.equal(await $('#kind-links [aria-current], #kind-links [data-all-pipes]').count(), 0);
+  const targets = selector => $(selector).evaluateAll(links => links.map(a => a.href));
+  assert.deepEqual(await targets('[data-kind]'), await targets('[data-pipe-card]'));
+  await click('[data-kind=black-pipes-09]');
+  await page.waitForURL(new URL('water-gas/?view=photo', root).href);
+  await ready();
+  const start = new URL('water-gas/?nominal=20&wall=2.8&view=photo#table', root);
+  await page.goto(start.href);
+  await ready();
   await $('#P05 [data-volume]').fill('12');
   await open();
   await click('#kind-links [aria-current=page]');
@@ -251,6 +258,71 @@ async function pipeCard({ page, $, click, ready }) {
   assert.deepEqual(await $('#filters input:checked').evaluateAll(a => a.map(i => i.value)), ['57']);
 }
 
+async function compareExecutions({ page, $, click, ready }) {
+  const width = page.viewportSize().width;
+  await page.evaluate(() => document.fonts.ready);
+  const menu = await $('#pipe-kinds').boundingBox();
+  await click('[data-pipe-card=black-pipes-04]');
+  await page.waitForURL(new URL('welded/', root).href);
+  await ready();
+  await page.evaluate(() => document.fonts.ready);
+  if (width >= 1280) {
+    const kind = await $('#pipe-kinds').boundingBox();
+    assert.equal(menu.y, 244);
+    assert.equal(kind.y, menu.y);
+    assert.equal(kind.x, width === 1440 ? 112 : 32);
+    const box = await $('#P03').boundingBox();
+    assert.equal(box.width, width === 1440 ? 864 : 1216);
+    assert.equal(box.height, 144);
+    assert.equal((await $('#P03 [data-add]').boundingBox()).x, 1168 - (1440 - width) / 2);
+  }
+  for (const mode of ['list', 'photo']) {
+    await page.goto(new URL(`welded/?diameter=57&wall=3.5&view=${mode}#table`, root).href);
+    await ready();
+    const toggle = async (key, value) => {
+      await click(`[data-filter=${key}]`);
+      await click(`[data-facet-panel]:visible input[value="${value}"]`);
+      await click(`[data-filter=${key}]`);
+    };
+    const check = async n => {
+      assert.equal(await $('[data-row]:visible').count(), n);
+      assert.equal(await $('#pipe-help').isVisible(), n > 1);
+    };
+    await check(5);
+    await toggle('grade', 'Ст3сп');
+    await check(2);
+    if (width === 1440 && mode === 'photo') assert.equal((await $('#P03').boundingBox()).height, 244);
+    for (const [id, standard, amount] of [['P03', 'ГОСТ 10705-80', '60'], ['b05', 'ГОСТ 10704-91', '12']]) {
+      const link = $(`#${id} h3 a`);
+      const title = 'Труба электросварная Ø57 × 3,5 мм';
+      assert.equal((await link.innerText()).replaceAll('\u00a0', ' '), title);
+      assert.equal(await link.getAttribute('aria-label'), `${title} · Ст3сп · ${standard}`);
+      assert.equal(await $(`#${id} dd`).last().innerText(), standard);
+      await click(`#${id} ${mode === 'photo' ? 'a img' : 'h3 a'}`);
+      await $(`[data-pipe-product=${id}]`).waitFor();
+      await click('#pipe-back');
+      await link.waitFor();
+      await ready();
+      await check(2);
+      assert.equal(await $('#table').getAttribute('data-pipe-view'), mode);
+      await $(`#${id} [data-volume]`).fill(amount);
+      await click(`#${id} [data-add]`);
+      assert.equal(await $(`#${id} [data-add]`).innerText(), 'В заявке');
+    }
+    await toggle('standard', 'ГОСТ 10705-80');
+    await check(1);
+    await toggle('standard', 'ГОСТ 10705-80');
+    await check(2);
+    await click('#b05 [data-add]');
+    await page.waitForURL(new URL('request/#line-b05', root.origin).href);
+    await $('#line-b05').waitFor();
+    assert.equal(await $('#line-P03 [data-volume]').inputValue(), '60');
+    assert.equal(await $('#line-b05 [data-volume]').inputValue(), '12');
+    await click('#line-b05 [data-remove]');
+    await click('#line-P03 [data-remove]');
+  }
+}
+
 async function unitList({ page, $, click }) {
   await page.goto(new URL('product/P03/', root).href);
   await page.evaluate(() => document.fonts.ready);
@@ -274,6 +346,9 @@ async function unitList({ page, $, click }) {
 
 try {
   await test('1280: список единиц на низком и обычном экранах', () => scenario(1280, unitList));
+  for (const width of [1440, 1280, 390]) {
+    await test(`${width}: два ГОСТа в обоих режимах, переходы, точные позиции и заявка`, () => scenario(width, compareExecutions));
+  }
   for (const width of [1440, 768, 390]) {
     await test(`${width}: карточка, другие исполнения и возврат к пяти товарам`, () => scenario(width, pipeCard));
     await test(`${width}: смена вида и возврат к ВГП`, () => scenario(width, changeKind));

@@ -1,8 +1,9 @@
 ---
-import { inventory, photo, properties } from '@/entities/catalog';
+import { type inventory, photo, pipeRow, properties } from '@/entities/catalog';
 import { requestUnits } from '@/entities/draft';
 import { pipeCardPath, url } from '@/shared/lib/routes';
 import Quantity from '@/shared/ui/Quantity.astro';
+import { pipeHeading } from '../model/pipeHeading.js';
 
 interface Props { product: (typeof inventory)[number]; hidden: boolean }
 const { product: p, hidden } = Astro.props;
@@ -12,7 +13,8 @@ const Detail = card ? 'a' : 'button';
 const detailProps = card ? { href: card, 'data-product-link': p.id } : {
   type: 'button' as const, 'data-detail': '', 'aria-controls': `details-${p.id}`, 'aria-expanded': false,
 };
-const summary = properties(p, { summary: true }).slice(0, 4);
+const row = card ? pipeRow(p) : undefined;
+const summary = row?.fields ?? properties(p, { summary: true }).slice(0, 4);
 const availableUnits = requestUnits(p.unit, p.sectionId);
 ---
 
@@ -23,54 +25,71 @@ const availableUnits = requestUnits(p.unit, p.sectionId);
   aria-labelledby={`name-${p.id}`}
   class:list={[
     'grid min-w-0 items-center gap-y-3 border border-line px-[23px] wrap-anywhere target:bg-mist compact:px-4 mobile:gap-y-4',
-    'pipe-list:min-h-36 pipe-list:grid-cols-[minmax(0,1fr)_452px] pipe-list:gap-x-4 pipe-list:border-b-0 pipe-list:pt-[15px] pipe-list:pb-5',
+    'pipe-list:min-h-36 pipe-list:gap-x-4 pipe-list:border-b-0 pipe-list:pt-[15px] pipe-list:pb-5',
+    card ? 'pipe-list:grid-cols-[minmax(0,1fr)_28.25rem] pipe-list:row-stack:grid-cols-1' : 'pipe-list:grid-cols-[minmax(0,1fr)_452px]',
     'pipe-photo:min-h-56 pipe-photo:grid-cols-[224px_minmax(0,1fr)_321px] pipe-photo:gap-x-9 pipe-photo:py-[27px] pipe-photo:pr-[31px]',
-    'pipe-list:pipe-rail:grid-cols-[minmax(0,1fr)_452px] pipe-photo:pipe-rail:grid-cols-[176px_minmax(0,1fr)_248px] pipe-photo:pipe-rail:gap-x-6 pipe-photo:pipe-rail:pr-[23px]',
+    'pipe-photo:pipe-rail:min-h-[244px] pipe-photo:pipe-rail:grid-cols-[176px_minmax(0,1fr)_248px] pipe-photo:pipe-rail:gap-x-6 pipe-photo:pipe-rail:pr-[23px]',
     'pipe-photo:compact:grid-cols-[180px_minmax(0,1fr)_240px] pipe-photo:compact:gap-x-5 pipe-photo:compact:pr-4',
     'pipe-photo:tablet:grid-cols-[minmax(0,1fr)_2fr] pipe-photo:tablet:py-5 pipe-list:tablet:grid-cols-1 pipe-photo:mobile:grid-cols-1',
+    card && 'pipe-photo:desktop:row-stack:grid-cols-[1fr_2fr]',
   ]}
 >
   <Detail {...detailProps} tabindex="-1" aria-label={`Характеристики: ${p.name}`} class="mx-auto pipe-list:hidden">
     <img class="h-[136px] w-[224px] object-contain pipe-rail:w-44" src={photo(p)} width="224" height="136" loading="lazy" alt="" />
   </Detail>
-  <div class="min-w-0 pipe-list:contents">
-    <h3 class="font-sans text-base/6 font-bold tracking-normal text-pretty text-link pipe-rail:text-balance" id={`name-${p.id}`}>
-      <Detail {...detailProps} class:list={['text-left hover:underline active:text-pressed aria-expanded:underline', card && 'block w-fit']}>
-        {card ? <>{p.title.replace(/(\d) (мм?)(?= · |$)/g, '$1\u00a0$2').replace('Ду ', 'Ду\u00a0')}<span class="pipe-photo:sr-only">{p.name.slice(p.title.length)}</span></> : p.name}
-      </Detail>
-    </h3>
+  <div class="min-w-0 pipe-list:contents pipe-photo:pipe-rail:self-start pipe-photo:pipe-rail:relative pipe-photo:pipe-rail:top-1">
+    <div class="min-w-0">
+      <h3 class:list={['font-sans text-base/6 font-bold tracking-normal text-link', !card && 'text-pretty']} id={`name-${p.id}`}>
+        <Detail {...detailProps} aria-label={card ? p.name : undefined} class:list={['text-left hover:underline active:text-pressed aria-expanded:underline', card && 'block w-fit max-w-full']}>
+          {row ? pipeHeading(row.title) : p.name}
+        </Detail>
+      </h3>
+      {row?.note && <p class="mt-1 text-sm font-normal">{row.note}</p>}
+    </div>
     <dl class:list={[
       'grid gap-y-2 text-base/6',
-      'pipe-list:col-span-full pipe-list:row-start-2 pipe-list:grid-cols-[224fr_224fr_268fr_452fr] pipe-list:pipe-rail:grid-cols-[208fr_190fr_194fr_224fr] pipe-list:compact:grid-cols-4 pipe-list:mobile:grid-cols-2 pipe-list:mobile:gap-y-3',
+      'pipe-list:col-span-full pipe-list:row-start-2 pipe-list:grid-cols-[224fr_224fr_268fr_452fr] pipe-list:pipe-rail:grid-cols-[184fr_180fr_160fr_292fr] pipe-list:compact:grid-cols-4 pipe-list:mobile:grid-cols-2 pipe-list:mobile:gap-y-3',
       'pipe-photo:mt-5 pipe-photo:mobile:mt-4',
+      card && 'pipe-list:row-slim:grid-cols-2 pipe-list:row-single:grid-cols-1',
     ]}>
       {summary.map(([label, value]) => (
-        <div class="min-w-0 pipe-list:pr-3 pipe-photo:grid pipe-photo:grid-cols-[min(218px,54%)_1fr]">
-          <dt class="pr-2 font-normal text-muted pipe-list:mb-1 pipe-list:text-sm pipe-photo:compact:text-sm/6">{label}</dt>
-          <dd class="font-bold">{value}</dd>
+        <div class:list={[
+          'min-w-0 pipe-list:pr-3 pipe-photo:grid pipe-photo:grid-cols-[min(218px,54%)_1fr] pipe-photo:pipe-rail:grid-cols-[176px_1fr]',
+          card && 'pipe-list:row-span-2 pipe-list:grid pipe-list:grid-rows-subgrid pipe-list:gap-y-0',
+        ]}>
+          <dt class:list={['pr-2 font-normal text-muted pipe-list:mb-1 pipe-list:text-sm', card ? 'pipe-photo:pt-0.5 pipe-photo:text-sm' : 'pipe-photo:compact:text-sm/6']}>{label}</dt>
+          <dd class={value ? 'font-bold' : 'font-normal text-muted'}>{value ?? (label === 'Стандарт' ? 'Не указан' : 'Не указана')}</dd>
         </div>
       ))}
     </dl>
   </div>
   <div class:list={[
     'grid min-w-0 items-center gap-3 border-line',
-    'pipe-list:desktop:col-start-2 pipe-list:desktop:row-start-1 pipe-list:desktop:min-h-12 pipe-list:desktop:grid-cols-[1fr_144px_136px]',
-    'pipe-photo:desktop:min-h-[168px] pipe-photo:desktop:border-l pipe-photo:desktop:pl-8 pipe-photo:compact:desktop:pl-5 pipe-photo:pipe-rail:pl-6',
+    'pipe-list:desktop:col-start-2 pipe-list:desktop:row-start-1 pipe-list:desktop:min-h-12',
+    card ? 'pipe-list:desktop:grid-cols-[1fr_9rem_8.5rem]' : 'pipe-list:desktop:grid-cols-[1fr_144px_136px]',
+    'pipe-photo:desktop:min-h-[168px] pipe-photo:desktop:border-l pipe-photo:desktop:pl-8 pipe-photo:compact:desktop:pl-5 pipe-photo:pipe-rail:min-h-[188px] pipe-photo:pipe-rail:content-center pipe-photo:pipe-rail:pl-[23px]',
     'tablet:col-span-full tablet:grid-cols-[1fr_30%_30%] tablet:border-t tablet:pt-4 mobile:grid-cols-2 mobile:gap-x-2 max-[370px]:grid-cols-1',
-    '[[data-pipe-kind]_&]:mobile:[&_[data-quantity]]:h-12 [[data-pipe-kind]_&]:mobile:[&>[data-add]]:min-h-12',
+    card && 'mobile:[&_[data-quantity]]:h-12 mobile:[&>[data-add]]:min-h-12',
+    card && 'desktop:row-stack:col-span-full desktop:row-stack:row-auto desktop:row-stack:min-h-0 desktop:row-stack:grid-cols-[1fr_30%_30%] desktop:row-stack:border-t desktop:row-stack:border-l-0 desktop:row-stack:pt-4 desktop:row-stack:pl-0',
+    card && 'row-slim:grid-cols-2 row-single:grid-cols-1',
   ]}>
-    <div class="pipe-list:desktop:relative pipe-list:desktop:top-1 mobile:col-span-full [[data-pipe-kind]_&]:mobile:flex [[data-pipe-kind]_&]:mobile:flex-wrap [[data-pipe-kind]_&]:mobile:items-center [[data-pipe-kind]_&]:mobile:justify-between">
-      <strong class:list={['block text-lg/6 pipe-photo:desktop:text-[22px]/[30px]', card && 'whitespace-nowrap']}>{price}</strong>
-      <span class="mt-1 block text-[13px]/[18px] font-normal text-muted pipe-photo:desktop:text-sm">Наличие уточним</span>
+    <div class:list={['mobile:col-span-full', card ? 'row-slim:col-span-full mobile:flex mobile:flex-wrap mobile:items-center mobile:justify-between pipe-photo:pipe-rail:mb-1' : 'pipe-list:desktop:relative pipe-list:desktop:top-1']}>
+      <strong class:list={['block', card ? 'text-lg/[1.625rem] whitespace-nowrap' : 'text-lg/6 pipe-photo:desktop:text-[22px]/[30px]']}>{price}</strong>
+      <span class:list={['block font-normal text-muted', card ? 'mt-0.5 text-sm' : 'mt-1 text-[13px]/[18px] pipe-photo:desktop:text-sm']}>Наличие уточним</span>
     </div>
-    <div class="min-w-0 self-start pipe-list:desktop:mt-0.5 pipe-photo:desktop:[&_input]:pl-4 pipe-photo:desktop:[&_input]:text-left [&_select]:font-bold desktop:[&_select]:pl-4 [&_[data-quantity]>div]:max-w-[77px] [&_[data-quantity]:has(:invalid)]:border-red-700">
+    <div class:list={[
+      'min-w-0 self-start pipe-list:desktop:mt-0.5 [&_select]:font-bold desktop:[&_select]:pl-4 [&_[data-quantity]:has(:invalid)]:border-red-700',
+      card ? 'desktop:[&_[data-quantity]>div]:max-w-[3.9375rem] tablet:[&_[data-quantity]>div]:max-w-[77px]' : '[&_[data-quantity]>div]:max-w-[77px]',
+      'pipe-photo:desktop:[&_input]:pl-4 pipe-photo:desktop:[&_input]:text-left pipe-photo:pipe-rail:[&_input]:pl-0 pipe-photo:pipe-rail:[&_input]:text-center',
+    ]}>
       <Quantity title={p.name} units={availableUnits} errorId={`volume-error-${p.id}`} />
       <p data-volume-error id={`volume-error-${p.id}`} class="error" role="alert"></p>
     </div>
     <button
       type="button"
       data-add={p.id}
-      class="btn primary min-h-11 self-start border-link bg-link px-2 text-sm/5 pipe-list:desktop:mt-0.5 data-[added=true]:border-line data-[added=true]:bg-mist data-[added=true]:text-primary data-[added=true]:hover:bg-row-pressed data-[editing=true]:border-link data-[editing=true]:bg-link data-[editing=true]:text-white data-[editing=true]:hover:bg-hover"
+      class:list={['btn primary min-h-11 self-start border-link bg-link px-2 text-sm/5 pipe-list:desktop:mt-0.5 data-[added=true]:border-line data-[added=true]:bg-mist data-[added=true]:text-primary data-[added=true]:hover:bg-row-pressed data-[editing=true]:border-link data-[editing=true]:bg-link data-[editing=true]:text-white data-[editing=true]:hover:bg-hover',
+        card && 'pipe-photo:data-[added=false]:border-primary pipe-photo:data-[added=false]:bg-primary pipe-photo:data-[added=false]:hover:bg-hover']}
     >
       <img src={url('icons/cart.svg')} width="24" height="24" class="brightness-0 invert" alt="" />
       <span>В заявку</span>

@@ -172,7 +172,12 @@ try {
         }
         return true;
       }));
-      if (id === 'P05') assert.ok(height >= 48);
+      if (id === 'P05') {
+        assert.equal(height, 48);
+        const rows = page.locator('[data-row]:visible');
+        assert.deepEqual(await rows.evaluateAll(list => list.slice(0, 5).map(row => row.offsetHeight)), [144, 144, 144, 144, 144]);
+        assert.equal(await rows.nth(1).locator('dl > div:last-child dd').innerText(), 'Не указан');
+      }
       for (const y of [5, 24, 38].filter(y => y < height)) {
         await link.click({ position: { x: 5, y } });
         await page.waitForURL(href);
@@ -217,8 +222,18 @@ try {
     await open(page, 'resistant/');
     for (const width of [360, 375, 390]) {
       await page.setViewportSize({ width, height: 844 });
-      await page.evaluate(() => scrollTo({ top: 1200, behavior: 'instant' }));
-      await page.waitForFunction(() => document.querySelector('#pipe-kinds').getBoundingClientRect().bottom < 0);
+      // A resize and both scrolls in a single frame produce one scroll event.
+      // Wait for the downward movement to reach the bar before reversing it.
+      await page.evaluate(async () => {
+        const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+        scrollTo({ top: 0, behavior: 'instant' });
+        await frame();
+        await frame();
+        scrollTo({ top: 1200, behavior: 'instant' });
+        await frame();
+        await frame();
+      });
+      assert.ok(await page.locator('#kinds-button').evaluate(el => el.getBoundingClientRect().bottom <= 0));
       await page.evaluate(() => scrollBy({ top: -100, behavior: 'instant' }));
       const title = page.locator('#kinds-bar[data-floating] strong');
       await title.waitFor();

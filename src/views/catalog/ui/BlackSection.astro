@@ -4,17 +4,19 @@ import { url } from '@/shared/lib/routes';
 import Glyph from '@/shared/ui/Glyph.astro';
 import CatalogCrumbs from './CatalogCrumbs.astro';
 import Results from './Results.astro';
+import PipeKinds from './PipeKinds.astro';
 
 interface Props { section: Section; type?: { id: string; title: string } }
 const { section, type } = Astro.props;
 const range = ranges.find((s) => s.id === section.id)!;
-const menuTitle = section.slug === 'pipes' ? 'Виды труб' : section.slug === 'hardware' ? 'Виды метизов' : section.title;
+const pipes = section.id === 'black-pipes';
+const menuTitle = section.slug === 'hardware' ? 'Виды метизов' : section.title;
 const groups = section.groups.map((group) => ({
   title: group.title,
   types: group.types.map((type) => ({
     ...type,
     href: typePath(section, type.id),
-    image: url(`catalog/${section.slug === 'pipes' ? '' : 'black/'}${type.id}.png`),
+    image: url(`catalog/${pipes ? '' : 'black/'}${type.id}.png`),
     count: assortment(section.id, type.id).length,
   })),
 }));
@@ -23,16 +25,18 @@ const count = countTypes(section);
 
 <div class="wrap pb-[68px] [--color-link:#285185] mobile:pb-8" data-catalog-page data-current-section={section.id}>
   <CatalogCrumbs subgroup={type?.title} />
-  {!type && <>
-  <div class="mt-2.5 mb-7 flex flex-wrap items-center gap-x-4 gap-y-1 mobile:mt-4 mobile:mb-4">
-    <h1 class:list={['home-title mobile:text-[min(26px,7vw)]', section.slug === 'fittings' && 'desktop:tracking-[-0.02em]']}>{section.title}</h1>
-    <span class="pt-2 text-base/[22px] font-semibold text-muted mobile:pt-0">{plural(count)}</span>
-    <a class="text-action ml-auto min-h-11 gap-3.5 pt-1 text-[17px] text-link active:text-pressed mobile:ml-0 mobile:text-base" href="#table">
+  {!type && <div class={pipes ? 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-5 pt-2.5 tablet:pt-3.5 mobile:grid-cols-[auto_minmax(0,1fr)] mobile:gap-y-3' : 'contents'}>
+  <div class={pipes ? 'contents' : 'mt-2.5 mb-7 flex flex-wrap items-center gap-x-4 gap-y-1 mobile:mt-4 mobile:mb-4'}>
+    <div class={pipes ? 'flex flex-wrap items-center gap-x-4 gap-y-1 mobile:col-span-full' : 'contents'}>
+      <h1 class:list={['home-title mobile:text-[min(26px,7vw)]', pipes && 'desktop:text-[40px]/[52px]', section.slug === 'fittings' && 'desktop:tracking-[-0.02em]']}>{section.title}</h1>
+      <span class:list={['text-base/[22px] font-semibold text-muted', !pipes && 'pt-2 mobile:pt-0']}>{plural(count)}</span>
+    </div>
+    <a class:list={['text-action ml-auto min-h-11 gap-3.5 pt-1 text-[17px] text-link active:text-pressed mobile:ml-0 mobile:text-base', pipes && 'mobile:col-start-2 mobile:row-start-2 mobile:min-w-0 mobile:justify-self-end mobile:gap-1 mobile:pt-0 mobile:text-right mobile:wrap-anywhere mobile:max-[391px]:text-sm mobile:max-[371px]:[&>svg]:hidden']} href="#table">
       {range.jump} <Glyph name="down" size={24} />
     </a>
   </div>
-  <div class="grid grid-cols-[26.3158%_minmax(0,1fr)] items-start gap-8 compact:gap-5 tablet:grid-cols-1">
-    <nav aria-label={menuTitle} class="group/nav min-w-0 border border-line wrap-anywhere" data-type-menu>
+  <div class={pipes ? 'col-span-full grid items-start gap-x-8 gap-y-6 min-[1352px]:grid-cols-[320px_minmax(0,1fr)] mobile:contents' : 'grid grid-cols-[26.3158%_minmax(0,1fr)] items-start gap-8 compact:gap-5 tablet:grid-cols-1'}>
+    {pipes ? <PipeKinds section={section} /> : <nav aria-label={menuTitle} class="group/nav min-w-0 border border-line wrap-anywhere" data-type-menu>
       <div class="flex min-h-14 items-center gap-3 bg-surface px-4 text-xl font-bold tablet:hidden">
         <img width="36" height="36" alt="" src={sectionIcon(section)} />{menuTitle}
       </div>
@@ -52,24 +56,27 @@ const count = countTypes(section);
         </div>
       ))}
       </div>
-    </nav>
-    <div class="grid min-w-0 gap-8 mobile:gap-6">
-      {groups.map((g) => (
+    </nav>}
+    <div class:list={['grid min-w-0 gap-8 mobile:gap-6', pipes && 'mobile:col-span-full mobile:mt-2']}>
+      {groups.map((g, groupIndex) => (
         <section>
           {g.title && <h2 class="mb-3.5 tracking-normal mobile:mb-3">{g.title}</h2>}
-          <div class="grid grid-cols-[repeat(auto-fill,minmax(252px,1fr))] gap-4 tablet:grid-cols-2 mobile:grid-cols-1 mobile:gap-3">
+          <div class:list={['grid gap-4 tablet:grid-cols-2 mobile:grid-cols-1 mobile:gap-3', pipes ? 'grid-cols-3' : 'grid-cols-[repeat(auto-fill,minmax(252px,1fr))]']}>
             {g.types.map((t) => (
               <a
-                class="group @container relative grid min-h-[184px] grid-rows-[1fr_auto] gap-[11px] border border-[#d2dce5] pt-[85px] pr-3 pb-3.5 pl-[13px] transition-colors hover:border-primary hover:text-primary active:bg-mist active:text-pressed"
+                class:list={['group @container relative grid min-h-[184px] grid-rows-[1fr_auto] border border-[#d2dce5] transition-colors hover:border-primary hover:text-primary active:bg-mist active:text-pressed',
+                  pipes ? 'gap-2 px-3 pt-[81px] pb-[17px]' : 'gap-[11px] pt-[85px] pr-3 pb-3.5 pl-[13px]']}
                 href={t.href}
                 data-type-card={t.id}
-                data-pipe-card={section.slug === 'pipes' ? t.id : undefined}
+                data-pipe-card={pipes ? t.id : undefined}
               >
                 <img class="absolute top-0 right-0 h-[78px] w-[58%] object-contain object-right-top" src={t.image} alt="" />
-                <span class="min-h-10 self-end content-center text-lg/6 font-bold text-balance wrap-anywhere @max-[250px]:text-base/6 compact:text-base/6">
+                <span class:list={['font-bold wrap-anywhere @max-[250px]:text-base/6 compact:text-base/6',
+                  pipes ? 'text-lg/[26px]' : 'min-h-10 self-end content-center text-lg/6 text-balance',
+                  pipes && (groupIndex === 0 || t.title.includes('(')) && 'text-balance']}>
                   {t.title}
                 </span>
-                <span class="flex items-start justify-between pr-px text-sm font-normal text-muted">
+                <span class:list={['flex justify-between pr-px text-sm font-normal text-muted', pipes ? 'items-center' : 'items-start']}>
                   {productCount(t.count)}
                   <span class="scale-x-105 text-link transition-transform motion-safe:group-hover:translate-x-1">
                     <Glyph name="arrow" size={24} />
@@ -82,6 +89,6 @@ const count = countTypes(section);
       ))}
     </div>
   </div>
-  </>}
+  </div>}
   <Results section={section} type={type} />
 </div>
