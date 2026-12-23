@@ -11,6 +11,7 @@ export { conditionText, pickRequest } from './model/pick.js';
 export { matchesText, normalize } from './model/search.js';
 export { pipeProductPath, profileDestination } from './model/pipeLinks.js';
 export { pipeCard } from './model/pipeCard.js';
+export { sheetCard } from './model/sheetCard.js';
 export { pipeRow } from './model/pipeRow.js';
 export const directions = tree;
 export { defaultMetal, directionId } from './model/routes';
@@ -24,6 +25,11 @@ export const { directionPath, sectionPath, catalogLocation } = catalogRoutes(cat
 export const sectionIcon = (s: Section) => url(`icons/${s.parentId === 'black' ? s.slug : s.id}.svg`);
 export const countTypes = (s: Section) => s.groups.reduce((n, g) => n + g.types.length, 0);
 export const directionCount = (d: Direction) => d.sections.reduce((n, s) => n + countTypes(s), 0);
+export const productSections = sections.filter(s => ['black-pipes', 'black-sheets'].includes(s.id));
+export function productPath(product: { sectionId: string; id: string }) {
+  const section = productSections.find(s => s.id === product.sectionId);
+  return section && `${sectionPath(section)}product/${product.id}/`;
+}
 
 // The direction already provides the material in the menu and on the cards.
 const shortTitles: Record<string, string> = {

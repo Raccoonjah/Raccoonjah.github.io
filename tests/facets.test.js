@@ -16,7 +16,7 @@ const products = assortment(pipes.id);
 const expectedIds = test => products.filter(p => test(p.attrs)).map(p => p.id);
 
 test('Все трубы: постоянные пять полей, без выбора вида, с точными значениями до пагинации', () => {
-  assert.deepEqual(ranges.filter(r => r.multiSelect), [pipes]);
+  assert.deepEqual(ranges.filter(r => r.multiSelect).map(r => r.id), ['black-pipes', 'black-sheets']);
   const all = select();
   assert.equal(all.matches.length, 395);
   assert.deepEqual(all.fields.map(f => f.label), ['Диаметр', 'Сечение профиля, мм', 'Стенка, мм', 'Материал', 'ГОСТ / ТУ']);

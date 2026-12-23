@@ -22,7 +22,7 @@ export function bindProductLinks(root, signal) {
   }, { signal });
 }
 
-export function bindPipeCard(card, signal) {
+export function bindProductCard(card, signal) {
   bindProductLinks(card, signal);
   const { pipeOrigin: origin, index } = history.state;
   if (origin && origin.index < index) {

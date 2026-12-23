@@ -12,7 +12,7 @@ function controlFor(root) {
     return { row, input, count };
   });
   return {
-    root, trigger, rows, box: find('[data-facet-control]'), label: find('[data-filter-label]'),
+    root, trigger, rows, box: find('[data-facet-control]'), label: find('[data-filter-label]'), caption: find('[data-caption]'),
     panel: find('[data-facet-panel]'), list: find('[data-options]'), clear: find('[data-clear-filter]'),
     search: find('[data-option-search]'), erase: find('[data-clear-option-search]'),
     empty: find('[data-options-empty]'), reset: find('[data-clear-options]'),
@@ -56,6 +56,7 @@ function paint(control, field, selected) {
   const text = active ? selectionLabel(key, checked) : label;
   box.dataset.active = String(active);
   control.label.textContent = text;
+  if (control.caption) control.caption.hidden = checked.length !== 1;
   trigger.setAttribute('aria-label', active ? `${label}: ${text}` : label);
   trigger.title = active ? text : '';
   panel.setAttribute('aria-label', label);
@@ -64,9 +65,14 @@ function paint(control, field, selected) {
   narrow(control);
 }
 
-export function bindFacetFilters(grid, typeId, signal, apply) {
-  const controls = [...grid.querySelectorAll('[data-facet]')].map(controlFor);
-  let selected, open, tip;
+export function bindFacetFilters(grid, typeId, signal, apply, switchKind) {
+  // Only the general sheet list has alternative field sets. Keep one mounted
+  // at a time, and never rebuild a panel while its checkboxes are being used.
+  const grids = new Map([['', grid]]);
+  for (const template of grid.parentElement.querySelectorAll('template[data-filter-kind]')) {
+    grids.set(template.dataset.filterKind, template.content.firstElementChild);
+  }
+  let controls, selected, open, tip;
 
   function hideTip() {
     if (tip) tip.hint.hidden = true;
@@ -94,14 +100,31 @@ export function bindFacetFilters(grid, typeId, signal, apply) {
     first?.row.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     panel.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   }
-  for (const control of controls) {
+  function bindControl(control) {
     const { trigger, list, rows, clear, reset, info, search, erase } = control;
-    const change = choices => apply(changeFacet(typeId, selected, trigger.dataset.filter, choices));
+    const key = trigger.dataset.filter;
+    const change = choices => {
+      if (key !== 'type') return apply(changeFacet(typeId, selected, key, choices));
+      close(true);
+      switchKind(choices[0] ?? '');
+    };
     trigger.onclick = event => open === control ? close() : show(control, event.detail === 0);
     trigger.onkeydown = event => {
       if (event.key !== 'ArrowDown') return;
       event.preventDefault();
       show(control, true);
+    };
+    // Browse a single-choice popup without switching the whole form on each
+    // arrow key. Space selects a native radio; Enter acts like Space here.
+    if (key === 'type') list.onkeydown = event => {
+      const index = rows.findIndex(r => r.input === event.target);
+      if (index < 0) return;
+      const next = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: rows.length - 1 }[event.key];
+      if (next == null && event.key !== 'Enter') return;
+      event.preventDefault();
+      if (next != null) rows[(next + rows.length) % rows.length].input.focus();
+      else if (event.target.checked) close(true);
+      else event.target.click();
     };
     list.onchange = () => change(rows.filter(r => r.input.checked).map(r => r.input.value));
     clear.onclick = () => {
@@ -147,8 +170,18 @@ export function bindFacetFilters(grid, typeId, signal, apply) {
       close(true);
     }
   }, { signal });
-  return (values, fields) => {
+  return (values, fields, kind) => {
+    const next = grids.get(kind) ?? grids.get('');
+    const refocus = next !== grid && grid.contains(document.activeElement);
+    if (!controls || next !== grid) {
+      close();
+      if (next !== grid) grid.replaceWith(next);
+      grid = next;
+      controls = [...grid.querySelectorAll('[data-facet]')].map(controlFor);
+      controls.forEach(bindControl);
+    }
     selected = values;
-    fields.forEach((field, i) => paint(controls[i], field, selected));
+    fields.forEach((field, i) => paint(controls[i], field, field.key === 'type' ? { type: [kind] } : selected));
+    if (refocus) controls[0].trigger.focus({ preventScroll: true });
   };
 }

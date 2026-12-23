@@ -1,6 +1,6 @@
 // A single list moves into a native modal only on phones. The desktop rail
 // and anchored dropdown stay in the flow of the results page.
-export function bindPipeKinds(root, cards, signal) {
+export function bindKindMenu(root, cards, signal) {
   const bar = root.querySelector('#kinds-bar');
   const button = root.querySelector('#kinds-button');
   const dialog = root.querySelector('#kinds-dialog');

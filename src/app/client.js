@@ -1,5 +1,5 @@
 import { catalog, pipes, profile, request } from '@/shared/lib/routes';
-import { catalogLocation, directionPath, profileDestination } from '@/entities/catalog';
+import { catalogLocation, directionPath, productSections, profileDestination, sectionPath } from '@/entities/catalog';
 import { bindNavigation } from '@/widgets/navigation/client';
 import { bindCatalog } from '@/views/catalog/client';
 import { bindDraft } from '@/widgets/request/client';
@@ -24,7 +24,7 @@ try {
 }
 
 // Only catalogue navigation belongs in history, never a contact, attachment
-// or unsubmitted text. Keep the actual history entry for pipe results/cards.
+// or unsubmitted text. Keep the actual history entry for results/cards.
 document.addEventListener('astro:before-preparation', ({ from, to }) => {
   requestSource = undefined;
   if (from.pathname.startsWith(catalog) && !to.pathname.startsWith(catalog)) {
@@ -45,7 +45,8 @@ document.addEventListener('astro:before-preparation', ({ from, to }) => {
     }
     if (/^#([a-zA-Z]\d+|D[\da-f]{12}|table|need)$/.test(source.hash)) href.hash = source.hash;
     back = { href: href.pathname + href.search + href.hash, y: window.scrollY };
-    if (to.pathname === request && source.pathname.startsWith(pipes) && location.pathname === source.pathname) {
+    if (to.pathname === request && location.pathname === source.pathname &&
+        productSections.some(s => source.pathname.startsWith(sectionPath(s)))) {
       requestSource = { href: source.pathname + source.search + source.hash, y: window.scrollY, index: history.state.index };
     }
   }

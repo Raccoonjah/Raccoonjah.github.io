@@ -1,7 +1,7 @@
 import { navigate } from 'astro:transitions/client';
 import { pipes } from '@/shared/lib/routes';
 import {
-  sections, types, plural, photo, pipeProductPath,
+  sections, types, plural, photo, pipeProductPath, productSections,
   sectionPath, typePath, matchesText, normalize, inventory, searchInventory,
 } from '@/entities/catalog';
 import { memory } from '@/entities/draft';
@@ -116,7 +116,7 @@ export function bindSearch(signal, show, close) {
     memory.search = query.value;
     // After local replaceState, Astro may treat the original search URL as
     // a hash jump. Defer the anchor to the catalog's before-preparation hook.
-    if (link.pathname === location.pathname && link.pathname.startsWith(pipes) && link.hash) {
+    if (link.pathname === location.pathname && link.hash && productSections.some(s => link.pathname.startsWith(sectionPath(s)))) {
       event?.preventDefault();
       navigate(memory.searchPath, { info: { pipeAnchor: link.hash } });
     } else if (!event) navigate(href);

@@ -16,6 +16,9 @@ export function selectionLabel(key, options) {
   const tags = options.map(o => o.tag ?? o.label);
   const text = tags.join(', ');
   switch (key) {
+    case 'thickness':
+    case 'width':
+    case 'length': return `${text} мм`;
     case 'wall': return `Стенка ${text} мм`;
     case 'cross': return `${text} мм`;
     case 'conditional': return `НКТ ${text}`;

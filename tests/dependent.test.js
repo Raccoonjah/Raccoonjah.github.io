@@ -72,9 +72,10 @@ test('Смена вида сохраняет максимум совместим
   assert.deepEqual(change(sheets, 8, { deck: 'С8', thickness: '0.32', width: '1150', length: '1200' }), {
     selected: { deck: 'С8', width: '1150', length: '1200' }, removed: ['thickness'], query: '',
   });
-  assert.deepEqual(change(sheets, 1, { width: '1000', length: '2100', grade: '65Г' }).selected, { length: '2100', grade: '65Г' });
+  // The expanded sample also has 65Г at width 1000; 1500 tests a real conflict.
+  assert.deepEqual(change(sheets, 1, { width: '1500', length: '2100', grade: '65Г' }).selected, { length: '2100', grade: '65Г' });
   assert.deepEqual(change(sheets, 1, { length: '2100', width: '1000' }).selected, { width: '1000' });
-  assert.deepEqual(change(sheets, 1, { width: '1000' }, '65Г'), { selected: {}, removed: ['width'], query: '65Г' });
+  assert.deepEqual(change(sheets, 1, { width: '1500' }, '65Г'), { selected: {}, removed: ['width'], query: '65Г' });
   assert.deepEqual(change(sheets, 1, { width: '1000' }, 'Ничего'), { selected: { width: '1000' }, removed: ['q'], query: '' });
   assert.deepEqual(change(steel, 2, { diameter: '40', grade: 'Х12МФ' }).selected, { grade: 'Х12МФ' });
   assert.deepEqual(change(sections, 7, { size: '10 × 10 мм' }).selected, { side: '10' });

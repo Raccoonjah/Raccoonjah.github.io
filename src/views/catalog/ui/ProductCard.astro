@@ -1,20 +1,21 @@
 ---
-import { type inventory, photo, pipeCard, types, typePath } from '@/entities/catalog';
-import { pipeCardPath, request } from '@/shared/lib/routes';
+import { type inventory, photo, pipeCard, sheetCard, productPath, types, typePath } from '@/entities/catalog';
+import { request } from '@/shared/lib/routes';
 import Glyph from '@/shared/ui/Glyph.astro';
 import CatalogCrumbs from './CatalogCrumbs.astro';
-import PipeOrder from './PipeOrder.astro';
-import { pipeHeading } from '../model/pipeHeading.js';
+import ProductOrder from './ProductOrder.astro';
+import { productHeading } from '../model/productHeading.js';
 
 interface Props { product: (typeof inventory)[number] }
 const { product: p } = Astro.props;
-const card = pipeCard(p);
+const sheet = p.sectionId === 'black-sheets';
+const card = sheet ? sheetCard(p) : pipeCard(p);
 const kind = types.find(t => t.id === p.typeId)!;
 const parent = { title: kind.title, href: typePath(kind.section, kind.id) };
 const more = parent.href + (card.query ? `?${card.query}#table` : '');
 const action = 'text-action gap-2 text-base text-link active:text-pressed';
 const longWord = card.title.split(/[ -]/).some(word => word.length > 20);
-const heading = pipeHeading(card.title);
+const heading = productHeading(card.title);
 ---
 
 <article data-pipe-product={p.id} data-current-section={p.sectionId} class="wrap pb-14 wrap-anywhere [--color-link:#285185] mobile:pb-7">
@@ -65,7 +66,7 @@ const heading = pipeHeading(card.title);
         ))}
       </dl>
     </section>
-    <PipeOrder product={p} main />
+    <ProductOrder product={p} main />
   </div>
   <div class="mt-14 flex flex-wrap items-center justify-between gap-x-4 gap-y-[21px] tablet:mt-8 tablet:gap-y-3 mobile:mt-11 mobile:gap-y-4">
     {card.others.length > 0 && <h2 id="other-pipes" class="text-[clamp(21px,2vw,26.5px)]/9 tracking-normal mobile:text-xl/7">
@@ -81,8 +82,8 @@ const heading = pipeHeading(card.title);
       <ul aria-labelledby="other-pipes" class="border-x border-t border-line mobile:border-x-0">
         {card.others.map(({ product, primary, secondary }) => (
           <li>
-            <PipeOrder product={product}>
-              <a href={pipeCardPath(product.id)} data-product-link={product.id}
+            <ProductOrder product={product}>
+              <a href={productPath(product)} data-product-link={product.id}
                 class="grid min-h-11 grid-cols-[257fr_357fr] items-center font-bold text-link hover:underline active:text-pressed tablet:grid-cols-[2fr_3fr] mobile:relative mobile:col-span-full mobile:block mobile:min-h-6 mobile:pr-8 mobile:before:absolute mobile:before:-inset-y-2 mobile:before:inset-x-0">
                 <span class="pr-2 mobile:pr-0">{primary}</span>
                 <span class="flex items-center gap-3 pr-4 mobile:inline mobile:pr-0">
@@ -91,7 +92,7 @@ const heading = pipeHeading(card.title);
                   <span class="shrink-0 mobile:absolute mobile:top-0 mobile:right-0"><Glyph name="arrow" size={24} /></span>
                 </span>
               </a>
-            </PipeOrder>
+            </ProductOrder>
           </li>
         ))}
       </ul>

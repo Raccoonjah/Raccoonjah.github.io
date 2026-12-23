@@ -122,13 +122,45 @@ function pipeQuery(query) {
   });
 }
 
+// A cut (width × length) can be searched without a thickness. A PVL number
+// is a marking, never the first axis of a three-dimensional measurement.
+function sheetQuery(query) {
+  const parts = words(query.toLowerCase().replace(/пвл\s*(\d{3})\s*[×xх]?/g, 'пвл $1 ')
+    .replace(/(^|\s)c\s*(?=\d)/g, '$1с').replace(/(^|\s)(нс|мп|сп|с|н)\s+(?=\d)/g, '$1$2'));
+  const terms = [];
+  for (let i = 0; i < parts.length; i++) {
+    const prev = parts[i - 1];
+    let term = parts[i];
+    if (prev === 'пвл' && number.test(term)) {
+      terms.push(p => p.attrs.pvl === term);
+      continue;
+    }
+    if (prev === 'гост' && /^\d/.test(term)) {
+      terms.push(standardQuery(prev, term));
+      continue;
+    }
+    if (number.test(term) && !['ral', 'класс', 'гр.'].includes(prev)) {
+      while (number.test(parts[i + 1])) term += `×${parts[++i]}`;
+    }
+    if (/^\d+(?:\.\d+)?(?:×\d+)+$/.test(term)) {
+      const [a, b, c, extra] = term.split('×').map(Number);
+      terms.push(({ attrs: { thickness, width, length } }) => c == null
+        ? (a === thickness && b === width) || (a === width && b === length)
+        : extra == null && a === thickness && b === width && c === length);
+    } else terms.push(term);
+  }
+  return terms;
+}
+
 export function searchInventory(rows, query = '') {
   const terms = words(query);
   if (!terms.length) return query.trim() ? [] : rows;
   const pipes = pipeQuery(query);
+  const sheets = sheetQuery(query);
   return rows.filter(p => {
     const tokens = searchTerms(p);
-    return (p.sectionId === 'black-pipes' ? pipes : terms).every(term => {
+    const tests = p.sectionId === 'black-pipes' ? pipes : p.sectionId === 'black-sheets' ? sheets : terms;
+    return tests.every(term => {
       if (typeof term === 'function') return term(p);
       if (/^ø\d/.test(term)) return hasDiameter(p.attrs, term);
       if (/^м\d+$/.test(term)) return p.attrs.thread === Number(term.slice(1));

@@ -1,12 +1,12 @@
 import {
   selection, kindOptions, switchSelection, readConditions, dependentFields, ranges, sections, productCount, plural,
-  conditionText, fieldLabel, fieldValue, pickRequest,
+  conditionText, fieldLabel, fieldValue, pickRequest, searchInventory, assortment,
 } from '@/entities/catalog';
 import { lines, memory } from '@/entities/draft';
 import { syncDraftControls } from '@/widgets/request/client';
 import { pageNumbers, resultPage } from './model/pages.js';
 import { bindFacetFilters } from './facetFilters.js';
-import { bindPipeKinds } from './pipeKinds.js';
+import { bindKindMenu } from './kindMenu.js';
 
 // Preserve unsent edits only for this history entry. Lines edited in the request win.
 const visits = new Map();
@@ -159,7 +159,8 @@ export function bindResults(table, signal, resume) {
   const types = section.groups.flatMap(g => g.types);
   const fixed = table.dataset.fixedType;
   const kinds = container.querySelector('#pipe-kinds');
-  const setKindLinks = kinds && bindPipeKinds(kinds, container.querySelectorAll('[data-pipe-card]'), signal);
+  const setKindLinks = kinds && bindKindMenu(kinds, container.querySelectorAll('[data-type-card]'), signal);
+  const sheets = range.id === 'black-sheets';
   // A return from the request can also have an applied query or retired
   // constraints. Those live only in this document, not session storage.
   const params = new URLSearchParams(resume && previous ? previous.search : location.search);
@@ -175,7 +176,7 @@ export function bindResults(table, signal, resume) {
   const filters = range.multiSelect && bindFacetFilters($('#filters'), typeId, signal, next => {
     selected = next;
     refresh();
-  });
+  }, changeScope);
   search.value = query;
   const saved = bindReturn(rows, search, signal, resume);
   // The direct parent breadcrumb can reuse the original entry, including its
@@ -222,12 +223,13 @@ export function bindResults(table, signal, resume) {
   }
   function showEmptySearch(queryCount, descriptions) {
     const retry = $('#no-results [data-reset]');
-    retry.hidden = !queryCount;
-    retry.textContent = query ? 'Сбросить фильтры и повторить поиск' : 'Сбросить фильтры';
+    retry.hidden = !sheets && !queryCount;
+    retry.textContent = query && !sheets ? 'Сбросить фильтры и повторить поиск' : 'Сбросить фильтры';
     $('#empty-clear').hidden = !!queryCount;
     $('#ask').hidden = !!query;
     $('#empty-title').textContent = query ? `По запросу «${query}» ничего не найдено` : 'Товаров с такими параметрами не найдено';
-    const scope = fixed ? 'среди труб этого вида' : 'по всем трубам';
+    const scope = sheets ? (fixed ? 'среди листов этого вида' : 'по всему листовому прокату')
+      : fixed ? 'среди труб этого вида' : 'по всем трубам';
     const conditions = descriptions.length === 1 && selected.diameter?.length === 1
       ? `Выбран диаметр ${fieldValue('diameter', selected.diameter, typeId)}` : descriptions.join(' · ');
     $('#missing-conditions').textContent = !queryCount ? 'Измените или очистите запрос.'
@@ -285,11 +287,13 @@ export function bindResults(table, signal, resume) {
   }
   function refresh(requested = 1, initial = false, dropped = []) {
     const { scope: all, fields, matches, queryCount } = selection(range, typeId, selected, query);
+    if (!fixed && (!filters || range.switchKind)) {
+      fields.unshift({ key: 'type', label: range.typeLabel, options: kindOptions(range, types, selected, query) });
+    }
     if (filters) {
-      filters(selected, fields);
+      filters(selected, fields, typeId);
       $('#pipe-clear').hidden = !search.value;
     } else {
-      if (!fixed) fields.unshift({ key: 'type', label: range.typeLabel, options: kindOptions(range, types, selected, query) });
       renderFilters(table, fields, { ...selected, type: typeId });
     }
     notice.textContent = dropped.length ? `Сняты несовместимые условия: ${dropped.join(', ')}.` : '';
@@ -335,18 +339,18 @@ export function bindResults(table, signal, resume) {
     refresh(n);
     start();
   }
+  function changeScope(nextType, parent, value) {
+    const next = switchSelection(range, nextType, selected, query, parent, value);
+    const dropped = next.removed.map(k => k === 'q' ? 'поисковый запрос' : fieldLabel(k, range, typeId).split(', ')[0]);
+    typeId = nextType;
+    selected = next.selected;
+    query = search.value = next.query;
+    refresh(1, false, dropped);
+  }
   if (!filters) $('#filters').onchange = ({ target }) => {
     const key = target.dataset.filter;
-    if (key === 'type' || dependentFields(typeId, key).length) {
-      const nextType = key === 'type' ? target.value : typeId;
-      const next = switchSelection(range, nextType, selected, query, key === 'type' ? null : key, target.value);
-      const dropped = next.removed.map(k => k === 'q' ? 'поисковый запрос' : fieldLabel(k, range, typeId).split(', ')[0]);
-      typeId = nextType;
-      selected = next.selected;
-      query = search.value = next.query;
-      refresh(1, false, dropped);
-      return;
-    }
+    if (key === 'type') return changeScope(target.value);
+    if (dependentFields(typeId, key).length) return changeScope(typeId, key, target.value);
     if (target.value) selected[key] = target.value;
     else delete selected[key];
     refresh();
@@ -360,6 +364,20 @@ export function bindResults(table, signal, resume) {
   $('#pipe-search').onsubmit = (event) => {
     event.preventDefault();
     query = search.value.trim();
+    // A newly submitted query takes priority over stale filters, not over a
+    // dedicated kind route. A genuinely empty search keeps the visible text.
+    if (sheets && query && (typeId || Object.keys(selected).length)) {
+      const hits = searchInventory(assortment(range.id, fixed), query);
+      if (hits.length && typeId && !hits.some(p => p.typeId === typeId)) {
+        // A search outside the chosen kind starts a fresh section search.
+        // An explicit change via the kind switcher instead transfers choices.
+        const dropped = ['type', ...Object.keys(selected)].map(k => fieldLabel(k, range, typeId).split(', ')[0]);
+        typeId = '';
+        selected = {};
+        return refresh(1, false, dropped);
+      }
+      if (hits.length) return changeScope(typeId);
+    }
     refresh();
   };
   if (filters) {
@@ -379,7 +397,7 @@ export function bindResults(table, signal, resume) {
   }
   for (const reset of table.querySelectorAll('[data-reset]')) {
     reset.onclick = () => {
-      if (!filters) search.value = query = '';
+      if (!filters || sheets) search.value = query = '';
       else if (reset.closest('#no-results')) search.value = query;
       selected = {};
       typeId = fixed || '';

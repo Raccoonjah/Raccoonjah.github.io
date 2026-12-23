@@ -1,0 +1,14 @@
+---
+import Layout from '@/app/Layout.astro';
+import { assortment, productSections } from '@/entities/catalog';
+import { ProductCard } from '@/views/catalog';
+
+export const getStaticPaths = () => productSections.flatMap(section => assortment(section.id).map(product => ({
+  params: { section: section.slug, id: product.id }, props: { product },
+})));
+const { product } = Astro.props;
+---
+
+<Layout title={product.name}>
+  <ProductCard product={product} />
+</Layout>

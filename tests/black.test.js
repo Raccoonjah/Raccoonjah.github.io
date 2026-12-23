@@ -42,11 +42,11 @@ test('Все 97 видов имеют адрес и схему, каждый а�
 });
 
 test('02.3.1 / 02.3.2: профильные поля и два рифления при одном размере', () => {
-  assert.deepEqual(fields('sheets'), ['width', 'length']);
-  assert.deepEqual(fields('sheets', '03'), ['thickness', 'width', 'length', 'pattern', 'grade']);
+  assert.deepEqual(fields('sheets'), ['thickness', 'width', 'length', 'grade', 'standard']);
+  assert.deepEqual(fields('sheets', '03'), ['thickness', 'width', 'length', 'grade', 'pattern']);
   const rows = select('sheets', '03', { grade: '3ПС5/СП5' }, '2.5 × 1250х2500');
   assert.deepEqual(rows.map(p => p.attrs.pattern), ['Ромб', 'Чечевица']);
-  assert.equal(select('sheets', '03').length, 10);
+  assert.equal(select('sheets', '03').length, 30);
 });
 
 test('Смена вида сохраняет совместимые параметры, зависимые размеры разделены', () => {

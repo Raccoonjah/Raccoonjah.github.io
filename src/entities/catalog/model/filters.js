@@ -189,6 +189,11 @@ function bestFit(range, typeId, selected, rows) {
   // a single-option select. The same applies to a composite section size.
   const { keys } = scheme(range, typeId, selected);
   if (typeId && selected.size && range.fields.includes('size')) keys.push('size');
+  // A kind can omit common fields (e.g. a single cut of galvanized sheets).
+  // Keep compatible choices visible and removable when switching back, too.
+  if (typeId && range.switchKind) {
+    for (const key of range.fields) if (selected[key] && !keys.includes(key)) keys.push(key);
+  }
   let best = { score: -1, priority: 0, values: {}, kept: [] };
   for (const p of rows) {
     const values = {}, kept = [];
@@ -209,13 +214,23 @@ function bestFit(range, typeId, selected, rows) {
       if (!from || (key === 'size' && kept.includes('size'))) continue;
       const options = valuesOf(p, key);
       const value = from === key ? selected[from] : options[0];
-      if (!options.includes(value)) continue;
+      if (![value].flat().some(v => options.includes(v))) continue;
       values[key] = value;
       if (!kept.includes(from)) kept.push(from);
       priority++;
     }
     if (kept.length > best.score || (kept.length === best.score && priority > best.priority)) {
       best = { score: kept.length, priority, values, kept };
+    }
+  }
+  // Keep every OR alternative participating in a real combination of the
+  // winning fields, not just the values of the row that won the tie-break.
+  if (best.kept.some(key => Array.isArray(selected[key]))) {
+    const compatibleRows = rows.filter(row => matchesConditions(row, best.values));
+    for (const key of best.kept) {
+      if (!Array.isArray(selected[key])) continue;
+      const available = new Set(compatibleRows.flatMap(row => valuesOf(row, key)));
+      best.values[key] = selected[key].filter(value => available.has(value));
     }
   }
   return best;
@@ -249,7 +264,7 @@ export function readConditions(range, fixed, params) {
   const kind = params.get('type');
   // Old links may restrict a section to a kind. Keep that condition removable
   // without replacing the section's filters with the kind's schema.
-  const typeId = fixed || (!range.multiSelect && range.kinds.find(k => k.id === kind)?.id) || '';
+  const typeId = fixed || ((!range.multiSelect || range.switchKind) && range.kinds.find(k => k.id === kind)?.id) || '';
   const selected = Object.create(null);
   for (const [key, value] of params) {
     if (!value || ['view', 'limit', 'page', 'sort', 'q', 'type'].includes(key) || key.startsWith('utm_')) continue;

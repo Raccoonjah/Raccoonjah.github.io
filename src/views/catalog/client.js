@@ -1,7 +1,7 @@
 import { types, profileDestination } from '@/entities/catalog';
 import { pipes, profile } from '@/shared/lib/routes';
 import { bindResults } from './results.js';
-import { bindPipeCard, bindProductLinks } from './pipeCard.js';
+import { bindProductCard, bindProductLinks } from './productCard.js';
 
 function bindMetals({ metal, onMetalChange }) {
   const buttons = document.querySelectorAll('[data-metal-picker] [data-metal]');
@@ -35,11 +35,11 @@ export function bindCatalog(signal, resume, selection) {
   if (document.querySelector('[data-metal-picker]')) bindMetals(selection);
   const results = document.querySelector('[data-pipe-view]');
   if (results) {
-    if (results.closest('[data-current-section="black-pipes"]')) bindProductLinks(results, signal);
+    if (results.querySelector('[data-product-link]')) bindProductLinks(results, signal);
     return bindResults(results, signal, resume);
   }
   const product = document.querySelector('[data-pipe-product]');
-  if (product) return bindPipeCard(product, signal);
+  if (product) return bindProductCard(product, signal);
   const need = document.querySelector('#need');
   if (!need) return;
   const section = document.querySelector('[data-current-section]');

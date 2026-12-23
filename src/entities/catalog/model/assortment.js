@@ -21,7 +21,7 @@ export const assortment = (sectionId, typeId) => inventory.filter(p =>
 
 const labels = {
   width: 'Ширина, мм', length: 'Длина, мм', thickness: 'Толщина, мм', grade: 'Марка стали',
-  standard: 'Стандарт', pattern: 'Рифление', pvl: 'Маркировка ПВЛ', deck: 'Марка профнастила',
+  standard: 'Стандарт', pattern: 'Рифление', pvl: 'Маркировка ПВЛ', deck: 'Марка профиля',
   ral: 'Цвет RAL', variant: 'Исполнение', diameter: 'Диаметр, мм', shape: 'Сечение',
   coating: 'Покрытие', kit: 'Комплектность', thread: 'Резьба', pitch: 'Шаг резьбы, мм',
   cell: 'Ячейка, мм', wire: 'Ø проволоки, мм', pvc: 'Ø с ПВХ, мм', supply: 'Форма поставки',
@@ -86,6 +86,8 @@ export function properties(p, { summary = false } = {}) {
   });
   return attrs.map(([key, value]) => {
     let caption = labels[key].split(', ')[0];
+    if (summary && key === 'ral') caption = 'Цвет';
+    if (summary && key === 'pvl') caption = 'Маркировка';
     if (key === 'thread' && p.typeId === 'black-hardware-05') caption = 'Под крепёж';
     if (key === 'diameter' && p.sectionId === pipes.id) caption = 'Наружный диаметр';
     if (key === 'dn') caption = 'Номинальный диаметр';

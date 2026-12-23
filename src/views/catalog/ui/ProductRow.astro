@@ -1,19 +1,20 @@
 ---
-import { type inventory, photo, pipeRow, properties } from '@/entities/catalog';
+import { type inventory, photo, pipeRow, productPath, properties } from '@/entities/catalog';
 import { requestUnits } from '@/entities/draft';
-import { pipeCardPath, url } from '@/shared/lib/routes';
+import { url } from '@/shared/lib/routes';
 import Quantity from '@/shared/ui/Quantity.astro';
-import { pipeHeading } from '../model/pipeHeading.js';
+import { productHeading } from '../model/productHeading.js';
 
 interface Props { product: (typeof inventory)[number]; hidden: boolean }
 const { product: p, hidden } = Astro.props;
 const price = p.price ? `от ${p.price.toLocaleString('ru-RU')} ₽/${p.priceUnit}` : 'По запросу';
-const card = p.sectionId === 'black-pipes' ? pipeCardPath(p.id) : undefined;
+const card = productPath(p);
+const sheet = p.sectionId === 'black-sheets';
 const Detail = card ? 'a' : 'button';
 const detailProps = card ? { href: card, 'data-product-link': p.id } : {
   type: 'button' as const, 'data-detail': '', 'aria-controls': `details-${p.id}`, 'aria-expanded': false,
 };
-const row = card ? pipeRow(p) : undefined;
+const row = p.sectionId === 'black-pipes' ? pipeRow(p) : undefined;
 const summary = row?.fields ?? properties(p, { summary: true }).slice(0, 4);
 const availableUnits = requestUnits(p.unit, p.sectionId);
 ---
@@ -35,13 +36,15 @@ const availableUnits = requestUnits(p.unit, p.sectionId);
   ]}
 >
   <Detail {...detailProps} tabindex="-1" aria-label={`Характеристики: ${p.name}`} class="mx-auto pipe-list:hidden">
-    <img class="h-[136px] w-[224px] object-contain pipe-rail:w-44" src={photo(p)} width="224" height="136" loading="lazy" alt="" />
+    <img class:list={['h-[136px] w-[224px] pipe-rail:w-44', sheet ? 'object-cover object-bottom' : 'object-contain']} src={photo(p)} width="224" height="136" loading="lazy" alt="" />
   </Detail>
   <div class="min-w-0 pipe-list:contents pipe-photo:pipe-rail:self-start pipe-photo:pipe-rail:relative pipe-photo:pipe-rail:top-1">
     <div class="min-w-0">
       <h3 class:list={['font-sans text-base/6 font-bold tracking-normal text-link', !card && 'text-pretty']} id={`name-${p.id}`}>
         <Detail {...detailProps} aria-label={card ? p.name : undefined} class:list={['text-left hover:underline active:text-pressed aria-expanded:underline', card && 'block w-fit max-w-full']}>
-          {row ? pipeHeading(row.title) : p.name}
+          {row ? productHeading(row.title) : sheet ? p.name.split(' · ').map((part, i) => (
+            i === 0 ? productHeading(part) : <>{' · '}<span class="inline-block max-w-full">{part}</span></>
+          )) : p.name}
         </Detail>
       </h3>
       {row?.note && <p class="mt-1 text-sm font-normal">{row.note}</p>}
