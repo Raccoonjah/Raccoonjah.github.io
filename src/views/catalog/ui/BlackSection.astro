@@ -74,7 +74,7 @@ const count = countTypes(section);
                 <img class:list={['absolute top-0 right-0 h-[78px]', sheets ? 'w-[142px] max-w-[58%] object-cover object-bottom' : 'w-[58%] object-contain object-right-top']} src={t.image} alt="" />
                 <span class:list={['font-bold wrap-anywhere @max-[250px]:text-base/6 compact:text-base/6',
                   hasMenu ? 'text-lg/[26px]' : 'min-h-10 self-end content-center text-lg/6 text-balance',
-                  sheets && 'content-center min-[1352px]:max-w-[218px]',
+                  (sheets || section.slug === 'sections') && 'content-center min-[1352px]:max-w-[218px]',
                   hasMenu && (groupIndex === 0 || t.title.includes('(')) && 'text-balance']}>
                   {t.title}
                 </span>

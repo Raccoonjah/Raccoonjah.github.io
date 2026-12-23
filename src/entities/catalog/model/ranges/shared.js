@@ -2,7 +2,7 @@
 export function section(slug, title, typeLabel, common, rows, options = {}) {
   const id = `black-${slug}`;
   const kinds = rows.map(([path, fields], i) => ({
-    id: `${id}-${String(i + 1).padStart(2, '0')}`, path, fields: fields.split(' '),
+    id: `${id}-${String(i + 1).padStart(2, '0')}`, path, fields: fields ? fields.split(' ') : [],
   }));
   return { id, title, typeLabel, fields: common.split(' '), kinds, limit: 5, jump: 'Ко всем товарам', ...options };
 }

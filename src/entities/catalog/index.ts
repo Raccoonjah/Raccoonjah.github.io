@@ -3,7 +3,7 @@ import { catalogRoutes, type Direction, type Section } from './model/routes';
 import { catalog, url } from '@/shared/lib/routes';
 import { kindById } from './model/assortment.js';
 
-export { inventory, kindById, ranges, assortment, properties, fieldLabel, fieldValue } from './model/assortment.js';
+export { inventory, archivedProducts, productById, kindById, ranges, assortment, properties, fieldLabel, fieldValue } from './model/assortment.js';
 export { selection, facets, changeFacet, switchSelection, kindOptions, readConditions, dependentFields } from './model/filters.js';
 export { searchInventory } from './model/localSearch.js';
 export { conditionText, pickRequest } from './model/pick.js';
@@ -12,6 +12,7 @@ export { matchesText, normalize } from './model/search.js';
 export { pipeProductPath, profileDestination } from './model/pipeLinks.js';
 export { pipeCard } from './model/pipeCard.js';
 export { sheetCard } from './model/sheetCard.js';
+export { sectionCard } from './model/sectionCard.js';
 export { pipeRow } from './model/pipeRow.js';
 export const directions = tree;
 export { defaultMetal, directionId } from './model/routes';
@@ -25,7 +26,7 @@ export const { directionPath, sectionPath, catalogLocation } = catalogRoutes(cat
 export const sectionIcon = (s: Section) => url(`icons/${s.parentId === 'black' ? s.slug : s.id}.svg`);
 export const countTypes = (s: Section) => s.groups.reduce((n, g) => n + g.types.length, 0);
 export const directionCount = (d: Direction) => d.sections.reduce((n, s) => n + countTypes(s), 0);
-export const productSections = sections.filter(s => ['black-pipes', 'black-sheets'].includes(s.id));
+export const productSections = sections.filter(s => ['black-pipes', 'black-sheets', 'black-sections'].includes(s.id));
 export function productPath(product: { sectionId: string; id: string }) {
   const section = productSections.find(s => s.id === product.sectionId);
   return section && `${sectionPath(section)}product/${product.id}/`;

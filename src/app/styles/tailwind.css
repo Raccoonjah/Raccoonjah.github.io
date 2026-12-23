@@ -96,7 +96,7 @@
 }
 @layer components {
   .wrap { @apply mx-auto w-[min(1216px,90%)] mobile:w-[calc(100%-32px)]; }
-  /* Pipe and sheet overviews and their kind pages share the 1216px grid.
+  /* Overviews with a kind menu and their kind pages share the 1216px grid.
      Align their header and content to the viewport, including the stable gutter. */
   @media (width >= 1151px) {
     :where(body:has(#pipe-kinds)) .wrap { @apply ml-[max(32px,50vw-608px)] w-[min(1216px,100vw-64px)]; }

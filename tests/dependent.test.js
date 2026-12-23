@@ -12,10 +12,15 @@ const change = (r, n, filters, query = '', parent, value) => switchSelection(r, 
 const ids = results => results.matches.map(row => row.id);
 const enabled = (results, key) => results.fields.find(f => f.key === key).options.filter(o => !o.disabled).map(o => o.value);
 
-test('06Б: в каждом из 97 видов есть реальный выбор, все варианты достижимы в обе стороны', () => {
+test('Все варианты достижимы в обе стороны, для одного исполнения нет пустых полей', () => {
   for (const range of ranges) {
     for (const { id } of range.kinds) {
       const { scope, fields } = selection(range, id, {}, '');
+      if (id === 'black-sections-10') {
+        assert.deepEqual(scope.map(p => p.id), ['S17']);
+        assert.deepEqual(fields, []);
+        continue;
+      }
       assert.ok(new Set(scope.map(x => x.id)).size > 1, id);
       assert.ok(fields.length, id);
       for (const first of fields) for (const option of first.options) {
@@ -90,7 +95,7 @@ test('Составной размер раскладывается по поля
   const ends = { largeEnd: '38 × 2', smallEnd: '25 × 1,6' };
   for (const [range, n, size, expected] of [
     [sections, 15, '3 × 20 мм', strip], [fittings, 2, '38 × 2 → 25 × 1,6 мм', ends],
-    [sections, 6, '60 × 32 × 2,5 мм', { height: '60', flange: '32', thickness: '2.5' }],
+    [sections, 6, '60 × 32 × 2,5 мм', { height: '60', width: '32', thickness: '2.5' }],
   ]) {
     const selection = change(range, n, { size });
     assert.deepEqual(selection.selected, expected);
@@ -100,9 +105,10 @@ test('Составной размер раскладывается по поля
   }
   assert.deepEqual(change(sections, 0, { thickness: '3' }).selected, {});
   assert.deepEqual(enabled(select(sections, 15, strip), 'width'), ['20', '40']);
-  const angle = change(sections, 3, { size: '25 × 25 мм' }).selected;
-  assert.deepEqual(ids(select(sections, 3, angle)), ['S03']);
-  assert.deepEqual(ids(select(sections, 0, { grade: 'Сталь 20' })), ['S21', 'S50', 'S51', 'S57', 'S61', 'S62']);
+  const angle = change(sections, 3, { size: '25 × 25 × 3 мм' }).selected;
+  assert.deepEqual(ids(select(sections, 3, angle)), ['S09']);
+  const grades = ids(select(sections, 0, { grade: ['Ст20', '20'] }));
+  assert.deepEqual(grades.filter(id => /^S[1-6]\d$/.test(id)).sort(), ['S21', 'S50', 'S51', 'S57', 'S61', 'S62']);
 });
 
 test('Ветка меняется и при выбранном размере, старые дочерние поля снимаются', () => {

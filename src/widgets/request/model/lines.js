@@ -1,8 +1,8 @@
-import { inventory, ranges, types, sections, productSections, conditionText, photo, decimal, sizeLabel, properties } from '@/entities/catalog';
+import { productById, ranges, types, sections, productSections, conditionText, photo, decimal, sizeLabel, properties } from '@/entities/catalog';
 import { lines, changeLine, memory, quantityError, requestUnits } from '@/entities/draft';
 
 export function describe(id) {
-  const product = inventory.find((p) => p.id === id);
+  const product = productById(id);
   if (product) return {
     title: product.name,
     description: properties(product).map(([key, value]) => `${key}: ${value}`).join(' · '),
@@ -46,7 +46,7 @@ export function bindQuantity(row, id) {
   const save = row.querySelector('[data-save-line]');
   const inlineError = row.querySelector('[data-volume-error]');
   const line = lines.get(id);
-  const product = row.hasAttribute('data-line') ? inventory.find(p => p.id === id) : null;
+  const product = row.hasAttribute('data-line') ? productById(id) : null;
   const pipeSize = id.startsWith('pick:black-pipes:') || id.startsWith('pick:black-pipes-');
   const sectionId = product?.sectionId ?? row.closest('[data-current-section]')?.dataset.currentSection;
   const auto = !!line && (pipeSize || productSections.some(s => s.id === sectionId));

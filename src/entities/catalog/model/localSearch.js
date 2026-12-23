@@ -25,11 +25,11 @@ const stem = word => word.replace(/(н|кругл|профильн|еющ)(ая|
 
 // Ø denotes a physical diameter, not a nominal DN, profile side or steel grade.
 function hasDiameter(attrs, term) {
-  const { diameter, wall, wire, pvc, barrier, compatibleBarrier, largeEnd, smallEnd, main, branch } = attrs;
+  const { diameter, wall, wire, pvc, barrier, compatibleBarrier, barrierSize, largeEnd, smallEnd, main, branch } = attrs;
   const parts = term.slice(1).split('×').map(Number);
   const ends = [largeEnd, smallEnd, main, branch].filter(Boolean).map(end =>
     end.replaceAll(',', '.').split('×').map(Number));
-  return [[diameter, wall], [wire], [pvc], [barrier], [compatibleBarrier], ...ends]
+  return [[diameter, wall], [wire], [pvc], [barrier], [compatibleBarrier], [barrierSize], ...ends]
     .some(dimensions => parts.every((n, i) => n === dimensions[i]));
 }
 
@@ -39,9 +39,9 @@ function searchTerms(p) {
     // Do not join adjacent fields into spurious marks, or treat supplier
     // notes listing possible grades as confirmed grades on this product.
     const attrs = Object.entries(p.attrs).filter(([key]) => !['note', 'features'].includes(key)).flatMap(([, value]) => value);
-    const specs = [p.attrs.standard].flat().filter(Boolean);
+    const specs = p.facetValues?.standard ?? [p.attrs.standard].flat().filter(Boolean);
     const grade = /^\d+$/.test(p.attrs.grade) ? `ст${p.attrs.grade}` : p.attrs.grade?.match(/^Сталь (\d+)$/)?.[1];
-    const tokens = [p.name, p.typeTitle, p.aliases, grade, ...attrs,
+    const tokens = [p.name, p.typeTitle, p.aliases, grade, ...attrs, ...specs,
       ...specs.map(s => s.match(/\d+(?=-)/)?.[0])].filter(Boolean).flatMap(text => words(text, p.sectionId === 'black-pipes'));
     index.set(p, [...new Set(tokens)]);
   }
@@ -80,7 +80,7 @@ function pipeDimensions(term) {
 function standardQuery(prefix, code) {
   const value = `${prefix} ${code}`;
   const base = prefix.startsWith('гост') && /^\d+$/.test(code);
-  return p => [p.attrs.standard].flat().some(spec => {
+  return p => [p.facetValues?.standard ?? p.attrs.standard, p.attrs.coatingStandard].flat().some(spec => {
     const text = spec?.toLowerCase().replace(/(\d),(?=\d)/g, '$1.');
     return text === value || text?.startsWith(value + ' ') || (base && text?.startsWith(value + '-'));
   });
@@ -152,14 +152,30 @@ function sheetQuery(query) {
   return terms;
 }
 
+// A profile number is a designation, not a side, diameter or steel grade.
+function sectionQuery(query) {
+  const terms = words(query.replace(/№\s*(?=\d)/g, ' номер ').replace(/,\s+/g, ' '));
+  return terms.map((term, i) => {
+    const prev = terms[i - 1];
+    if (term === 'номер') return p => !!p.attrs.profile;
+    if (prev === 'номер') return p => p.attrs.profile?.toLowerCase().replace(',', '.') === term;
+    if (/^\d/.test(term) && (prev === 'гост' || prev === 'ту')) return standardQuery(prev, term);
+    if (/^\d/.test(term) && prev === 'р' && terms[i - 2] === 'гост') return standardQuery('гост р', term);
+    if (number.test(term) && terms[i + 1] === 'м' && !query.includes('·')) return p => p.attrs.length === Math.round(Number(term) * 1000);
+    return term;
+  });
+}
+
 export function searchInventory(rows, query = '') {
   const terms = words(query);
   if (!terms.length) return query.trim() ? [] : rows;
   const pipes = pipeQuery(query);
   const sheets = sheetQuery(query);
+  const sections = sectionQuery(query);
   return rows.filter(p => {
     const tokens = searchTerms(p);
-    const tests = p.sectionId === 'black-pipes' ? pipes : p.sectionId === 'black-sheets' ? sheets : terms;
+    const tests = p.sectionId === 'black-pipes' ? pipes : p.sectionId === 'black-sheets' ? sheets
+      : p.sectionId === 'black-sections' ? sections : terms;
     return tests.every(term => {
       if (typeof term === 'function') return term(p);
       if (/^ø\d/.test(term)) return hasDiameter(p.attrs, term);

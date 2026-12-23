@@ -14,7 +14,7 @@ const range = ranges.find((r) => r.id === section.id)!;
 const products = assortment(section.id, type?.id);
 const Title = type ? 'h1' : 'h2';
 const menuKind = range.multiSelect ? type : undefined;
-const sheets = section.id === 'black-sheets';
+const sections = section.id === 'black-sections';
 const switchKind = range.switchKind && !type;
 const kindField = {
   key: 'type', label: range.typeLabel,
@@ -62,10 +62,10 @@ const pageButton = 'grid size-10 shrink-0 place-items-center font-bold text-link
   </div>
   <div data-result-body class:list={[menuKind ? 'col-span-full flow-root min-w-0 pipe-rail:col-span-1 pipe-rail:col-start-2' : 'contents']}>
   {range.multiSelect ? <>
-    <FacetFilters fields={fieldsFor(type?.id)} common={!type} sheets={sheets} />
+    <FacetFilters fields={fieldsFor(type?.id)} common={!type} sections={sections} sheets={section.id === 'black-sheets'} />
     {switchKind && range.kinds.map(kind => (
       <template data-filter-kind={kind.id}>
-        <FacetFilters fields={fieldsFor(kind.id)} common sheets />
+        <FacetFilters fields={fieldsFor(kind.id)} common sections={sections} sheets={!sections} />
       </template>
     ))}
   </> : <>

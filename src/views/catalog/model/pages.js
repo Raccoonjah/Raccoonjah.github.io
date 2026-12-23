@@ -17,6 +17,9 @@ function bySize(a, b, direction = 1) {
     return 0;
   }
   const left = dimensions(a), right = dimensions(b);
+  if (a.sectionId === 'black-sections' && (!left.length || !right.length)) {
+    return Number(!left.length) - Number(!right.length);
+  }
   for (let i = 0; i < Math.max(left.length, right.length); i++) {
     const diff = (left[i] ?? 0) - (right[i] ?? 0);
     if (diff) return direction * diff;

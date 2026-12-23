@@ -73,7 +73,7 @@ test('02.5: крепёж, диаметр, комплектность, станд
   assert.deepEqual(ids(select('hardware', '05', {}, 'DIN125 2,5')), ['M05']);
   assert.deepEqual(properties(select('hardware', '05')[0])[0], ['Под крепёж', 'М12']);
   assert.deepEqual(ids(select('mesh', '', {}, '0,5 × 0.5')), ['N09']);
-  assert.deepEqual(ids(select('sections', '', {}, '10Х23Н18')), ['S17', 'S54']);
+  assert.deepEqual(ids(select('sections', '', {}, '10Х23Н18')), ['S17']);
   assert.deepEqual(ids(select('sections', '', {}, '10 × 23')), []);
 });
 

@@ -1,5 +1,5 @@
 ---
-import { type inventory, photo, pipeCard, sheetCard, productPath, types, typePath } from '@/entities/catalog';
+import { type inventory, photo, pipeCard, sheetCard, sectionCard, productPath, types, typePath } from '@/entities/catalog';
 import { request } from '@/shared/lib/routes';
 import Glyph from '@/shared/ui/Glyph.astro';
 import CatalogCrumbs from './CatalogCrumbs.astro';
@@ -8,8 +8,7 @@ import { productHeading } from '../model/productHeading.js';
 
 interface Props { product: (typeof inventory)[number] }
 const { product: p } = Astro.props;
-const sheet = p.sectionId === 'black-sheets';
-const card = sheet ? sheetCard(p) : pipeCard(p);
+const card = p.sectionId === 'black-sections' ? sectionCard(p) : p.sectionId === 'black-sheets' ? sheetCard(p) : pipeCard(p);
 const kind = types.find(t => t.id === p.typeId)!;
 const parent = { title: kind.title, href: typePath(kind.section, kind.id) };
 const more = parent.href + (card.query ? `?${card.query}#table` : '');
@@ -32,6 +31,7 @@ const heading = productHeading(card.title);
           'home-title text-pretty text-[clamp(28px,3.85vw-12.5px,40px)] mobile:leading-[1.28]',
           longWord ? 'mobile:text-[min(24px,5vw)] mobile:tracking-[-0.03em]' : 'mobile:text-[min(24px,6vw)] mobile:tracking-[-0.01em]',
         ]}>{heading}</h1>
+        {'archived' in p && p.archived && <p class="mt-2 font-semibold">Архивная позиция. Характеристики сохранены для прежних заявок.</p>}
         {card.subtitle && <p class="text-xl/7 font-bold text-ink mobile:mt-2 mobile:text-[17px]/[26px]">{card.subtitle}</p>}
       </div>
       <a href={`${request}#attachment`} id="pipe-specification" class:list={[action, 'mt-1 min-h-11 shrink-0 compact:text-[15px] tablet:col-span-full tablet:row-start-4 tablet:mt-3.5 tablet:justify-self-start mobile:order-3 mobile:self-start mobile:text-base']}>

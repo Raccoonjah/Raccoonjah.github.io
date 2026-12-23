@@ -6,7 +6,7 @@ import { pipeConditions } from './ranges/pipes.js';
 const sizes = new Set(['legacySize', 'size', 'diameter', 'wall', 'nominal', 'conditional', 'dn', 'width', 'height',
   'length', 'thickness', 'cross', 'flangeA', 'flangeB', 'flange', 'side', 'keySize', 'cell', 'wire', 'pvc',
   'thread', 'pitch', 'main', 'branch', 'largeEnd', 'smallEnd', 'largeDn', 'smallDn', 'inlet', 'outlet',
-  'panel', 'roll', 'barrier', 'compatibleBarrier', 'valveDn', 'metres']);
+  'panel', 'roll', 'barrier', 'compatibleBarrier', 'valveDn', 'metres', 'legA', 'legB', 'acrossFlats', 'barrierSize', 'section']);
 const measurement = /^(?:[Ø⌀МM]|DN|Ду)?\s*\d+(?:[.,]\d+)?(?:\s*[xх×]\s*\d+(?:[.,]\d+)?)*(?:\s*мм)?$/i;
 
 const pipeMeasurement = /^(?:[Ø⌀]|ВГП(?:\s*Ду)?|НКТ|Ду|DN)?\s*\d+(?:[.,]\d+)?(?:(?:\s*[xх×]\s*|\s+)\d+(?:[.,]\d+)?){0,2}\s*(?:мм)?$/i;
@@ -18,7 +18,7 @@ export function conditionText(range, typeId, key, value) {
       conditionText(range, typeId, 'grade', grade)].filter(Boolean).join(' · ');
   }
   const label = fieldLabel(key, range, typeId).split(', ')[0];
-  const text = [value].flat().map(v => fieldValue(key, v, typeId)).join(' или ');
+  const text = [value].flat().map(v => fieldValue(key, v, typeId, range)).join(' или ');
   return text.startsWith(label + ' ') ? text : `${label}: ${text}`;
 }
 

@@ -66,7 +66,7 @@ function paint(control, field, selected) {
 }
 
 export function bindFacetFilters(grid, typeId, signal, apply, switchKind) {
-  // Only the general sheet list has alternative field sets. Keep one mounted
+  // The general list can switch to a kind's field set. Keep one mounted
   // at a time, and never rebuild a panel while its checkboxes are being used.
   const grids = new Map([['', grid]]);
   for (const template of grid.parentElement.querySelectorAll('template[data-filter-kind]')) {
@@ -117,12 +117,13 @@ export function bindFacetFilters(grid, typeId, signal, apply, switchKind) {
     // Browse a single-choice popup without switching the whole form on each
     // arrow key. Space selects a native radio; Enter acts like Space here.
     if (key === 'type') list.onkeydown = event => {
-      const index = rows.findIndex(r => r.input === event.target);
+      const visible = rows.filter(r => !r.row.hidden);
+      const index = visible.findIndex(r => r.input === event.target);
       if (index < 0) return;
-      const next = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: rows.length - 1 }[event.key];
+      const next = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: visible.length - 1 }[event.key];
       if (next == null && event.key !== 'Enter') return;
       event.preventDefault();
-      if (next != null) rows[(next + rows.length) % rows.length].input.focus();
+      if (next != null) visible[(next + visible.length) % visible.length].input.focus();
       else if (event.target.checked) close(true);
       else event.target.click();
     };
@@ -137,6 +138,11 @@ export function bindFacetFilters(grid, typeId, signal, apply, switchKind) {
       (search ?? trigger).focus({ preventScroll: true });
     };
     if (search) {
+      search.onkeydown = event => {
+        if (event.key !== 'ArrowDown') return;
+        event.preventDefault();
+        rows.find(r => !r.row.hidden && !r.input.disabled)?.input.focus();
+      };
       search.oninput = () => {
         narrow(control);
         list.scrollTop = 0;

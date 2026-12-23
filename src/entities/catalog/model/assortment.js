@@ -2,7 +2,8 @@ import tree from './tree.json' with { type: 'json' };
 import { decimal } from './ranges/shared.js';
 import { sheets, sheetProducts } from './ranges/sheets.js';
 import { pipes, pipeInventory } from './ranges/pipes.js';
-import { sections, sectionProducts } from './ranges/sections.js';
+import { sections, sectionProducts, archivedSections } from './ranges/sections.js';
+import { sectionLabel, sectionSpecs, sectionValue } from './sectionFields.js';
 import { hardware, hardwareProducts } from './ranges/hardware.js';
 import { mesh, meshProducts } from './ranges/mesh.js';
 import { fittings, fittingProducts } from './ranges/fittings.js';
@@ -11,10 +12,14 @@ import { toolSteel, toolProducts } from './ranges/toolSteel.js';
 export const ranges = [pipes, sheets, sections, hardware, mesh, fittings, toolSteel];
 const titles = new Map(tree.flatMap(d => d.sections.flatMap(s =>
   s.groups.flatMap(g => g.types.map(t => [t.id, t.title])))));
+const withTitle = p => ({ ...p, typeTitle: titles.get(p.typeId) });
+export const archivedProducts = archivedSections.map(withTitle);
 export const inventory = [
   ...pipeInventory, ...sheetProducts, ...sectionProducts, ...hardwareProducts,
   ...meshProducts, ...fittingProducts, ...toolProducts,
-].map(p => ({ ...p, typeTitle: titles.get(p.typeId) }));
+].map(withTitle);
+const byId = new Map([...inventory, ...archivedProducts].map(p => [p.id, p]));
+export const productById = id => byId.get(id);
 export const kindById = new Map(ranges.flatMap(s => s.kinds.map(k => [k.id, k])));
 export const assortment = (sectionId, typeId) => inventory.filter(p =>
   p.sectionId === sectionId && (!typeId || p.typeId === typeId || p.parentType === typeId));
@@ -43,8 +48,11 @@ const labels = {
 };
 export function fieldLabel(key, range, typeId) {
   if (key === 'thread') return !typeId ? 'Диаметр, мм' : typeId === 'black-hardware-05' ? 'Под крепёж' : 'Резьба';
-  if (key === 'standard' && (range === sheets || range === pipes || (range === fittings && !typeId) ||
-    (range === sections && typeId !== 'black-sections-02'))) return 'ГОСТ / ТУ';
+  if (range === sections) {
+    const label = sectionLabel(key, typeId);
+    if (label) return label;
+  }
+  if (key === 'standard' && (range === sheets || range === pipes || (range === fittings && !typeId))) return 'ГОСТ / ТУ';
   if (range === pipes) {
     if (key === 'diameter') return typeId && typeId !== 'black-pipes-05' ? 'Наружный диаметр, мм' : 'Диаметр';
     if (key === 'cross') return 'Сечение профиля, мм';
@@ -53,8 +61,6 @@ export function fieldLabel(key, range, typeId) {
     if (key === 'nominal') return 'Условный проход (Ду)';
   }
   if (key === 'type') return range.typeLabel;
-  if (range === sections && key === 'size') return 'Размер, мм';
-  if (key === 'profile' && typeId) return typeId === 'black-sections-02' ? 'Профиль балки' : 'Профиль швеллера';
   if (range === fittings) {
     if (key === 'size') return 'Размер / DN';
     if (key === 'pn' && !typeId) return 'Давление PN';
@@ -65,8 +71,12 @@ export function fieldLabel(key, range, typeId) {
   if (key === 'unknownKind') return 'Вид продукции';
   return Object.hasOwn(labels, key) ? labels[key] : key;
 }
-export function fieldValue(key, value, typeId) {
-  if (Array.isArray(value)) return value.map(v => fieldValue(key, v, typeId)).join(' · ');
+export function fieldValue(key, value, typeId, range) {
+  if (Array.isArray(value)) return value.map(v => fieldValue(key, v, typeId, range)).join(' · ');
+  if (range === sections || typeId?.startsWith('black-sections-')) {
+    const text = sectionValue(key, value);
+    if (text) return text;
+  }
   if (key === 'type') return titles.get(value) ?? value;
   if (key === 'legacySize') return value.startsWith('du') ? `Ду ${value.slice(2)}` : value.includes('x') ? value.replace('x', ' × ') : `Ø${decimal(value)}`;
   if (key === 'thread') return typeId ? `М${value}` : `${value} мм`;
@@ -78,6 +88,9 @@ export function fieldValue(key, value, typeId) {
   return suffix ? `${decimal(value)} ${suffix}` : String(value);
 }
 export function properties(p, { summary = false } = {}) {
+  if (p.sectionId === sections.id && !p.archived) {
+    return sectionSpecs(p, summary, key => fieldLabel(key, sections, p.typeId), fieldValue);
+  }
   const attrs = Object.entries(p.attrs).filter(([key, value]) => {
     // Profile rows already show both dimensions in the cross section. Reserve
     // the remaining columns for wall, grade and standard; keep full details.

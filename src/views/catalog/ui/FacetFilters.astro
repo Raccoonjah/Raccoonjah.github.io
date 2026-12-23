@@ -7,8 +7,16 @@ interface Props {
   fields: { key: string; label: string; options: FacetOption[] }[];
   common: boolean;
   sheets?: boolean;
+  sections?: boolean;
 }
-const { fields, common, sheets } = Astro.props;
+const { fields, common, sheets, sections } = Astro.props;
+const sectionColumns = fields[1]?.key === 'size' ? 'min-[1151px]:grid-cols-[280fr_184fr_156fr_144fr_192fr_180fr]'
+  : fields.length === 7 ? 'min-[1151px]:grid-cols-4'
+  : fields.length === 6 && common ? 'min-[1151px]:grid-cols-[280fr_164fr_164fr_176fr_152fr_200fr]'
+  : fields.length === 6 ? 'min-[1151px]:grid-cols-6 pipe-rail:grid-cols-3'
+  : fields.length === 1 ? 'max-w-[392px] mobile:max-w-none'
+  : common ? 'min-[1151px]:grid-cols-[280px] min-[1151px]:auto-cols-fr min-[1151px]:grid-flow-col'
+  : 'min-[1151px]:auto-cols-fr min-[1151px]:grid-flow-col';
 const sheetColumns = common && fields.length === 6 ? 'min-[1151px]:grid-cols-[280fr_160fr_160fr_160fr_192fr_184fr]'
   : fields.length === 7 ? 'min-[1151px]:grid-cols-4'
   : fields.length === 6 ? 'min-[1151px]:grid-cols-[228fr_164fr_164fr_164fr_192fr_224fr] pipe-rail:grid-cols-3'
@@ -16,7 +24,7 @@ const sheetColumns = common && fields.length === 6 ? 'min-[1151px]:grid-cols-[28
   : fields.length === 5 ? 'min-[1151px]:grid-cols-[256fr_230fr_230fr_218fr_218fr] pipe-rail:grid-cols-5'
   : common ? 'min-[1151px]:grid-cols-[1.25fr_1fr_1fr_1fr]'
   : 'min-[1151px]:auto-cols-fr min-[1151px]:grid-flow-col';
-const columns = sheets ? sheetColumns : common ? 'min-[1151px]:grid-cols-[232fr_260fr_196fr_248fr_216fr]'
+const columns = sections ? sectionColumns : sheets ? sheetColumns : common ? 'min-[1151px]:grid-cols-[232fr_260fr_196fr_248fr_216fr]'
   : fields.length === 5 ? 'min-[1151px]:grid-cols-[276fr_184fr_236fr_236fr_220fr]'
   : fields.length === 4 ? 'min-[1151px]:grid-cols-[328fr_240fr_292fr_308fr] pipe-rail:grid-cols-[232fr_166fr_212fr_206fr]'
   : fields.length === 1 ? 'max-w-[328px] mobile:max-w-none'
@@ -32,7 +40,7 @@ const reasons: Record<string, string> = {
   fields.length >= 3 && 'compact:grid-cols-3', fields.length === 2 && 'compact:grid-cols-2',
 ]}>
   {fields.map(({ key, label, options }, index) => {
-    const wideFirst = fields.length % 2 === 1 && (!common || sheets);
+    const wideFirst = fields.length % 2 === 1 && (!common || sheets || sections);
     const wide = fields.length % 2 === 1 && index === (wideFirst ? 0 : fields.length - 1);
     const alignEnd = index === fields.length - 1 || index % 3 === 2 || (fields.length === 7 && index === 3);
     const rightMobile = !wide && index % 2 === (wideFirst ? 0 : 1);
@@ -40,7 +48,7 @@ const reasons: Record<string, string> = {
       'absolute mobile:min-w-0', wide ? 'mobile:w-full' : 'mobile:w-[calc(200%+8px)]',
       rightMobile ? 'mobile:right-0' : 'mobile:left-0',
     ];
-    const reason = common && reasons[key];
+    const reason = common && !sections && reasons[key];
     const groups = Map.groupBy(options, option => option.group);
     return (
       <div data-facet class:list={['relative min-w-0', wide && 'mobile:col-span-full']}>
@@ -50,7 +58,7 @@ const reasons: Record<string, string> = {
             class="flex min-w-0 flex-1 items-center justify-between gap-1 py-[3px] pr-3.5 pl-[15px] text-left leading-5 hover:bg-mist active:bg-row-pressed disabled:bg-transparent disabled:pr-0 disabled:text-muted group-data-[active=true]/facet:pr-0 group-data-[active=true]/facet:hover:bg-hover group-data-[active=true]/facet:active:bg-pressed mobile:px-2"
           >
             <span class="min-w-0 wrap-anywhere mobile:text-balance">
-              {sheets && key !== 'standard' && <span data-caption aria-hidden="true" class="block text-xs/4" hidden>{label.split(', ')[0]}</span>}
+              {(sheets || sections) && key !== 'standard' && <span data-caption aria-hidden="true" class="block text-xs/4" hidden>{label.split(', ')[0]}</span>}
               <span data-filter-label class:list={[key !== 'type' && 'group-data-[active=true]/facet:line-clamp-2']}>{label}</span>
             </span>
             <span class="shrink-0 text-link transition-transform group-has-[[aria-expanded=true]]/facet:rotate-180 group-has-[:disabled]/facet:hidden group-data-[active=true]/facet:hidden"><Glyph name="chevron" size={18} /></span>
@@ -78,7 +86,7 @@ const reasons: Record<string, string> = {
             <div class="mx-[11px] mb-2 flex h-10 items-center gap-2.5 border border-line pl-2.5 text-muted focus-within:border-primary mobile:h-11">
               <Glyph name="search" size={20} />
               <input type="search" data-option-search aria-label={`Поиск в фильтре «${label}»`} autocomplete="off" class="h-full flex-1 text-ink focus-visible:outline-none"
-                placeholder={common && key === 'diameter' ? 'Поиск по Ø, Ду, DN или НКТ' : 'Поиск по значениям'} />
+                placeholder={common && !sections && key === 'diameter' ? 'Поиск по Ø, Ду, DN или НКТ' : 'Поиск по значениям'} />
               <button type="button" data-clear-option-search aria-label="Очистить поиск по значениям" hidden class="grid h-full w-10 place-items-center hover:text-link mobile:w-11"><Glyph name="close" /></button>
             </div>
           )}

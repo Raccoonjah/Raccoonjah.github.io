@@ -1,0 +1,20 @@
+[
+  {"id":"S03","kind":3,"title":"Уголок горячекатаный 25 × 25 мм","unit":"м","attrs":{"flangeA":25,"flangeB":25,"grade":"Ст3сп/пс","standard":"ГОСТ 8509-93","size":"25 × 25 мм"},"dimensions":[25,25]},
+  {"id":"S06","kind":1,"title":"Арматура стальная Ø6 мм · А500С","unit":"т","attrs":{"diameter":6,"class":"А500С","size":"Ø6 мм"},"dimensions":[6]},
+  {"id":"S07","kind":1,"title":"Арматура стальная Ø12 мм · А500С","unit":"т","attrs":{"diameter":12,"class":"А500С","size":"Ø12 мм"},"dimensions":[12]},
+  {"id":"S24","kind":16,"title":"Полоса оцинкованная 4 × 25 мм","unit":"т","attrs":{"thickness":4,"width":25,"grade":"3СП/ПС","size":"4 × 25 мм"},"dimensions":[4,25]},
+  {"id":"S28","kind":19,"title":"Квадрат чугунный 165 × 100 мм","unit":"т","attrs":{"cross":"165 × 100 мм","size":"165 × 100 мм"},"dimensions":[165,100]},
+  {"id":"S38","kind":1,"title":"Арматура стальная Ø6 мм · А240","unit":"т","attrs":{"diameter":6,"class":"А240","grade":"Ст3","standard":"ГОСТ 5781-82","size":"Ø6 мм"},"dimensions":[6]},
+  {"id":"S40","kind":3,"title":"Уголок горячекатаный 25 × 25 × 4 мм","unit":"м","attrs":{"flangeA":25,"flangeB":25,"thickness":4,"grade":"Ст3","standard":"ГОСТ 8509-93","size":"25 × 25 × 4 мм"},"dimensions":[25,25,4]},
+  {"id":"S45","kind":6,"title":"Швеллер гнутый 60 × 32 × 3 мм","unit":"м","attrs":{"height":60,"flange":32,"thickness":3,"grade":"3ПС-5","size":"60 × 32 × 3 мм"},"dimensions":[60,32,3]},
+  {"id":"S48","kind":7,"title":"Квадрат стальной 8 × 8 мм","unit":"т","attrs":{"side":8,"grade":"Ст3","cross":"8 × 8 мм","size":"8 × 8 мм"},"dimensions":[8,8]},
+  {"id":"S49","kind":7,"title":"Квадрат стальной 12 × 12 мм","unit":"т","attrs":{"side":12,"grade":"Ст3","cross":"12 × 12 мм","size":"12 × 12 мм"},"dimensions":[12,12]},
+  {"id":"S53","kind":9,"title":"Круг оцинкованный Ø10 мм","unit":"т","attrs":{"diameter":10,"grade":"3СП/ПС","size":"Ø10 мм"},"dimensions":[10]},
+  {"id":"S54","kind":10,"title":"Круг жаропрочный Ø8 мм","unit":"т","attrs":{"diameter":8,"grade":"10Х23Н18","size":"Ø8 мм"},"dimensions":[8]},
+  {"id":"S55","kind":11,"title":"Пруток стальной круглый Ø2,5 мм","unit":"т","attrs":{"diameter":2.5,"grade":"Р18","size":"Ø2,5 мм"},"dimensions":[2.5]},
+  {"id":"S60","kind":13,"title":"Шестигранник под ключ 10 мм","unit":"т","attrs":{"keySize":10,"grade":"09Х16Н4Б","size":"Под ключ 10 мм"},"dimensions":[10]},
+  {"id":"S64","kind":15,"title":"Полоса стальная 4 × 25 мм","unit":"т","attrs":{"thickness":4,"width":25,"grade":"Ст3сп/пс","size":"4 × 25 мм"},"dimensions":[4,25]},
+  {"id":"S67","kind":16,"title":"Полоса оцинкованная 4 × 25 мм","unit":"т","attrs":{"thickness":4,"width":25,"grade":"09Г2С","size":"4 × 25 мм"},"dimensions":[4,25]},
+  {"id":"S70","kind":17,"title":"Проволока стальная Ø1,2 мм","unit":"кг","attrs":{"diameter":1.2,"size":"Ø1,2 мм"},"dimensions":[1.2]},
+  {"id":"S75","kind":21,"title":"Спиральный барьер безопасности оцинкованный Ø500 мм","unit":"шт","attrs":{"barrier":500,"coating":"Цинк","size":"Барьер Ø500 мм"},"dimensions":[500]}
+]

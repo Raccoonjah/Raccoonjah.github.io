@@ -18,7 +18,15 @@ export function selectionLabel(key, options) {
   switch (key) {
     case 'thickness':
     case 'width':
-    case 'length': return `${text} мм`;
+    case 'length': return text.endsWith(' м') ? text : `${text} мм`;
+    case 'size':
+    case 'legA':
+    case 'legB':
+    case 'height':
+    case 'side':
+    case 'acrossFlats':
+    case 'section':
+    case 'barrierSize': return `${text} мм`;
     case 'wall': return `Стенка ${text} мм`;
     case 'cross': return `${text} мм`;
     case 'conditional': return `НКТ ${text}`;

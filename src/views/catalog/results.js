@@ -1,6 +1,6 @@
 import {
   selection, kindOptions, switchSelection, readConditions, dependentFields, ranges, sections, productCount, plural,
-  conditionText, fieldLabel, fieldValue, pickRequest, searchInventory, assortment,
+  conditionText, fieldLabel, fieldValue, pickRequest, searchInventory, assortment, productById, productPath,
 } from '@/entities/catalog';
 import { lines, memory } from '@/entities/draft';
 import { syncDraftControls } from '@/widgets/request/client';
@@ -158,9 +158,15 @@ export function bindResults(table, signal, resume) {
   const range = ranges.find(r => r.id === section.id);
   const types = section.groups.flatMap(g => g.types);
   const fixed = table.dataset.fixedType;
+  // Old row anchors still resolve even when an execution has left the sample.
+  const target = productById(location.hash.slice(1));
+  if (target?.archived && target.sectionId === section.id && (!fixed || fixed === target.typeId)) {
+    location.replace(productPath(target));
+    return;
+  }
   const kinds = container.querySelector('#pipe-kinds');
   const setKindLinks = kinds && bindKindMenu(kinds, container.querySelectorAll('[data-type-card]'), signal);
-  const sheets = range.id === 'black-sheets';
+  const switchable = range.switchKind;
   // A return from the request can also have an applied query or retired
   // constraints. Those live only in this document, not session storage.
   const params = new URLSearchParams(resume && previous ? previous.search : location.search);
@@ -171,7 +177,7 @@ export function bindResults(table, signal, resume) {
   const list = $('[data-pipe-results]');
   const rows = new Map([...list.children].map((row) => [row.id, row]));
   rows.forEach(bindDetails);
-  let { typeId, selected } = readConditions(range, fixed, params);
+  let { typeId, selected } = readConditions(range, fixed, params, target?.typeId);
   let query = params.get('q')?.trim() ?? '';
   const filters = range.multiSelect && bindFacetFilters($('#filters'), typeId, signal, next => {
     selected = next;
@@ -223,12 +229,13 @@ export function bindResults(table, signal, resume) {
   }
   function showEmptySearch(queryCount, descriptions) {
     const retry = $('#no-results [data-reset]');
-    retry.hidden = !sheets && !queryCount;
-    retry.textContent = query && !sheets ? 'Сбросить фильтры и повторить поиск' : 'Сбросить фильтры';
+    retry.hidden = !switchable && !queryCount;
+    retry.textContent = query && !switchable ? 'Сбросить фильтры и повторить поиск' : 'Сбросить фильтры';
     $('#empty-clear').hidden = !!queryCount;
     $('#ask').hidden = !!query;
     $('#empty-title').textContent = query ? `По запросу «${query}» ничего не найдено` : 'Товаров с такими параметрами не найдено';
-    const scope = sheets ? (fixed ? 'среди листов этого вида' : 'по всему листовому прокату')
+    const scope = range.id === 'black-sections' ? (fixed ? 'среди товаров этого вида' : 'по всему разделу')
+      : range.id === 'black-sheets' ? (fixed ? 'среди листов этого вида' : 'по всему листовому прокату')
       : fixed ? 'среди труб этого вида' : 'по всем трубам';
     const conditions = descriptions.length === 1 && selected.diameter?.length === 1
       ? `Выбран диаметр ${fieldValue('diameter', selected.diameter, typeId)}` : descriptions.join(' · ');
@@ -340,7 +347,7 @@ export function bindResults(table, signal, resume) {
     start();
   }
   function changeScope(nextType, parent, value) {
-    const next = switchSelection(range, nextType, selected, query, parent, value);
+    const next = switchSelection(range, nextType, selected, query, parent, value, typeId);
     const dropped = next.removed.map(k => k === 'q' ? 'поисковый запрос' : fieldLabel(k, range, typeId).split(', ')[0]);
     typeId = nextType;
     selected = next.selected;
@@ -366,7 +373,7 @@ export function bindResults(table, signal, resume) {
     query = search.value.trim();
     // A newly submitted query takes priority over stale filters, not over a
     // dedicated kind route. A genuinely empty search keeps the visible text.
-    if (sheets && query && (typeId || Object.keys(selected).length)) {
+    if (switchable && query && (typeId || Object.keys(selected).length)) {
       const hits = searchInventory(assortment(range.id, fixed), query);
       if (hits.length && typeId && !hits.some(p => p.typeId === typeId)) {
         // A search outside the chosen kind starts a fresh section search.
@@ -397,7 +404,7 @@ export function bindResults(table, signal, resume) {
   }
   for (const reset of table.querySelectorAll('[data-reset]')) {
     reset.onclick = () => {
-      if (!filters || sheets) search.value = query = '';
+      if (!filters || switchable) search.value = query = '';
       else if (reset.closest('#no-results')) search.value = query;
       selected = {};
       typeId = fixed || '';

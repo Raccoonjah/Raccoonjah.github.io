@@ -2,6 +2,8 @@ import { assortment, fieldLabel, fieldValue, kindById } from './assortment.js';
 import { searchInventory } from './localSearch.js';
 import { pipeParams } from './pipeLinks.js';
 import { pipeConditions } from './ranges/pipes.js';
+import { fitSections, sectionParams } from './sectionSelection.js';
+import { sectionSizes } from './sectionFields.js';
 
 const collate = new Intl.Collator('ru', { numeric: true });
 function compareValues(left, right) {
@@ -106,6 +108,9 @@ export function facets(range, typeId, selected = {}) {
   return keys.flatMap(key => {
     const source = key === parent ? rows : branch;
     if (range.id === 'black-pipes' && key === 'material' && !typeId) return [pipeMaterials(source)];
+    if (range.id === 'black-sections' && key === 'size') {
+      return [{ key, label: fieldLabel(key, range, typeId), options: sectionSizes(source) }];
+    }
     const values = [...new Set(source.flatMap(p => valuesOf(p, key)))];
     if (values.length < 2 && (typeId || !range.multiSelect)) return [];
     if (range.id === 'black-pipes' && key === 'diameter' && (!typeId || typeId === 'black-pipes-05')) {
@@ -114,7 +119,7 @@ export function facets(range, typeId, selected = {}) {
     const label = fieldLabel(key, range, typeId);
     values.sort(compareValues);
     const options = values.map(value => {
-      const text = fieldValue(key, value, typeId);
+      const text = fieldValue(key, value, typeId, range);
       return { value, label: range.multiSelect && label.endsWith(', мм') ? text.replace(/ мм$/, '') : text };
     });
     return [{ key, label, options, switcher: key === parent }];
@@ -183,7 +188,12 @@ function transferKey(key, selected, attrs, sectionId) {
 
 // Score a subset per real row. With equal scores, the first differing field in
 // the new scheme wins regardless of the stock order or the order of clicks.
-function bestFit(range, typeId, selected, rows) {
+function bestFit(range, typeId, selected, rows, from) {
+  const fit = conditions => fitFields(range, typeId, conditions, rows);
+  return range.id === 'black-sections' ? fitSections(typeId, from, selected, rows, fit) : fit(selected);
+}
+
+function fitFields(range, typeId, selected, rows) {
   // A previously chosen standard can still exclude unknown standards in a
   // kind with just one *known* value. Keep it as a removable condition, not
   // a single-option select. The same applies to a composite section size.
@@ -243,7 +253,7 @@ export function compatible(range, typeId, selected) {
 // A kind switch keeps the search if it has any hits in the new kind, then
 // maximises the compatible conditions within those hits. A branch switch
 // always discards its previous child fields, even if both use the same keys.
-export function switchSelection(range, typeId, selected, query, parent, value) {
+export function switchSelection(range, typeId, selected, query, parent, value, from) {
   const next = { ...selected };
   if (parent) {
     for (const child of dependentFields(typeId, parent)) delete next[child];
@@ -253,18 +263,19 @@ export function switchSelection(range, typeId, selected, query, parent, value) {
   const all = assortment(range.id, typeId);
   const hits = searchInventory(all, query);
   const rows = hits.length ? hits : all;
-  const { values, kept } = bestFit(range, typeId, next, parent && value ? rows.filter(p => p.attrs[parent] === value) : rows);
+  const { values, kept } = bestFit(range, typeId, next, parent && value ? rows.filter(p => p.attrs[parent] === value) : rows, from);
   const removed = Object.keys(selected).filter(k => k !== parent && !kept.includes(k));
   if (query && !hits.length) removed.push('q');
   return { selected: values, query: hits.length ? query : '', removed };
 }
 
-export function readConditions(range, fixed, params) {
+export function readConditions(range, fixed, params, anchorType) {
   if (range.id === 'black-pipes') params = pipeParams(params, fixed);
   const kind = params.get('type');
   // Old links may restrict a section to a kind. Keep that condition removable
   // without replacing the section's filters with the kind's schema.
   const typeId = fixed || ((!range.multiSelect || range.switchKind) && range.kinds.find(k => k.id === kind)?.id) || '';
+  if (range.id === 'black-sections') params = sectionParams(params, typeId || anchorType);
   const selected = Object.create(null);
   for (const [key, value] of params) {
     if (!value || ['view', 'limit', 'page', 'sort', 'q', 'type'].includes(key) || key.startsWith('utm_')) continue;
